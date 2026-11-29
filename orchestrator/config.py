@@ -2,9 +2,19 @@
 
 from __future__ import annotations
 
+import math
 import os
 from dataclasses import dataclass
+from datetime import date, datetime, timezone
 from pathlib import Path
+from typing import Any
+
+DEFAULT_REVENUE_GOAL_USD = 100.0
+DEFAULT_GOAL_DEADLINE = "2026-12-05"
+DEFAULT_VND_PER_USD = 25850.0
+DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+DEFAULT_SITE_BASE_URL = "https://baviet0501-cyber.github.io/agent-income-studio/"
+DEFAULT_GITHUB_REPO = "baviet0501-cyber/agent-income-studio"
 
 
 def _load_dotenv(dotenv_path: Path) -> None:
@@ -20,6 +30,83 @@ def _load_dotenv(dotenv_path: Path) -> None:
         value = value.strip().strip('"').strip("'")
         if key and key not in os.environ:
             os.environ[key] = value
+
+
+def _first_env(*names: str, default: str = "") -> str:
+    """Return the first non-empty stripped environment variable among `names`."""
+    for name in names:
+        val = os.getenv(name, "").strip()
+        if val:
+            return val
+    return default
+
+
+def _float_env(
+    name: str,
+    default: float,
+    *,
+    positive_only: bool = False,
+    min_value: float | None = None,
+) -> float:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return default
+    try:
+        parsed = float(raw)
+    except ValueError:
+        return default
+    if not math.isfinite(parsed):
+        return default
+    if positive_only and parsed <= 0:
+        return default
+    if min_value is not None and parsed < min_value:
+        return default
+    return parsed
+
+
+def _int_env(name: str, default: int, *, min_value: int | None = None) -> int:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return default
+    try:
+        parsed = int(raw)
+    except ValueError:
+        return default
+    if min_value is not None and parsed < min_value:
+        return default
+    return parsed
+
+
+def compute_deadline_status(
+    goal_deadline: str = DEFAULT_GOAL_DEADLINE,
+    today: date | None = None,
+) -> dict[str, Any]:
+    """Compute remaining sprint days and deadline-passed flag.
+
+    Semantics: `goal_deadline` (default `2026-12-05`) is inclusive as the final active day
+    (`days_remaining=0, deadline_passed=False`); the following day (`2026-12-06` onward)
+    reports `days_remaining=0, deadline_passed=True`.
+    """
+    raw = (goal_deadline or "").strip()
+    if not raw:
+        return {
+            "goal_deadline": "",
+            "days_remaining": None,
+            "deadline_passed": False,
+        }
+
+    current = today or datetime.now(timezone.utc).date()
+    try:
+        target = date.fromisoformat(raw)
+    except ValueError:
+        target = date.fromisoformat(DEFAULT_GOAL_DEADLINE)
+
+    delta = (target - current).days
+    return {
+        "goal_deadline": target.isoformat(),
+        "days_remaining": max(0, delta),
+        "deadline_passed": current > target,
+    }
 
 
 @dataclass(frozen=True)
@@ -56,14 +143,34 @@ class Settings:
     dashboard_host: str
     dashboard_port: int
 
+    # Appended M1 sprint, payment rail, integration & auth fields (ALL optional with defaults)
+    goal_deadline: str = DEFAULT_GOAL_DEADLINE
+    vnd_per_usd: float = DEFAULT_VND_PER_USD
+    vietqr_bank_id: str = ""
+    vietqr_account_no: str = ""
+    vietqr_account_name: str = ""  # Guardrail: strictly empty/optional default
+    owner_contact: str = ""
+    owner_zalo: str = ""
+    owner_email: str = ""
+    payhip_store_url: str = ""
+    kofi_page_url: str = ""
+    site_base_url: str = DEFAULT_SITE_BASE_URL
+    sepay_webhook_token: str = ""
+    dashboard_token: str = ""
+    gdrive_folder_id: str = ""
+    github_repo: str = DEFAULT_GITHUB_REPO
+    live_signals_enabled: bool = False
+
     @classmethod
     def load(cls, root_dir: Path | None = None) -> "Settings":
         root = (root_dir or Path(__file__).resolve().parent.parent).resolve()
         _load_dotenv(root / ".env")
 
-        data_dir = Path(os.getenv("AIS_DATA_DIR", str(root / "data"))).resolve()
-        output_dir = Path(os.getenv("AIS_OUTPUT_DIR", str(root / "dist"))).resolve()
-        db_path = Path(os.getenv("AIS_DB_PATH", str(data_dir / "studio.db"))).resolve()
+        data_dir = Path(os.getenv("AIS_DATA_DIR", "").strip() or str(root / "data")).resolve()
+        output_dir = Path(os.getenv("AIS_OUTPUT_DIR", "").strip() or str(root / "dist")).resolve()
+        db_path = Path(
+            os.getenv("AIS_DB_PATH", "").strip() or str(data_dir / "studio.db")
+        ).resolve()
 
         gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
         openai_key = os.getenv("OPENAI_API_KEY", "").strip()
@@ -78,6 +185,9 @@ class Settings:
         else:
             provider = "offline"
 
+        live_signals_raw = os.getenv("AIS_LIVE_SIGNALS", "1").strip().lower()
+        live_signals_enabled = live_signals_raw not in {"0", "false", "no", "off"}
+
         return cls(
             root_dir=root,
             data_dir=data_dir,
@@ -85,21 +195,49 @@ class Settings:
             output_dir=output_dir,
             llm_provider=provider,
             gemini_api_key=gemini_key,
-            gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip(),
+            gemini_model=os.getenv("GEMINI_MODEL", "").strip() or DEFAULT_GEMINI_MODEL,
             openai_api_key=openai_key,
-            openai_base_url=os.getenv(
-                "OPENAI_BASE_URL", "https://api.openai.com/v1"
-            ).strip(),
-            openai_model=os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip(),
-            revenue_goal_usd=float(os.getenv("AIS_REVENUE_GOAL_USD", "10.0")),
-            primary_channel=os.getenv("AIS_PRIMARY_CHANNEL", "kofi_vietqr").strip(),
-            max_runs_per_day=int(os.getenv("AIS_MAX_RUNS_PER_DAY", "4")),
-            max_llm_calls_per_run=int(os.getenv("AIS_MAX_LLM_CALLS_PER_RUN", "8")),
-            cycle_interval_seconds=int(os.getenv("AIS_CYCLE_INTERVAL_SECONDS", "21600")),
+            openai_base_url=(
+                os.getenv("OPENAI_BASE_URL", "").strip() or "https://api.openai.com/v1"
+            ),
+            openai_model=os.getenv("OPENAI_MODEL", "").strip() or "gpt-4o-mini",
+            revenue_goal_usd=_float_env(
+                "AIS_REVENUE_GOAL_USD",
+                DEFAULT_REVENUE_GOAL_USD,
+                positive_only=True,
+                min_value=0.01,
+            ),
+            primary_channel=os.getenv("AIS_PRIMARY_CHANNEL", "").strip() or "kofi_vietqr",
+            max_runs_per_day=_int_env("AIS_MAX_RUNS_PER_DAY", 4, min_value=1),
+            max_llm_calls_per_run=_int_env("AIS_MAX_LLM_CALLS_PER_RUN", 8, min_value=0),
+            cycle_interval_seconds=_int_env(
+                "AIS_CYCLE_INTERVAL_SECONDS", 21600, min_value=60
+            ),
             telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN", "").strip(),
             telegram_chat_id=os.getenv("TELEGRAM_CHAT_ID", "").strip(),
             kofi_verification_token=os.getenv("KOFI_VERIFICATION_TOKEN", "").strip(),
             payhip_webhook_secret=os.getenv("PAYHIP_WEBHOOK_SECRET", "").strip(),
-            dashboard_host=os.getenv("AIS_DASHBOARD_HOST", "127.0.0.1").strip(),
-            dashboard_port=int(os.getenv("AIS_DASHBOARD_PORT", "8765")),
+            dashboard_host=os.getenv("AIS_DASHBOARD_HOST", "").strip() or "127.0.0.1",
+            dashboard_port=_int_env("AIS_DASHBOARD_PORT", 8765, min_value=0),
+            goal_deadline=os.getenv("AIS_GOAL_DEADLINE", "").strip() or DEFAULT_GOAL_DEADLINE,
+            vnd_per_usd=_float_env(
+                "AIS_VND_PER_USD",
+                DEFAULT_VND_PER_USD,
+                positive_only=True,
+                min_value=1.0,
+            ),
+            vietqr_bank_id=os.getenv("VIETQR_BANK_ID", "").strip(),
+            vietqr_account_no=os.getenv("VIETQR_ACCOUNT_NO", "").strip(),
+            vietqr_account_name=os.getenv("VIETQR_ACCOUNT_NAME", "").strip(),
+            owner_contact=os.getenv("OWNER_CONTACT", "").strip(),
+            owner_zalo=os.getenv("OWNER_ZALO", "").strip(),
+            owner_email=os.getenv("OWNER_EMAIL", "").strip(),
+            payhip_store_url=_first_env("PAYHIP_STORE_URL", "PAYHIP_URL"),
+            kofi_page_url=_first_env("KOFI_PAGE_URL", "KOFI_URL", "KOFI_PRODUCT_URL"),
+            site_base_url=os.getenv("SITE_BASE_URL", "").strip() or DEFAULT_SITE_BASE_URL,
+            sepay_webhook_token=os.getenv("SEPAY_WEBHOOK_TOKEN", "").strip(),
+            dashboard_token=os.getenv("AIS_DASHBOARD_TOKEN", "").strip(),
+            gdrive_folder_id=os.getenv("GDRIVE_FOLDER_ID", "").strip(),
+            github_repo=os.getenv("AIS_GITHUB_REPO", "").strip() or DEFAULT_GITHUB_REPO,
+            live_signals_enabled=live_signals_enabled,
         )

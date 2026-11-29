@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BillCraft Pro — Tạo Hóa Đơn, Báo Giá & VietQR (Offline)</title>
+  <title>BillCraft Pro — Tạo Hóa Đơn, Báo Giá &amp; VietQR (Offline)</title>
   <style>
     :root {
       --bg: #f4f6fb;
@@ -67,7 +67,8 @@
       border-radius: 10px;
       display: grid;
       place-items: center;
-      font-size: 16px;
+      font-size: 15px;
+      font-weight: 800;
     }
     .brand small {
       display: block;
@@ -94,6 +95,10 @@
       cursor: pointer;
       font-weight: 500;
       transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
     .btn:hover { background: var(--surface-alt); border-color: #cbd5e1; }
     .btn-primary {
@@ -107,15 +112,15 @@
     .btn-sm { padding: 5px 10px; font-size: 12px; }
 
     .container {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 20px auto;
       padding: 0 16px 40px;
       display: grid;
-      grid-template-columns: 1fr 480px;
+      grid-template-columns: 1fr 500px;
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 1060px) {
+    @media (max-width: 1080px) {
       .container { grid-template-columns: 1fr; }
     }
 
@@ -134,18 +139,32 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-    @media (max-width: 640px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    }
     label {
       display: block;
       font-size: 12px;
       font-weight: 600;
       color: var(--muted);
       margin-bottom: 4px;
+    }
+    .inline-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+      cursor: pointer;
+    }
+    .inline-check input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+      accent-color: var(--accent);
     }
     input[type="text"], input[type="number"], input[type="date"], input[type="email"], select, textarea {
       width: 100%;
@@ -159,6 +178,47 @@
       outline: 2px solid var(--accent-soft);
       border-color: var(--accent);
     }
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .logo-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+    }
+    .logo-thumb {
+      max-height: 32px;
+      max-width: 96px;
+      object-fit: contain;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 2px;
+    }
+    .client-book-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .client-book-bar select {
+      flex: 1 1 140px;
+      min-width: 0;
+      padding: 6px 8px;
+      font-size: 13px;
+    }
+
     .stats-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -172,14 +232,17 @@
       padding: 14px;
     }
     .stat-label { font-size: 12px; color: var(--muted); }
-    .stat-value { font-size: 19px; font-weight: 700; margin-top: 2px; }
+    .stat-value { font-size: 19px; font-weight: 700; margin-top: 2px; word-break: break-word; }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .stat-paid { color: var(--success); }
     .stat-pending { color: var(--warning); }
 
+    .table-wrap { width: 100%; overflow-x: auto; }
     table.items-editor {
       width: 100%;
       border-collapse: collapse;
       margin-top: 8px;
+      min-width: 440px;
     }
     table.items-editor th {
       text-align: left;
@@ -189,6 +252,17 @@
       border-bottom: 1px solid var(--border);
     }
     table.items-editor td { padding: 6px 4px; vertical-align: top; }
+
+    .sub-divider {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .hint-text {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
 
     /* Live Invoice Paper Preview */
     .paper-wrap { position: sticky; top: 76px; }
@@ -208,6 +282,13 @@
       padding-bottom: 16px;
       margin-bottom: 18px;
       gap: 12px;
+    }
+    .paper-logo {
+      max-height: 48px;
+      max-width: 160px;
+      object-fit: contain;
+      display: block;
+      margin: 0 0 6px auto;
     }
     .doc-title {
       font-size: 24px;
@@ -250,12 +331,14 @@
     .num { text-align: right !important; white-space: nowrap; }
     .totals {
       margin-left: auto;
-      width: 240px;
+      width: 250px;
+      max-width: 100%;
       font-size: 13px;
     }
     .totals-row {
       display: flex;
       justify-content: space-between;
+      gap: 12px;
       padding: 4px 0;
     }
     .totals-grand {
@@ -277,19 +360,106 @@
       align-items: center;
       font-size: 12px;
     }
+    .qr-slot {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .qr-local {
+      width: 124px;
+      height: 124px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-local svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
     .qr-img {
-      width: 108px;
-      height: 108px;
+      width: 124px;
+      height: auto;
+      max-height: 160px;
       object-fit: contain;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: #fff;
     }
+    .qr-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-align: center;
+    }
+    .signature-block {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .sig-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 92px;
+    }
+    .sig-title {
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .sig-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .sig-space {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      width: 100%;
+    }
+    .stamp-badge {
+      display: inline-block;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transform: rotate(-3deg);
+    }
+    .sig-line {
+      width: 80%;
+      border-top: 1px solid #cbd5e1;
+      padding-top: 5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
     .history-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 280px;
+      max-height: 300px;
       overflow-y: auto;
     }
     .history-item {
@@ -325,16 +495,101 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
-      z-index: 50;
+      z-index: 60;
+      max-width: 360px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
     }
     .toast.show { opacity: 1; }
 
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .modal-card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+    .modal-card p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+      white-space: pre-line;
+    }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2, .grid-3, .stats-bar, .parties, .signature-block {
+        grid-template-columns: 1fr;
+      }
+      .payment-box { flex-direction: column; align-items: flex-start; }
+      .history-item { flex-direction: column; align-items: flex-start; }
+      .paper { padding: 18px; }
+      .topbar { padding: 10px 12px; }
+    }
+
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
     @media print {
-      body { background: #fff; }
-      .topbar, .editor-col, .no-print { display: none !important; }
-      .container { display: block; margin: 0; padding: 0; max-width: 100%; }
+      html, body {
+        background: #fff !important;
+        color: #0f172a !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      * {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .topbar, .editor-col, .no-print, .toast, .modal-backdrop {
+        display: none !important;
+      }
+      .container {
+        display: block;
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+      }
       .paper-wrap { position: static; }
-      .paper { border: none; box-shadow: none; padding: 0; }
+      .paper {
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 0;
+        width: 100%;
+      }
+      table.paper-table thead { display: table-header-group; }
+      table.paper-table tr,
+      .paper-header,
+      .parties,
+      .totals,
+      .payment-box,
+      .signature-block {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
     }
   </style>
 </head>
@@ -343,7 +598,7 @@
     <div class="brand">
       <div class="brand-badge">BC</div>
       <div>
-        BillCraft Pro
+        BillCraft Pro v2.0
         <small id="subtitle">Hóa đơn, Báo giá &amp; VietQR Offline — Không phí hàng tháng</small>
       </div>
     </div>
@@ -353,15 +608,15 @@
         <option value="en">English</option>
       </select>
       <select id="themeSelect" aria-label="Theme">
-        <option value="indigo">Indigo Modern</option>
-        <option value="mono">Minimal Mono</option>
-        <option value="warm">Warm Executive</option>
+        <option value="indigo" data-i18n="themeIndigo">Indigo Hiện đại</option>
+        <option value="mono" data-i18n="themeMono">Tối giản Mono</option>
+        <option value="warm" data-i18n="themeWarm">Ấm áp Executive</option>
       </select>
-      <button class="btn" id="btnNew">+ Tạo mới</button>
-      <button class="btn" id="btnSave">Lưu vào lịch sử</button>
-      <button class="btn" id="btnExportCsv">Xuất CSV</button>
-      <button class="btn" id="btnBackup">Sao lưu JSON</button>
-      <button class="btn btn-primary" id="btnPrint">In / Lưu PDF</button>
+      <button type="button" class="btn" id="btnNew" data-i18n="btnNew">+ Tạo mới</button>
+      <button type="button" class="btn" id="btnSave" data-i18n="btnSave">Lưu vào lịch sử</button>
+      <button type="button" class="btn" id="btnExportCsv" data-i18n="btnExportCsv">Xuất CSV</button>
+      <button type="button" class="btn" id="btnBackup" data-i18n="btnBackup">Sao lưu JSON</button>
+      <button type="button" class="btn btn-primary" id="btnPrint" data-i18n="btnPrint">In / Lưu PDF</button>
     </div>
   </header>
 
@@ -369,16 +624,17 @@
     <section class="editor-col no-print">
       <div class="stats-bar">
         <div class="stat-box">
-          <div class="stat-label" data-i18n="statPaid">Đã thu</div>
+          <div class="stat-label" id="statPaidLabel">Đã thu (VND)</div>
           <div class="stat-value stat-paid" id="statPaid">0 ₫</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label" data-i18n="statPending">Chờ thanh toán</div>
+          <div class="stat-label" id="statPendingLabel">Chờ thanh toán (VND)</div>
           <div class="stat-value stat-pending" id="statPending">0 ₫</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label" data-i18n="statCount">Tổng chứng từ</div>
+          <div class="stat-label" id="statCountLabel">Chứng từ (VND)</div>
           <div class="stat-value" id="statCount">0</div>
+          <div class="stat-sub" id="statCountSub"></div>
         </div>
       </div>
 
@@ -386,19 +642,19 @@
         <h2 data-i18n="secDoc">1. Thông tin chứng từ</h2>
         <div class="grid-3">
           <div>
-            <label data-i18n="lblDocType">Loại chứng từ</label>
+            <label for="docType" data-i18n="lblDocType">Loại chứng từ</label>
             <select id="docType">
-              <option value="INVOICE">Hóa đơn / Invoice</option>
-              <option value="QUOTATION">Báo giá / Quotation</option>
-              <option value="RECEIPT">Biên nhận / Receipt</option>
+              <option value="INVOICE" data-i18n="optInvoice">Hóa đơn</option>
+              <option value="QUOTATION" data-i18n="optQuotation">Báo giá</option>
+              <option value="RECEIPT" data-i18n="optReceipt">Biên nhận</option>
             </select>
           </div>
           <div>
-            <label data-i18n="lblDocNo">Mã số</label>
-            <input type="text" id="docNo" value="INV-2026-001" />
+            <label for="docNo" data-i18n="lblDocNo">Mã số</label>
+            <input type="text" id="docNo" value="" />
           </div>
           <div>
-            <label data-i18n="lblCurrency">Tiền tệ</label>
+            <label for="currency" data-i18n="lblCurrency">Tiền tệ</label>
             <select id="currency">
               <option value="VND">VND (₫)</option>
               <option value="USD">USD ($)</option>
@@ -408,19 +664,19 @@
             </select>
           </div>
           <div>
-            <label data-i18n="lblIssueDate">Ngày lập</label>
+            <label for="issueDate" data-i18n="lblIssueDate">Ngày lập</label>
             <input type="date" id="issueDate" />
           </div>
           <div>
-            <label data-i18n="lblDueDate">Hạn thanh toán</label>
+            <label for="dueDate" data-i18n="lblDueDate">Hạn thanh toán</label>
             <input type="date" id="dueDate" />
           </div>
           <div>
-            <label data-i18n="lblStatus">Trạng thái</label>
+            <label for="docStatus" data-i18n="lblStatus">Trạng thái</label>
             <select id="docStatus">
-              <option value="unpaid">Chờ thanh toán / Unpaid</option>
-              <option value="paid">Đã thanh toán / Paid</option>
-              <option value="draft">Nháp / Draft</option>
+              <option value="unpaid" data-i18n="optUnpaid">Chờ thanh toán</option>
+              <option value="paid" data-i18n="optPaid">Đã thanh toán</option>
+              <option value="draft" data-i18n="optDraft">Bản nháp</option>
             </select>
           </div>
         </div>
@@ -430,16 +686,30 @@
         <h2 data-i18n="secParties">2. Người gửi &amp; Khách hàng</h2>
         <div class="grid-2">
           <div>
-            <label data-i18n="lblSellerName">Tên bạn / Cửa hàng / Freelancer</label>
-            <input type="text" id="sellerName" placeholder="VD: Nguyen Van A Studio" />
-            <label style="margin-top:8px" data-i18n="lblSellerInfo">Thông tin liên hệ (Email / SĐT / Địa chỉ)</label>
-            <textarea id="sellerInfo" rows="2" placeholder="email@domain.com | 09xx xxx xxx"></textarea>
+            <label for="sellerName" data-i18n="lblSellerName">Tên bạn / Cửa hàng / Freelancer</label>
+            <input type="text" id="sellerName" data-i18n-placeholder="phSellerName" placeholder="VD: Studio / Cửa hàng của bạn" />
+            <label for="sellerInfo" style="margin-top:8px" data-i18n="lblSellerInfo">Thông tin liên hệ</label>
+            <textarea id="sellerInfo" rows="2" data-i18n-placeholder="phSellerInfo" placeholder="email@domain.com | SĐT | Địa chỉ"></textarea>
+            <div class="logo-bar">
+              <label class="btn btn-sm" style="margin:0; cursor:pointer;">
+                <span data-i18n="btnUploadLogo">Tải logo (≤512 KB)</span>
+                <input type="file" id="logoUploadInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none" />
+              </label>
+              <img id="logoThumb" class="logo-thumb" alt="Logo preview" style="display:none" />
+              <button type="button" class="btn btn-sm btn-danger" id="btnRemoveLogo" data-i18n="btnRemoveLogo" style="display:none">Xóa logo</button>
+            </div>
           </div>
           <div>
-            <label data-i18n="lblClientName">Tên khách hàng / Công ty</label>
-            <input type="text" id="clientName" placeholder="VD: Công ty TNHH ABC" />
-            <label style="margin-top:8px" data-i18n="lblClientInfo">Thông tin khách hàng</label>
-            <textarea id="clientInfo" rows="2" placeholder="client@company.com | Địa chỉ / MST"></textarea>
+            <label for="clientBookSelect" data-i18n="lblClientBook">Danh bạ khách hàng đã lưu</label>
+            <div class="client-book-bar">
+              <select id="clientBookSelect" aria-label="Saved Clients"></select>
+              <button type="button" class="btn btn-sm" id="btnSaveClient" data-i18n="btnSaveClient">Lưu KH</button>
+              <button type="button" class="btn btn-sm btn-danger" id="btnDeleteClient" data-i18n="btnDeleteClient">Xóa KH</button>
+            </div>
+            <label for="clientName" data-i18n="lblClientName">Tên khách hàng / Công ty</label>
+            <input type="text" id="clientName" data-i18n-placeholder="phClientName" placeholder="VD: Công ty TNHH ABC" />
+            <label for="clientInfo" style="margin-top:8px" data-i18n="lblClientInfo">Thông tin khách hàng</label>
+            <textarea id="clientInfo" rows="2" data-i18n-placeholder="phClientInfo" placeholder="client@company.com | Địa chỉ / MST"></textarea>
           </div>
         </div>
       </div>
@@ -447,42 +717,44 @@
       <div class="card">
         <h2>
           <span data-i18n="secItems">3. Hạng mục công việc / Sản phẩm</span>
-          <button class="btn btn-sm btn-primary" id="btnAddItem">+ Thêm dòng</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnAddItem" data-i18n="btnAddItem">+ Thêm dòng</button>
         </h2>
-        <table class="items-editor">
-          <thead>
-            <tr>
-              <th style="width:48%" data-i18n="thDesc">Mô tả</th>
-              <th style="width:14%" data-i18n="thQty">SL</th>
-              <th style="width:28%" data-i18n="thPrice">Đơn giá</th>
-              <th style="width:10%"></th>
-            </tr>
-          </thead>
-          <tbody id="itemsBody"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table class="items-editor">
+            <thead>
+              <tr>
+                <th style="width:48%" data-i18n="thDesc">Mô tả</th>
+                <th style="width:14%" data-i18n="thQty">SL</th>
+                <th style="width:28%" data-i18n="thPrice">Đơn giá</th>
+                <th style="width:10%"></th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+        </div>
         <div class="grid-3" style="margin-top:12px">
           <div>
-            <label data-i18n="lblDiscount">Giảm giá (%)</label>
+            <label for="discountPct" data-i18n="lblDiscount">Giảm giá (%)</label>
             <input type="number" id="discountPct" min="0" max="100" step="0.5" value="0" />
           </div>
           <div>
-            <label data-i18n="lblTax">Thuế VAT / Tax (%)</label>
+            <label for="taxPct" data-i18n="lblTax">Thuế VAT / Tax (%)</label>
             <input type="number" id="taxPct" min="0" max="100" step="0.5" value="0" />
           </div>
           <div>
-            <label data-i18n="lblNote">Ghi chú ngắn</label>
-            <input type="text" id="docNote" placeholder="Cảm ơn bạn đã hợp tác!" />
+            <label for="docNote" data-i18n="lblNote">Ghi chú ngắn</label>
+            <input type="text" id="docNote" data-i18n-placeholder="phDocNote" placeholder="Cảm ơn bạn đã hợp tác!" />
           </div>
         </div>
       </div>
 
       <div class="card">
-        <h2 data-i18n="secPayment">4. Thanh toán &amp; VietQR (tùy chọn)</h2>
+        <h2 data-i18n="secPayment">4. Thanh toán, VietQR Offline &amp; Chữ ký</h2>
         <div class="grid-3">
           <div>
-            <label data-i18n="lblBank">Ngân hàng (VietQR)</label>
+            <label for="bankCode" data-i18n="lblBank">Ngân hàng (VietQR)</label>
             <select id="bankCode">
-              <option value="">-- Không dùng VietQR --</option>
+              <option value="" data-i18n="optNoBank">-- Không dùng VietQR --</option>
               <option value="MB">MB Bank</option>
               <option value="VCB">Vietcombank</option>
               <option value="TCB">Techcombank</option>
@@ -494,20 +766,72 @@
               <option value="VIB">VIB</option>
               <option value="MSB">MSB</option>
               <option value="SHB">SHB</option>
+              <option value="VBA">Agribank</option>
+              <option value="STB">Sacombank</option>
+              <option value="OCB">OCB</option>
+              <option value="HDB">HDBank</option>
+              <option value="LPB">LPBank</option>
+              <option value="EIB">Eximbank</option>
+              <option value="SEAB">SeABank</option>
+              <option value="CAKE">CAKE by VPBank</option>
+              <option value="TIMO">Timo by BVBank</option>
             </select>
           </div>
           <div>
-            <label data-i18n="lblAccNo">Số tài khoản</label>
-            <input type="text" id="bankAccount" placeholder="Nhập STK của bạn" />
+            <label for="bankAccount" data-i18n="lblAccNo">Số tài khoản</label>
+            <input type="text" id="bankAccount" data-i18n-placeholder="phBankAccount" placeholder="Nhập STK của bạn" />
           </div>
           <div>
-            <label data-i18n="lblAccName">Chủ tài khoản</label>
-            <input type="text" id="bankOwner" placeholder="NGUYEN VAN A" />
+            <label for="bankOwner" data-i18n="lblAccName">Chủ tài khoản</label>
+            <input type="text" id="bankOwner" data-i18n-placeholder="phBankOwner" placeholder="TÊN CHỦ TÀI KHOẢN (tùy chọn)" />
           </div>
         </div>
+
+        <div class="grid-2" style="margin-top:10px">
+          <div>
+            <label for="vietqrMemo" data-i18n="lblVietQrMemo">Nội dung chuyển khoản VietQR (mặc định theo Mã số)</label>
+            <input type="text" id="vietqrMemo" maxlength="50" data-i18n-placeholder="phVietQrMemo" placeholder="Để trống sẽ tự dùng Mã số chứng từ" />
+          </div>
+          <div>
+            <label for="qrMode" data-i18n="lblQrMode">Chế độ tạo mã QR</label>
+            <select id="qrMode">
+              <option value="auto" data-i18n="optQrAuto">Tự động (Offline QR tức thì + Thẻ VietQR online)</option>
+              <option value="local" data-i18n="optQrLocal">100% Offline EMVCo QR (Không cần mạng)</option>
+              <option value="online" data-i18n="optQrOnline">Thẻ VietQR Online (Tự dự phòng Offline)</option>
+            </select>
+          </div>
+        </div>
+
         <div style="margin-top:10px">
-          <label data-i18n="lblPayExtra">Hướng dẫn thanh toán khác (PayPal / Wise / Nội dung CK)</label>
-          <input type="text" id="paymentNote" placeholder="PayPal: you@email.com | Nội dung CK: mã hóa đơn" />
+          <label for="paymentNote" data-i18n="lblPayExtra">Hướng dẫn thanh toán khác (PayPal / Wise / Ghi chú thêm)</label>
+          <input type="text" id="paymentNote" data-i18n-placeholder="phPayExtra" placeholder="PayPal / Wise / Ghi chú thanh toán thêm" />
+        </div>
+
+        <div class="sub-divider">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <label class="inline-check">
+              <input type="checkbox" id="sigEnabled" checked />
+              <span data-i18n="lblSigEnabled">Hiển thị khung Chữ ký &amp; Con dấu trên bản in A4</span>
+            </label>
+          </div>
+          <div class="grid-2" id="sigInputsGrid">
+            <div>
+              <label for="sigReceiverTitle" data-i18n="lblSigReceiverTitle">Tiêu đề chữ ký khách hàng</label>
+              <input type="text" id="sigReceiverTitle" data-i18n-placeholder="phSigReceiverTitle" placeholder="Đại diện Khách hàng" />
+            </div>
+            <div>
+              <label for="sigSenderTitle" data-i18n="lblSigSenderTitle">Tiêu đề chữ ký người lập</label>
+              <input type="text" id="sigSenderTitle" data-i18n-placeholder="phSigSenderTitle" placeholder="Người lập phiếu / Đại diện" />
+            </div>
+            <div>
+              <label for="sigSenderName" data-i18n="lblSigSenderName">Tên ký dưới chữ ký</label>
+              <input type="text" id="sigSenderName" data-i18n-placeholder="phSigSenderName" placeholder="Để trống sẽ dùng Tên người gửi" />
+            </div>
+            <div>
+              <label for="sigStampText" data-i18n="lblSigStampText">Chữ trên con dấu (tùy chọn)</label>
+              <input type="text" id="sigStampText" maxlength="28" data-i18n-placeholder="phSigStampText" placeholder="VD: ĐÃ XÁC NHẬN / PAID" />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -515,7 +839,7 @@
         <h2>
           <span data-i18n="secHistory">5. Lịch sử chứng từ (Lưu cục bộ trên máy)</span>
           <label class="btn btn-sm" style="margin:0; cursor:pointer;">
-            Khôi phục JSON
+            <span data-i18n="btnRestore">Khôi phục JSON</span>
             <input type="file" id="importJsonInput" accept="application/json" style="display:none" />
           </label>
         </h2>
@@ -529,12 +853,13 @@
           <div>
             <div class="doc-title" id="pvDocTitle">HÓA ĐƠN</div>
             <div class="doc-meta">
-              <strong id="pvDocNo">INV-2026-001</strong><br />
+              <strong id="pvDocNo"></strong><br />
               <span id="pvDates"></span>
             </div>
           </div>
           <div style="text-align:right; font-size:13px;">
-            <strong id="pvSellerName">Tên cửa hàng / Freelancer</strong>
+            <img id="pvSellerLogo" class="paper-logo" alt="Business Logo" style="display:none" />
+            <strong id="pvSellerName">Tên của bạn / Studio</strong>
             <div id="pvSellerInfo" style="color:var(--muted); white-space:pre-line; font-size:12px;"></div>
           </div>
         </div>
@@ -583,45 +908,135 @@
         </div>
 
         <div class="payment-box" id="pvPaymentBox" style="display:none">
-          <img id="pvQrImg" class="qr-img" alt="VietQR" style="display:none" />
-          <div>
+          <div class="qr-slot" id="pvQrSlot" style="display:none">
+            <div id="pvQrLocal" class="qr-local" aria-label="Offline EMVCo VietQR"></div>
+            <img id="pvQrImg" class="qr-img" alt="VietQR" style="display:none" />
+            <span id="pvQrBadge" class="qr-badge">Offline EMVCo QR</span>
+          </div>
+          <div style="min-width:0; flex:1;">
             <strong data-i18n="pvPayTitle">Thông tin thanh toán</strong>
-            <div id="pvPayDetails" style="margin-top:4px; white-space:pre-line;"></div>
+            <div id="pvPayDetails" style="margin-top:4px; white-space:pre-line; word-break:break-word;"></div>
+            <div id="pvPayVerifyHint" style="margin-top:4px; font-size:11px; color:var(--muted); display:none;"></div>
           </div>
         </div>
 
-        <p id="pvNote" style="margin-top:16px; font-size:12px; color:var(--muted);"></p>
+        <p id="pvNote" style="margin-top:14px; font-size:12px; color:var(--muted);"></p>
+
+        <div class="signature-block" id="pvSignatureBlock">
+          <div class="sig-col">
+            <div class="sig-title" id="pvSigReceiverTitle">Đại diện Khách hàng</div>
+            <div class="sig-sub" data-i18n="sigSignHint">(Ký, ghi rõ họ tên)</div>
+            <div class="sig-space"></div>
+            <div class="sig-line" id="pvSigReceiverName">—</div>
+          </div>
+          <div class="sig-col">
+            <div class="sig-title" id="pvSigSenderTitle">Người lập phiếu / Đại diện</div>
+            <div class="sig-sub" data-i18n="sigSignHint">(Ký, ghi rõ họ tên)</div>
+            <div class="sig-space">
+              <span class="stamp-badge" id="pvStampBadge" style="display:none"></span>
+            </div>
+            <div class="sig-line" id="pvSigSenderName">—</div>
+          </div>
+        </div>
       </div>
     </aside>
   </main>
 
-  <div class="toast" id="toast"></div>
+  <div class="modal-backdrop no-print" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle"></h3>
+      <p id="modalBody"></p>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
 
-  <script>
-    const STORAGE_KEY = "billcraft_pro_v1_records";
-    const DRAFT_KEY = "billcraft_pro_v1_current";
+  <div class="toast no-print" id="toast"></div>
+
+  <script id="billcraft-core">
+    const NAPAS_BANKS = {
+      MB: { bin: "970422", name: "MB Bank", shortName: "MB" },
+      VCB: { bin: "970436", name: "Vietcombank", shortName: "VCB" },
+      TCB: { bin: "970407", name: "Techcombank", shortName: "TCB" },
+      ACB: { bin: "970416", name: "ACB", shortName: "ACB" },
+      BIDV: { bin: "970418", name: "BIDV", shortName: "BIDV" },
+      ICB: { bin: "970415", name: "VietinBank", shortName: "ICB" },
+      VPB: { bin: "970432", name: "VPBank", shortName: "VPB" },
+      TPB: { bin: "970423", name: "TPBank", shortName: "TPB" },
+      VIB: { bin: "970441", name: "VIB", shortName: "VIB" },
+      MSB: { bin: "970426", name: "MSB", shortName: "MSB" },
+      SHB: { bin: "970443", name: "SHB", shortName: "SHB" },
+      VBA: { bin: "970405", name: "Agribank", shortName: "VBA" },
+      STB: { bin: "970403", name: "Sacombank", shortName: "STB" },
+      OCB: { bin: "970448", name: "OCB", shortName: "OCB" },
+      HDB: { bin: "970437", name: "HDBank", shortName: "HDB" },
+      LPB: { bin: "970449", name: "LPBank", shortName: "LPB" },
+      EIB: { bin: "970431", name: "Eximbank", shortName: "EIB" },
+      SEAB: { bin: "970440", name: "SeABank", shortName: "SEAB" },
+      CAKE: { bin: "546034", name: "CAKE by VPBank", shortName: "CAKE" },
+      TIMO: { bin: "963388", name: "Timo by BVBank", shortName: "TIMO" }
+    };
+
+    const DOC_PREFIXES = {
+      INVOICE: "INV",
+      QUOTATION: "QUO",
+      RECEIPT: "REC"
+    };
 
     const I18N = {
       vi: {
+        pageTitle: "BillCraft Pro — Tạo Hóa Đơn, Báo Giá & VietQR (Offline)",
         subtitle: "Hóa đơn, Báo giá & VietQR Offline — Không phí hàng tháng",
+        themeIndigo: "Indigo Hiện đại",
+        themeMono: "Tối giản Mono",
+        themeWarm: "Ấm áp Executive",
+        btnNew: "+ Tạo mới",
+        btnSave: "Lưu vào lịch sử",
+        btnExportCsv: "Xuất CSV",
+        btnBackup: "Sao lưu JSON",
+        btnPrint: "In / Lưu PDF",
+        btnAddItem: "+ Thêm dòng",
+        btnRemoveItem: "Xóa dòng",
+        btnRestore: "Khôi phục JSON",
+        btnOpen: "Mở",
+        btnDelete: "Xóa",
+        btnCancel: "Hủy",
+        btnMerge: "Gộp (Merge)",
+        btnReplace: "Thay thế toàn bộ",
+        btnUploadLogo: "Tải logo (≤512 KB)",
+        btnRemoveLogo: "Xóa logo",
+        btnSaveClient: "Lưu KH",
+        btnDeleteClient: "Xóa KH",
         statPaid: "Đã thu",
         statPending: "Chờ thanh toán",
-        statCount: "Tổng chứng từ",
+        statCount: "Chứng từ",
+        statTotalSuffix: "tổng",
         secDoc: "1. Thông tin chứng từ",
         secParties: "2. Người gửi & Khách hàng",
         secItems: "3. Hạng mục công việc / Sản phẩm",
-        secPayment: "4. Thanh toán & VietQR (tùy chọn)",
+        secPayment: "4. Thanh toán, VietQR Offline & Chữ ký",
         secHistory: "5. Lịch sử chứng từ (Lưu cục bộ trên máy)",
         lblDocType: "Loại chứng từ",
+        optInvoice: "Hóa đơn",
+        optQuotation: "Báo giá",
+        optReceipt: "Biên nhận",
         lblDocNo: "Mã số",
         lblCurrency: "Tiền tệ",
         lblIssueDate: "Ngày lập",
         lblDueDate: "Hạn thanh toán",
         lblStatus: "Trạng thái",
+        optUnpaid: "Chờ thanh toán",
+        optPaid: "Đã thanh toán",
+        optDraft: "Bản nháp",
         lblSellerName: "Tên bạn / Cửa hàng / Freelancer",
         lblSellerInfo: "Thông tin liên hệ",
+        lblClientBook: "Danh bạ khách hàng đã lưu",
+        optSelectClient: "-- Chọn khách hàng đã lưu --",
         lblClientName: "Tên khách hàng / Công ty",
         lblClientInfo: "Thông tin khách hàng",
+        phSellerName: "VD: Studio / Cửa hàng của bạn",
+        phSellerInfo: "email@domain.com | SĐT | Địa chỉ",
+        phClientName: "VD: Công ty TNHH ABC",
+        phClientInfo: "client@company.com | Địa chỉ / MST",
         thDesc: "Mô tả",
         thQty: "SL",
         thPrice: "Đơn giá",
@@ -629,41 +1044,130 @@
         lblDiscount: "Giảm giá (%)",
         lblTax: "Thuế VAT / Tax (%)",
         lblNote: "Ghi chú ngắn",
+        phDocNote: "Cảm ơn bạn đã hợp tác!",
         lblBank: "Ngân hàng (VietQR)",
+        optNoBank: "-- Không dùng VietQR --",
         lblAccNo: "Số tài khoản",
         lblAccName: "Chủ tài khoản",
-        lblPayExtra: "Hướng dẫn thanh toán khác (PayPal / Wise / Nội dung CK)",
+        phBankAccount: "Nhập STK của bạn",
+        phBankOwner: "TÊN CHỦ TÀI KHOẢN (tùy chọn)",
+        lblVietQrMemo: "Nội dung chuyển khoản VietQR (mặc định theo Mã số)",
+        phVietQrMemo: "Để trống sẽ tự dùng Mã số chứng từ",
+        lblQrMode: "Chế độ tạo mã QR",
+        optQrAuto: "Tự động (Offline QR tức thì + Thẻ VietQR online)",
+        optQrLocal: "100% Offline EMVCo QR (Không cần mạng)",
+        optQrOnline: "Thẻ VietQR Online (Tự dự phòng Offline)",
+        lblPayExtra: "Hướng dẫn thanh toán khác (PayPal / Wise / Ghi chú thêm)",
+        phPayExtra: "PayPal / Wise / Ghi chú thanh toán thêm",
+        lblSigEnabled: "Hiển thị khung Chữ ký & Con dấu trên bản in A4",
+        lblSigReceiverTitle: "Tiêu đề chữ ký khách hàng",
+        phSigReceiverTitle: "Đại diện Khách hàng",
+        lblSigSenderTitle: "Tiêu đề chữ ký người lập",
+        phSigSenderTitle: "Người lập phiếu / Đại diện",
+        lblSigSenderName: "Tên ký dưới chữ ký",
+        phSigSenderName: "Để trống sẽ dùng Tên người gửi",
+        lblSigStampText: "Chữ trên con dấu (tùy chọn)",
+        phSigStampText: "VD: ĐÃ XÁC NHẬN / PAID",
+        sigSignHint: "(Ký, ghi rõ họ tên)",
+        defaultSigReceiverTitle: "Đại diện Khách hàng",
+        defaultSigSenderTitle: "Người lập phiếu / Đại diện",
+        defaultSellerName: "Tên của bạn / Studio",
         pvBillTo: "Khách hàng",
         pvStatus: "Trạng thái",
         lblSubtotal: "Tạm tính",
         lblGrandTotal: "Tổng cộng",
         pvPayTitle: "Thông tin thanh toán",
+        payBankLabel: "Ngân hàng",
+        payAccLabel: "STK",
+        payOwnerLabel: "Chủ TK",
+        payMemoLabel: "Nội dung CK",
+        payVerifyHint: "Vui lòng kiểm tra lại tên người nhận hiển thị trên ứng dụng ngân hàng khi quét VietQR.",
+        qrBadgeOffline: "Offline EMVCo QR",
+        qrBadgeOnline: "VietQR Online",
         titles: { INVOICE: "HÓA ĐƠN", QUOTATION: "BÁO GIÁ", RECEIPT: "BIÊN NHẬN" },
         statuses: { paid: "Đã thanh toán", unpaid: "Chờ thanh toán", draft: "Bản nháp" },
         dateIssue: "Ngày lập",
         dateDue: "Hạn TT",
-        emptyHistory: "Chưa có chứng từ nào được lưu. Nhấn 'Lưu vào lịch sử' để theo dõi dòng tiền."
+        emptyHistory: "Chưa có chứng từ nào được lưu. Nhấn 'Lưu vào lịch sử' để theo dõi dòng tiền.",
+        toastSaved: "Đã lưu chứng từ vào lịch sử!",
+        toastNewDoc: "Đã tạo chứng từ mới",
+        toastLoaded: "Đã tải chứng từ",
+        toastDeleted: "Đã xóa chứng từ",
+        toastCsvExported: "Đã xuất file CSV",
+        toastBackupExported: "Đã tải xuống bản sao lưu JSON",
+        toastRestoredMerge: "Đã gộp dữ liệu sao lưu thành công!",
+        toastRestoredReplace: "Đã khôi phục (thay thế) toàn bộ lịch sử!",
+        toastInvalidJson: "File JSON không hợp lệ hoặc thiếu danh sách chứng từ",
+        toastLogoSaved: "Đã cập nhật logo doanh nghiệp!",
+        toastLogoRemoved: "Đã xóa logo",
+        toastLogoInvalidType: "Chỉ hỗ trợ ảnh PNG, JPG, WebP hoặc SVG",
+        toastLogoTooLarge: "Ảnh logo vượt quá giới hạn 512 KB",
+        toastStorageQuota: "Bộ nhớ trình duyệt đã đầy — hãy chọn logo nhẹ hơn hoặc sao lưu JSON",
+        toastClientSaved: "Đã lưu khách hàng vào danh bạ!",
+        toastClientDeleted: "Đã xóa khách hàng khỏi danh bạ",
+        toastClientNeedName: "Vui lòng nhập Tên khách hàng trước khi lưu",
+        toastClientSelectFirst: "Hãy chọn một khách hàng trong danh bạ để xóa",
+        modalDeleteDocTitle: "Xác nhận xóa chứng từ?",
+        modalDeleteDocBody: "Bạn có chắc muốn xóa chứng từ {docNo} ({client}) khỏi lịch sử cục bộ? Hành động này không thể hoàn tác.",
+        modalDeleteClientTitle: "Xác nhận xóa khách hàng?",
+        modalDeleteClientBody: "Xóa '{name}' khỏi danh bạ khách hàng đã lưu?",
+        modalImportTitle: "Khôi phục dữ liệu JSON",
+        modalImportBody: "File sao lưu chứa {incoming} chứng từ (hiện đang có {existing} chứng từ).\nChọn 'Gộp (Merge)' để giữ chứng từ cũ và cập nhật mã trùng, hoặc 'Thay thế toàn bộ' để ghi đè."
       },
       en: {
+        pageTitle: "BillCraft Pro — Offline Invoice, Quotation & VietQR Studio",
         subtitle: "Offline Invoice, Quotation & VietQR Studio — Zero Monthly Fees",
+        themeIndigo: "Indigo Modern",
+        themeMono: "Minimal Mono",
+        themeWarm: "Warm Executive",
+        btnNew: "+ New",
+        btnSave: "Save to History",
+        btnExportCsv: "Export CSV",
+        btnBackup: "Backup JSON",
+        btnPrint: "Print / Save PDF",
+        btnAddItem: "+ Add Line",
+        btnRemoveItem: "Remove item",
+        btnRestore: "Restore JSON",
+        btnOpen: "Open",
+        btnDelete: "Delete",
+        btnCancel: "Cancel",
+        btnMerge: "Merge",
+        btnReplace: "Replace All",
+        btnUploadLogo: "Upload Logo (<=512 KB)",
+        btnRemoveLogo: "Remove Logo",
+        btnSaveClient: "Save Client",
+        btnDeleteClient: "Delete Client",
         statPaid: "Collected",
         statPending: "Pending",
         statCount: "Documents",
+        statTotalSuffix: "total",
         secDoc: "1. Document Details",
         secParties: "2. Sender & Client",
         secItems: "3. Line Items",
-        secPayment: "4. Payment & VietQR (Optional)",
+        secPayment: "4. Payment, Offline VietQR & Signature",
         secHistory: "5. Local Document History",
         lblDocType: "Document Type",
+        optInvoice: "Invoice",
+        optQuotation: "Quotation",
+        optReceipt: "Receipt",
         lblDocNo: "Number",
         lblCurrency: "Currency",
         lblIssueDate: "Issue Date",
         lblDueDate: "Due Date",
         lblStatus: "Status",
+        optUnpaid: "Unpaid",
+        optPaid: "Paid",
+        optDraft: "Draft",
         lblSellerName: "Your Name / Studio / Business",
         lblSellerInfo: "Contact Info",
+        lblClientBook: "Saved Client Address Book",
+        optSelectClient: "-- Select saved client --",
         lblClientName: "Client / Company Name",
         lblClientInfo: "Client Details",
+        phSellerName: "e.g., Your Studio / Business",
+        phSellerInfo: "email@domain.com | Phone | Address",
+        phClientName: "e.g., Acme Corp LLC",
+        phClientInfo: "client@company.com | Address / Tax ID",
         thDesc: "Description",
         thQty: "Qty",
         thPrice: "Unit Price",
@@ -671,391 +1175,1939 @@
         lblDiscount: "Discount (%)",
         lblTax: "Tax / VAT (%)",
         lblNote: "Footer Note",
+        phDocNote: "Thank you for your business!",
         lblBank: "Bank (VietQR)",
+        optNoBank: "-- No VietQR --",
         lblAccNo: "Account Number",
         lblAccName: "Account Holder",
-        lblPayExtra: "Additional Payment Instructions (PayPal / Wise / Ref)",
+        phBankAccount: "Enter bank account number",
+        phBankOwner: "ACCOUNT HOLDER NAME (optional)",
+        lblVietQrMemo: "VietQR Transfer Ref (defaults to Doc Number)",
+        phVietQrMemo: "Leave blank to auto-use Document Number",
+        lblQrMode: "QR Rendering Mode",
+        optQrAuto: "Smart Auto (Instant Offline QR + Online VietQR Card)",
+        optQrLocal: "100% Offline EMVCo QR (No Network)",
+        optQrOnline: "Online VietQR Card (Auto Offline Fallback)",
+        lblPayExtra: "Additional Payment Instructions (PayPal / Wise / Wire)",
+        phPayExtra: "PayPal: you@email.com | Wise / Wire details",
+        lblSigEnabled: "Show Signature & Stamp Block on A4 Print",
+        lblSigReceiverTitle: "Client Signature Label",
+        phSigReceiverTitle: "Client Representative",
+        lblSigSenderTitle: "Sender Signature Label",
+        phSigSenderTitle: "Authorized Signature",
+        lblSigSenderName: "Printed Signer Name",
+        phSigSenderName: "Leave blank to use Sender Name",
+        lblSigStampText: "Optional Stamp Text",
+        phSigStampText: "e.g., APPROVED / PAID",
+        sigSignHint: "(Signature & Full Name)",
+        defaultSigReceiverTitle: "Client Representative",
+        defaultSigSenderTitle: "Authorized Signature",
+        defaultSellerName: "Your Business Name",
         pvBillTo: "Bill To",
         pvStatus: "Status",
         lblSubtotal: "Subtotal",
         lblGrandTotal: "Grand Total",
         pvPayTitle: "Payment Instructions",
+        payBankLabel: "Bank",
+        payAccLabel: "Account",
+        payOwnerLabel: "Account Holder",
+        payMemoLabel: "Transfer Ref",
+        payVerifyHint: "Please confirm the recipient name displayed inside your banking app before confirming transfer.",
+        qrBadgeOffline: "Offline EMVCo QR",
+        qrBadgeOnline: "VietQR Online",
         titles: { INVOICE: "INVOICE", QUOTATION: "QUOTATION", RECEIPT: "RECEIPT" },
         statuses: { paid: "Paid", unpaid: "Unpaid", draft: "Draft" },
         dateIssue: "Issued",
         dateDue: "Due",
-        emptyHistory: "No saved documents yet. Click 'Save to History' to track cashflow."
+        emptyHistory: "No saved documents yet. Click 'Save to History' to track cashflow.",
+        toastSaved: "Saved document to local history!",
+        toastNewDoc: "Created fresh document",
+        toastLoaded: "Loaded document",
+        toastDeleted: "Deleted document",
+        toastCsvExported: "Exported CSV file",
+        toastBackupExported: "Downloaded JSON backup",
+        toastRestoredMerge: "Backup merged cleanly!",
+        toastRestoredReplace: "Backup restored (all records replaced)!",
+        toastInvalidJson: "Invalid JSON file or missing 'records' array",
+        toastLogoSaved: "Business logo updated!",
+        toastLogoRemoved: "Logo removed",
+        toastLogoInvalidType: "Only PNG, JPG, WebP, or SVG images are supported",
+        toastLogoTooLarge: "Logo image exceeds the 512 KB size limit",
+        toastStorageQuota: "Browser storage is full — choose a smaller logo or export a JSON backup",
+        toastClientSaved: "Saved client to address book!",
+        toastClientDeleted: "Removed client from address book",
+        toastClientNeedName: "Please enter a Client Name before saving",
+        toastClientSelectFirst: "Select a saved client to delete",
+        modalDeleteDocTitle: "Confirm Document Deletion?",
+        modalDeleteDocBody: "Are you sure you want to delete {docNo} ({client}) from local history? This action cannot be undone.",
+        modalDeleteClientTitle: "Confirm Client Deletion?",
+        modalDeleteClientBody: "Remove '{name}' from your saved client address book?",
+        modalImportTitle: "Restore JSON Backup",
+        modalImportBody: "Backup file contains {incoming} document(s) (currently {existing} saved).\nChoose 'Merge' to keep existing records and update matching Doc Numbers, or 'Replace All' to overwrite."
       }
     };
 
-    const state = {
-      lang: "vi",
-      theme: "indigo",
-      items: [
-        { desc: "Thiết kế giao diện Landing Page / UI Design", qty: 1, price: 1500000 },
-        { desc: "Cài đặt & tối ưu tốc độ tải trang", qty: 1, price: 500000 }
-      ]
-    };
+    const hasOwn = (obj, key) =>
+      obj !== null && obj !== undefined &&
+      (typeof key === "string" || typeof key === "number" || typeof key === "symbol") &&
+      Object.prototype.hasOwnProperty.call(obj, key);
 
-    const $ = (id) => document.getElementById(id);
+    const MAX_COUNTER_SEQ = 999999999999;
+    const COUNTER_KEY_RE = /^(INV|QUO|REC)-\d{4}$/;
+    const UNSAFE_PROTO_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+    const VALID_CURRENCIES = { VND: true, USD: true, EUR: true, GBP: true, JPY: true };
+    const VALID_DOC_STATUSES = { unpaid: true, paid: true, draft: true };
+    const CURRENCY_SYMBOLS = { USD: "$", EUR: "€", GBP: "£" };
+    const RECORD_STRING_FIELDS = [
+      "issueDate", "dueDate", "sellerName", "sellerInfo", "clientName", "clientInfo",
+      "docNote", "bankAccount", "bankOwner", "vietqrMemo", "paymentNote",
+      "sigReceiverTitle", "sigSenderTitle", "sigSenderName", "sigStampText", "savedAt"
+    ];
 
-    function showToast(msg) {
-      const t = $("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2200);
+    function isValidCounterKey(key) {
+      return typeof key === "string" && COUNTER_KEY_RE.test(key);
     }
 
-    function formatMoney(amount, currency) {
-      const n = Number(amount) || 0;
-      if (currency === "VND") return Math.round(n).toLocaleString("vi-VN") + " ₫";
-      if (currency === "JPY") return "¥" + Math.round(n).toLocaleString("en-US");
-      const symbols = { USD: "$", EUR: "€", GBP: "£" };
-      return (symbols[currency] || "") + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function safeStr(val, fallback = "") {
+      if (typeof val === "string") return val;
+      if (typeof val === "number" || typeof val === "boolean") return String(val);
+      return fallback;
     }
 
-    function getFormData() {
+    function safeNonNegNum(val, fallback = 0) {
+      if (val === null || val === undefined || typeof val === "object" || typeof val === "boolean" || typeof val === "symbol") {
+        return fallback;
+      }
+      if (typeof val === "string" && !val.trim()) return fallback;
+      const n = Number(val);
+      return Number.isFinite(n) && n >= 0 ? n : fallback;
+    }
+
+    function clampCounter(val) {
+      if (val === null || val === undefined || typeof val === "object" || typeof val === "boolean" || typeof val === "symbol") {
+        return 0;
+      }
+      if (typeof val === "string" && !val.trim()) return 0;
+      const n = Number(val);
+      return Number.isFinite(n) && n > 0 ? Math.min(MAX_COUNTER_SEQ, Math.floor(n)) : 0;
+    }
+
+    function sanitizeItem(it) {
+      if (!it || typeof it !== "object" || Array.isArray(it)) return { desc: "", qty: 0, price: 0 };
       return {
-        docType: $("docType").value,
-        docNo: $("docNo").value.trim() || "INV-001",
-        currency: $("currency").value,
-        issueDate: $("issueDate").value,
-        dueDate: $("dueDate").value,
-        docStatus: $("docStatus").value,
-        sellerName: $("sellerName").value.trim(),
-        sellerInfo: $("sellerInfo").value.trim(),
-        clientName: $("clientName").value.trim(),
-        clientInfo: $("clientInfo").value.trim(),
-        discountPct: parseFloat($("discountPct").value) || 0,
-        taxPct: parseFloat($("taxPct").value) || 0,
-        docNote: $("docNote").value.trim(),
-        bankCode: $("bankCode").value,
-        bankAccount: $("bankAccount").value.trim(),
-        bankOwner: $("bankOwner").value.trim(),
-        paymentNote: $("paymentNote").value.trim(),
-        items: state.items.map((it) => ({ ...it }))
+        desc: safeStr(it.desc, ""),
+        qty: safeNonNegNum(it.qty, 0),
+        price: safeNonNegNum(it.price, 0)
       };
     }
 
+    function makeClientFallbackId(name) {
+      const nameStr = safeStr(name, "");
+      const base = (nameStr || "client")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "")
+        .slice(0, 18) || "client";
+      return `cli_${base}_${crc16CcittFalse(nameStr.trim().toLowerCase()).toLowerCase()}`;
+    }
+
+    function sanitizeClient(c) {
+      const src = c && typeof c === "object" && !Array.isArray(c) ? c : {};
+      const out = {};
+      for (const k of Object.keys(src)) {
+        if (!UNSAFE_PROTO_KEYS.has(k)) out[k] = src[k];
+      }
+      const name = safeStr(src.name, "").trim();
+      const id = (typeof src.id === "string" && src.id.trim()) ? src.id.trim() : makeClientFallbackId(name);
+      out.id = id;
+      out.name = name;
+      out.info = safeStr(src.info, "");
+      return out;
+    }
+
+    function sanitizeRecord(r, forcedDocNo) {
+      const src = r && typeof r === "object" && !Array.isArray(r) ? r : {};
+      const out = {};
+      for (const k of Object.keys(src)) {
+        if (!UNSAFE_PROTO_KEYS.has(k)) out[k] = src[k];
+      }
+      out.docNo = forcedDocNo !== undefined ? safeStr(forcedDocNo, "").trim() : safeStr(src.docNo, "").trim();
+      out.docType = hasOwn(DOC_PREFIXES, src.docType) ? src.docType : "INVOICE";
+      out.currency = hasOwn(VALID_CURRENCIES, src.currency) ? src.currency : "VND";
+      out.docStatus = hasOwn(VALID_DOC_STATUSES, src.docStatus) ? src.docStatus : "unpaid";
+      const rawBank = safeStr(src.bankCode, "").trim().toUpperCase();
+      out.bankCode = hasOwn(NAPAS_BANKS, rawBank) ? rawBank : "";
+      for (const f of RECORD_STRING_FIELDS) {
+        if (hasOwn(src, f)) out[f] = safeStr(src[f], "");
+      }
+      if (hasOwn(src, "sigEnabled")) out.sigEnabled = src.sigEnabled !== false;
+      if (Array.isArray(src.items)) {
+        out.items = src.items.map(sanitizeItem);
+      } else if (hasOwn(src, "items")) {
+        delete out.items;
+      }
+      if (src.discountPct !== undefined) out.discountPct = Math.min(100, safeNonNegNum(src.discountPct, 0));
+      if (src.taxPct !== undefined) out.taxPct = Math.min(100, safeNonNegNum(src.taxPct, 0));
+      if (src.grandTotal !== undefined) out.grandTotal = safeNonNegNum(src.grandTotal, 0);
+      return out;
+    }
+
+    function formatMoney(amount, currency) {
+      const raw = (amount === null || amount === undefined || typeof amount === "object" || typeof amount === "boolean" || typeof amount === "symbol" || (typeof amount === "string" && !amount.trim()))
+        ? 0
+        : Number(amount);
+      const n = Number.isFinite(raw) ? raw : 0;
+      if (currency === "VND") return Math.round(n).toLocaleString("vi-VN") + " ₫";
+      if (currency === "JPY") return "¥" + Math.round(n).toLocaleString("en-US");
+      const sym = hasOwn(CURRENCY_SYMBOLS, currency) ? CURRENCY_SYMBOLS[currency] : "";
+      return sym + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
     function computeTotals(data) {
-      const subtotal = data.items.reduce((sum, it) => sum + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
-      const discount = subtotal * ((Number(data.discountPct) || 0) / 100);
+      const items = Array.isArray(data && data.items) ? data.items : [];
+      let subtotal = 0;
+      for (const it of items) {
+        const line = safeNonNegNum(it && it.qty, 0) * safeNonNegNum(it && it.price, 0);
+        if (Number.isFinite(line) && Number.isFinite(subtotal + line)) subtotal += line;
+      }
+      const discountPct = Math.min(100, safeNonNegNum(data && data.discountPct, 0));
+      const taxPct = Math.min(100, safeNonNegNum(data && data.taxPct, 0));
+      const discount = discountPct > 0 ? subtotal * (discountPct / 100) : 0;
       const taxable = Math.max(0, subtotal - discount);
-      const tax = taxable * ((Number(data.taxPct) || 0) / 100);
-      const grandTotal = taxable + tax;
+      const tax = taxPct > 0 ? taxable * (taxPct / 100) : 0;
+      const grandTotal = Number.isFinite(taxable + tax) ? taxable + tax : taxable;
       return { subtotal, discount, tax, grandTotal };
     }
 
-    function renderItemsEditor() {
-      const tbody = $("itemsBody");
-      tbody.innerHTML = "";
-      state.items.forEach((item, idx) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><input type="text" data-idx="${idx}" data-field="desc" value="${escapeHtml(item.desc)}" /></td>
-          <td><input type="number" min="0" step="0.5" data-idx="${idx}" data-field="qty" value="${item.qty}" /></td>
-          <td><input type="number" min="0" step="any" data-idx="${idx}" data-field="price" value="${item.price}" /></td>
-          <td><button class="btn btn-sm btn-danger" data-del="${idx}" title="Remove">×</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
+    function mergeCountersMax(localCounters, incomingCounters) {
+      const a = localCounters && typeof localCounters === "object" && !Array.isArray(localCounters) ? localCounters : {};
+      const b = incomingCounters && typeof incomingCounters === "object" && !Array.isArray(incomingCounters) ? incomingCounters : {};
+      const out = {};
+      for (const k of Object.keys(a)) {
+        if (!isValidCounterKey(k)) continue;
+        out[k] = clampCounter(a[k]);
+      }
+      for (const k of Object.keys(b)) {
+        if (!isValidCounterKey(k)) continue;
+        const prev = hasOwn(out, k) ? out[k] : 0;
+        out[k] = Math.max(prev, clampCounter(b[k]));
+      }
+      return out;
     }
 
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    function renderPreview() {
-      const d = getFormData();
-      const dict = I18N[state.lang];
-      const totals = computeTotals(d);
-
-      $("pvDocTitle").textContent = dict.titles[d.docType] || d.docType;
-      $("pvDocNo").textContent = d.docNo;
-      $("pvDates").textContent = `${dict.dateIssue}: ${d.issueDate || "—"} | ${dict.dateDue}: ${d.dueDate || "—"}`;
-      $("pvSellerName").textContent = d.sellerName || (state.lang === "vi" ? "Tên của bạn / Studio" : "Your Business Name");
-      $("pvSellerInfo").textContent = d.sellerInfo;
-      $("pvClientName").textContent = d.clientName || "—";
-      $("pvClientInfo").textContent = d.clientInfo;
-
-      const badge = $("pvStatusBadge");
-      badge.textContent = dict.statuses[d.docStatus] || d.docStatus;
-      badge.className = "pill " + (d.docStatus === "paid" ? "pill-paid" : d.docStatus === "draft" ? "pill-draft" : "pill-unpaid");
-
-      const pvItems = $("pvItems");
-      pvItems.innerHTML = d.items.map((it) => {
-        const lineTotal = (Number(it.qty) || 0) * (Number(it.price) || 0);
-        return `<tr>
-          <td>${escapeHtml(it.desc)}</td>
-          <td class="num">${it.qty}</td>
-          <td class="num">${formatMoney(it.price, d.currency)}</td>
-          <td class="num">${formatMoney(lineTotal, d.currency)}</td>
-        </tr>`;
-      }).join("");
-
-      $("pvSubtotal").textContent = formatMoney(totals.subtotal, d.currency);
-      if (d.discountPct > 0) {
-        $("pvDiscountRow").style.display = "flex";
-        $("pvDiscountLabel").textContent = `${dict.lblDiscount.replace(" (%)", "")} (${d.discountPct}%)`;
-        $("pvDiscount").textContent = "-" + formatMoney(totals.discount, d.currency);
-      } else {
-        $("pvDiscountRow").style.display = "none";
-      }
-      if (d.taxPct > 0) {
-        $("pvTaxRow").style.display = "flex";
-        $("pvTaxLabel").textContent = `${dict.lblTax.replace(" (%)", "")} (${d.taxPct}%)`;
-        $("pvTax").textContent = "+" + formatMoney(totals.tax, d.currency);
-      } else {
-        $("pvTaxRow").style.display = "none";
-      }
-      $("pvGrandTotal").textContent = formatMoney(totals.grandTotal, d.currency);
-
-      const hasBank = d.bankCode && d.bankAccount;
-      const payBox = $("pvPaymentBox");
-      if (hasBank || d.paymentNote) {
-        payBox.style.display = "flex";
-        const lines = [];
-        if (hasBank) {
-          lines.push(`Bank: ${d.bankCode} | STK: ${d.bankAccount}`);
-          if (d.bankOwner) lines.push(`Owner: ${d.bankOwner}`);
+    function generateNextDocNo(docType, records, counters, year) {
+      const yr = (Number.isInteger(year) && year >= 1970 && year <= 9999) ? year : new Date().getFullYear();
+      const prefix = hasOwn(DOC_PREFIXES, docType) ? DOC_PREFIXES[docType] : "INV";
+      const key = `${prefix}-${yr}`;
+      const regex = new RegExp(`^${prefix}-${yr}-(\\d+)$`);
+      const recList = Array.isArray(records) ? records : [];
+      const ctrObj = counters && typeof counters === "object" && !Array.isArray(counters) ? counters : {};
+      let maxSeq = hasOwn(ctrObj, key) ? clampCounter(ctrObj[key]) : 0;
+      const used = new Set();
+      for (const r of recList) {
+        if (!r || typeof r !== "object" || Array.isArray(r) || typeof r.docNo !== "string") continue;
+        const trimmed = r.docNo.trim();
+        if (!trimmed) continue;
+        used.add(trimmed);
+        const m = trimmed.match(regex);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (Number.isSafeInteger(n) && n > maxSeq && n <= MAX_COUNTER_SEQ) maxSeq = n;
         }
-        if (d.paymentNote) lines.push(d.paymentNote);
-        $("pvPayDetails").textContent = lines.join("\n");
-
-        const qrImg = $("pvQrImg");
-        if (hasBank && d.currency === "VND") {
-          const amt = Math.round(totals.grandTotal);
-          const info = encodeURIComponent(d.docNo);
-          const owner = encodeURIComponent(d.bankOwner || "");
-          qrImg.src = `https://img.vietqr.io/image/${encodeURIComponent(d.bankCode)}-${encodeURIComponent(d.bankAccount)}-compact2.png?amount=${amt}&addInfo=${info}&accountName=${owner}`;
-          qrImg.style.display = "block";
-          qrImg.onerror = () => { qrImg.style.display = "none"; };
-        } else {
-          qrImg.style.display = "none";
-        }
-      } else {
-        payBox.style.display = "none";
       }
-
-      $("pvNote").textContent = d.docNote;
-      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (_) {}
+      let nextSeq = maxSeq + 1;
+      let candidate = `${prefix}-${yr}-${String(nextSeq).padStart(3, "0")}`;
+      while (used.has(candidate)) {
+        nextSeq += 1;
+        candidate = `${prefix}-${yr}-${String(nextSeq).padStart(3, "0")}`;
+      }
+      return { docNo: candidate, key, nextSeq };
     }
 
-    function loadRecords() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-      catch (_) { return []; }
+    function syncCountersWithRecords(records, counters) {
+      const next = mergeCountersMax(counters, null);
+      const recList = Array.isArray(records) ? records : [];
+      const re = /^(INV|QUO|REC)-(\d{4})-(\d+)$/;
+      for (const r of recList) {
+        if (!r || typeof r !== "object" || Array.isArray(r) || typeof r.docNo !== "string") continue;
+        const m = r.docNo.trim().match(re);
+        if (m) {
+          const key = `${m[1]}-${m[2]}`;
+          const seq = parseInt(m[3], 10);
+          if (Number.isSafeInteger(seq) && seq > 0 && seq <= MAX_COUNTER_SEQ) {
+            next[key] = Math.max(hasOwn(next, key) ? clampCounter(next[key]) : 0, seq);
+          }
+        }
+      }
+      return next;
     }
 
-    function saveRecords(records) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const records = loadRecords();
-      const list = $("historyList");
-      const dict = I18N[state.lang];
-      const activeCurrency = $("currency").value;
-
+    function computeCurrencyStats(records, activeCurrency) {
+      const cur = (typeof activeCurrency === "string" && activeCurrency.trim()) ? activeCurrency.trim() : "VND";
+      const list = Array.isArray(records) ? records : [];
       let paidSum = 0;
       let pendingSum = 0;
-      records.forEach((r) => {
-        if (r.currency === activeCurrency) {
-          if (r.docStatus === "paid") paidSum += r.grandTotal;
-          else if (r.docStatus === "unpaid") pendingSum += r.grandTotal;
+      let currencyCount = 0;
+      let paidCount = 0;
+      let pendingCount = 0;
+      for (const r of list) {
+        if (!r || typeof r !== "object" || Array.isArray(r)) continue;
+        const rCur = (typeof r.currency === "string" && r.currency.trim()) ? r.currency.trim() : "VND";
+        if (rCur === cur) {
+          currencyCount += 1;
+          const total = safeNonNegNum(r.grandTotal, 0);
+          if (r.docStatus === "paid") {
+            if (Number.isFinite(paidSum + total)) paidSum += total;
+            paidCount += 1;
+          } else if (r.docStatus === "unpaid") {
+            if (Number.isFinite(pendingSum + total)) pendingSum += total;
+            pendingCount += 1;
+          }
         }
-      });
-      $("statPaid").textContent = formatMoney(paidSum, activeCurrency);
-      $("statPending").textContent = formatMoney(pendingSum, activeCurrency);
-      $("statCount").textContent = String(records.length);
+      }
+      return {
+        activeCurrency: cur,
+        paidSum,
+        pendingSum,
+        currencyCount,
+        paidCount,
+        pendingCount,
+        totalCount: list.length
+      };
+    }
 
-      if (!records.length) {
-        list.innerHTML = `<div style="color:var(--muted); font-size:13px;">${dict.emptyHistory}</div>`;
-        return;
+    function escapeCsvField(value) {
+      const str = safeStr(value, "");
+      if (/[",\r\n]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    function buildRecordsCsv(records) {
+      const header = ["DocNo", "Type", "Client", "IssueDate", "DueDate", "Status", "Currency", "GrandTotal", "VietQRMemo"];
+      const lines = [header.map(escapeCsvField).join(",")];
+      const recList = Array.isArray(records) ? records : [];
+      for (const r of recList) {
+        if (!r || typeof r !== "object" || Array.isArray(r)) continue;
+        const row = [
+          safeStr(r.docNo, ""),
+          safeStr(r.docType, ""),
+          safeStr(r.clientName, ""),
+          safeStr(r.issueDate, ""),
+          safeStr(r.dueDate, ""),
+          safeStr(r.docStatus, ""),
+          safeStr(r.currency, ""),
+          safeNonNegNum(r.grandTotal, 0),
+          safeStr(r.vietqrMemo, "").trim() || safeStr(r.docNo, "")
+        ];
+        lines.push(row.map(escapeCsvField).join(","));
+      }
+      return "\uFEFF" + lines.join("\r\n");
+    }
+
+    function validateBackupPayload(parsed) {
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return { valid: false, records: [], clients: null, counters: null, prefs: null };
+      }
+      if (!Array.isArray(parsed.records)) {
+        return { valid: false, records: [], clients: null, counters: null, prefs: null };
+      }
+      const cleanRecords = [];
+      for (const r of parsed.records) {
+        if (!r || typeof r !== "object" || Array.isArray(r) || typeof r.docNo !== "string" || !r.docNo.trim()) {
+          return { valid: false, records: [], clients: null, counters: null, prefs: null };
+        }
+        cleanRecords.push(sanitizeRecord(r, r.docNo.trim()));
+      }
+      const dedupRecords = mergeRecords([], cleanRecords);
+      const clients = Array.isArray(parsed.clients)
+        ? mergeClients([], parsed.clients)
+        : null;
+      const counters = (parsed.counters && typeof parsed.counters === "object" && !Array.isArray(parsed.counters))
+        ? mergeCountersMax(null, parsed.counters)
+        : null;
+      const prefs = parsed.prefs && typeof parsed.prefs === "object" && !Array.isArray(parsed.prefs)
+        ? parsed.prefs
+        : null;
+      return { valid: true, records: dedupRecords, clients, counters, prefs };
+    }
+
+    function mergeRecords(existing, incoming) {
+      const existingList = Array.isArray(existing) ? existing : [];
+      const incomingList = Array.isArray(incoming) ? incoming : [];
+      const merged = [];
+      const existingIdxByKey = new Map();
+      for (const r of existingList) {
+        if (!r || typeof r !== "object" || Array.isArray(r) || typeof r.docNo !== "string") continue;
+        const docNo = r.docNo.trim();
+        if (!docNo) continue;
+        const normalized = sanitizeRecord(r, docNo);
+        if (existingIdxByKey.has(docNo)) {
+          merged[existingIdxByKey.get(docNo)] = normalized;
+        } else {
+          existingIdxByKey.set(docNo, merged.length);
+          merged.push(normalized);
+        }
+      }
+      const toPrepend = [];
+      const prependIdxByKey = new Map();
+      for (const rec of incomingList) {
+        if (!rec || typeof rec !== "object" || Array.isArray(rec) || typeof rec.docNo !== "string") continue;
+        const docNo = rec.docNo.trim();
+        if (!docNo) continue;
+        const normalized = sanitizeRecord(rec, docNo);
+        if (existingIdxByKey.has(docNo)) {
+          merged[existingIdxByKey.get(docNo)] = normalized;
+        } else if (prependIdxByKey.has(docNo)) {
+          toPrepend[prependIdxByKey.get(docNo)] = normalized;
+        } else {
+          prependIdxByKey.set(docNo, toPrepend.length);
+          toPrepend.push(normalized);
+        }
+      }
+      return [...toPrepend, ...merged];
+    }
+
+    function mergeClients(existing, incoming) {
+      const existingList = Array.isArray(existing) ? existing : [];
+      const incomingList = Array.isArray(incoming) ? incoming : [];
+      const merged = [];
+      const idxByKey = new Map();
+      for (const cli of existingList) {
+        if (!cli || typeof cli !== "object" || Array.isArray(cli) || typeof cli.name !== "string" || !cli.name.trim()) continue;
+        const clean = sanitizeClient(cli);
+        const key = clean.name.toLowerCase();
+        if (idxByKey.has(key)) {
+          merged[idxByKey.get(key)] = clean;
+        } else {
+          idxByKey.set(key, merged.length);
+          merged.push(clean);
+        }
+      }
+      for (const cli of incomingList) {
+        if (!cli || typeof cli !== "object" || Array.isArray(cli) || typeof cli.name !== "string" || !cli.name.trim()) continue;
+        const clean = sanitizeClient(cli);
+        const key = clean.name.toLowerCase();
+        if (idxByKey.has(key)) {
+          const prev = merged[idxByKey.get(key)];
+          const resolvedId = (typeof cli.id === "string" && cli.id.trim()) ? cli.id.trim() : prev.id;
+          merged[idxByKey.get(key)] = { ...prev, ...clean, id: resolvedId, name: clean.name };
+        } else {
+          idxByKey.set(key, merged.length);
+          merged.push(clean);
+        }
+      }
+      return merged;
+    }
+
+    /* ==================== EMVCo VietQR / NAPAS 247 ==================== */
+    function tlv(tag, val) {
+      const s = safeStr(val, "");
+      const clamped = s.length > 99 ? s.slice(0, 99) : s;
+      return `${safeStr(tag, "")}${String(clamped.length).padStart(2, "0")}${clamped}`;
+    }
+
+    function sanitizeVietQrMemo(raw, maxLen = 50) {
+      const s = safeStr(raw, "");
+      if (!s) return "";
+      const ascii = s
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D")
+        .replace(/[^A-Za-z0-9 \-_./]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      return ascii.slice(0, maxLen).trim();
+    }
+
+    function crc16CcittFalse(str) {
+      const bytes = toUtf8Bytes(safeStr(str, ""));
+      let crc = 0xffff;
+      for (let i = 0; i < bytes.length; i++) {
+        crc ^= bytes[i] << 8;
+        for (let b = 0; b < 8; b++) {
+          if (crc & 0x8000) crc = ((crc << 1) ^ 0x1021) & 0xffff;
+          else crc = (crc << 1) & 0xffff;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, "0");
+    }
+
+    function buildVietQrPayload(opts) {
+      if (!opts || typeof opts !== "object") return "";
+      const bankKey = safeStr(opts.bankCode, "").trim().toUpperCase();
+      const bankMeta = hasOwn(NAPAS_BANKS, bankKey) ? NAPAS_BANKS[bankKey] : null;
+      const bin = (safeStr(opts.bin, "") || (bankMeta ? bankMeta.bin : "")).replace(/\D/g, "");
+      const accountNo = safeStr(opts.accountNo, "").replace(/[^A-Za-z0-9]/g, "").slice(0, 32);
+      if (bin.length !== 6 || !accountNo) return "";
+
+      const numAmt = safeNonNegNum(opts.amount, 0);
+      const roundedAmt = Math.round(numAmt);
+      const isDynamic = roundedAmt > 0 && roundedAmt <= 9999999999999;
+      const cleanMemo = sanitizeVietQrMemo(opts.memo || "", 50);
+
+      const beneficiary = tlv("00", bin) + tlv("01", accountNo);
+      const merchantInfo = tlv("00", "A000000727") + tlv("01", beneficiary) + tlv("02", "QRIBFTTA");
+
+      let payload = "";
+      payload += tlv("00", "01");
+      payload += tlv("01", isDynamic ? "12" : "11");
+      payload += tlv("38", merchantInfo);
+      payload += tlv("53", "704");
+      if (isDynamic) payload += tlv("54", String(roundedAmt));
+      payload += tlv("58", "VN");
+      if (cleanMemo) payload += tlv("62", tlv("08", cleanMemo));
+      payload += "6304";
+      return payload + crc16CcittFalse(payload);
+    }
+
+    function buildVietQrImageUrl(opts) {
+      if (!opts || typeof opts !== "object") return "";
+      const rawBank = safeStr(opts.bankCode, "").trim();
+      const cleanAcct = safeStr(opts.accountNo, "").replace(/[^A-Za-z0-9]/g, "").slice(0, 32);
+      if (!rawBank || !cleanAcct) return "";
+      const bankCode = encodeURIComponent(rawBank);
+      const accountNo = encodeURIComponent(cleanAcct);
+      const numAmt = safeNonNegNum(opts.amount, 0);
+      const roundedAmt = Math.round(numAmt);
+      const amt = roundedAmt > 0 && roundedAmt <= 9999999999999 ? roundedAmt : 0;
+      const memo = encodeURIComponent(sanitizeVietQrMemo(opts.memo || "", 50));
+      const owner = encodeURIComponent(safeStr(opts.accountName, "").trim());
+      return `https://img.vietqr.io/image/${bankCode}-${accountNo}-compact2.png?amount=${amt}&addInfo=${memo}&accountName=${owner}`;
+    }
+
+    /* ==================== ISO/IEC 18004 QR Code Encoder (V1-V15, EC Level M) ==================== */
+    const QR_VER_M = [
+      null,
+      [26, 10, 1],  [44, 16, 1],  [70, 26, 1],  [100, 18, 2], [134, 24, 2],
+      [172, 16, 4], [196, 18, 4], [242, 22, 4], [292, 22, 5], [346, 26, 5],
+      [404, 30, 5], [466, 22, 8], [532, 22, 9], [581, 24, 9], [655, 24, 10]
+    ];
+
+    const ALIGN_POS = [
+      null,
+      [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+      [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50],
+      [6, 30, 54], [6, 32, 58], [6, 34, 62],
+      [6, 26, 46, 66], [6, 26, 48, 70]
+    ];
+
+    const GF_EXP = new Uint8Array(512);
+    const GF_LOG = new Uint8Array(256);
+    {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        GF_EXP[i] = x;
+        GF_LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+    }
+
+    function gfMul(a, b) {
+      if (a === 0 || b === 0) return 0;
+      return GF_EXP[GF_LOG[a] + GF_LOG[b]];
+    }
+
+    function rsGenPoly(ecLen) {
+      let poly = [1];
+      for (let i = 0; i < ecLen; i++) {
+        const factor = GF_EXP[i];
+        const next = new Array(poly.length + 1).fill(0);
+        for (let j = 0; j < poly.length; j++) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= gfMul(poly[j], factor);
+        }
+        poly = next;
+      }
+      return poly;
+    }
+
+    function rsRemainder(data, ecLen) {
+      const gen = rsGenPoly(ecLen);
+      const res = new Uint8Array(ecLen);
+      for (let i = 0; i < data.length; i++) {
+        const factor = data[i] ^ res[0];
+        for (let j = 0; j < ecLen - 1; j++) res[j] = res[j + 1];
+        res[ecLen - 1] = 0;
+        if (factor !== 0) {
+          for (let j = 0; j < ecLen; j++) {
+            res[j] ^= gfMul(gen[j + 1], factor);
+          }
+        }
+      }
+      return res;
+    }
+
+    function toUtf8Bytes(str) {
+      if (typeof TextEncoder !== "undefined") {
+        return new TextEncoder().encode(str);
+      }
+      const out = [];
+      for (let i = 0; i < str.length; i++) {
+        let code = str.charCodeAt(i);
+        if (code < 0x80) out.push(code);
+        else if (code < 0x800) {
+          out.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+        } else if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {
+          const next = str.charCodeAt(++i);
+          code = 0x10000 + (((code & 0x3ff) << 10) | (next & 0x3ff));
+          out.push(
+            0xf0 | (code >> 18),
+            0x80 | ((code >> 12) & 0x3f),
+            0x80 | ((code >> 6) & 0x3f),
+            0x80 | (code & 0x3f)
+          );
+        } else {
+          out.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+        }
+      }
+      return new Uint8Array(out);
+    }
+
+    function qrFormatBch(ecBits, mask) {
+      const data = (ecBits << 3) | mask;
+      let rem = data;
+      for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      return ((data << 10) | rem) ^ 0x5412;
+    }
+
+    function qrVersionBch(version) {
+      let rem = version;
+      for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+      return (version << 12) | rem;
+    }
+
+    function qrMaskCondition(mask, r, c) {
+      switch (mask) {
+        case 0: return (r + c) % 2 === 0;
+        case 1: return r % 2 === 0;
+        case 2: return c % 3 === 0;
+        case 3: return (r + c) % 3 === 0;
+        case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+        case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+        case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+        case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+        default: return false;
+      }
+    }
+
+    function placeFormatBits(modules, size, mask) {
+      const fmt = qrFormatBch(0b00, mask); // EC Level M = 00
+      const bit = (k) => (fmt >>> k) & 1;
+      for (let k = 14; k >= 9; k--) modules[8][14 - k] = bit(k);
+      modules[8][7] = bit(8);
+      modules[8][8] = bit(7);
+      modules[7][8] = bit(6);
+      for (let k = 5; k >= 0; k--) modules[k][8] = bit(k);
+
+      for (let k = 14; k >= 8; k--) modules[size - 1 - (14 - k)][8] = bit(k);
+      for (let k = 7; k >= 0; k--) modules[8][size - 1 - k] = bit(k);
+    }
+
+    function evaluatePenalty(modules, size) {
+      let penalty = 0;
+
+      // N1: runs >= 5 in rows and columns
+      for (let r = 0; r < size; r++) {
+        let runColor = modules[r][0];
+        let runLen = 1;
+        for (let c = 1; c < size; c++) {
+          if (modules[r][c] === runColor) {
+            runLen++;
+          } else {
+            if (runLen >= 5) penalty += 3 + (runLen - 5);
+            runColor = modules[r][c];
+            runLen = 1;
+          }
+        }
+        if (runLen >= 5) penalty += 3 + (runLen - 5);
+      }
+      for (let c = 0; c < size; c++) {
+        let runColor = modules[0][c];
+        let runLen = 1;
+        for (let r = 1; r < size; r++) {
+          if (modules[r][c] === runColor) {
+            runLen++;
+          } else {
+            if (runLen >= 5) penalty += 3 + (runLen - 5);
+            runColor = modules[r][c];
+            runLen = 1;
+          }
+        }
+        if (runLen >= 5) penalty += 3 + (runLen - 5);
       }
 
-      list.innerHTML = records.map((r, i) => `
-        <div class="history-item">
-          <div>
-            <strong>${escapeHtml(r.docNo)}</strong> · ${escapeHtml(r.clientName || "—")}<br />
-            <span style="color:var(--muted); font-size:12px;">${r.issueDate || ""} · ${formatMoney(r.grandTotal, r.currency)}</span>
-            <span class="pill ${r.docStatus === "paid" ? "pill-paid" : r.docStatus === "draft" ? "pill-draft" : "pill-unpaid"}">${dict.statuses[r.docStatus] || r.docStatus}</span>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-sm" data-load="${i}">Mở</button>
-            <button class="btn btn-sm btn-danger" data-remove="${i}">Xóa</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function applyFormData(d) {
-      $("docType").value = d.docType || "INVOICE";
-      $("docNo").value = d.docNo || "INV-2026-001";
-      $("currency").value = d.currency || "VND";
-      $("issueDate").value = d.issueDate || "";
-      $("dueDate").value = d.dueDate || "";
-      $("docStatus").value = d.docStatus || "unpaid";
-      $("sellerName").value = d.sellerName || "";
-      $("sellerInfo").value = d.sellerInfo || "";
-      $("clientName").value = d.clientName || "";
-      $("clientInfo").value = d.clientInfo || "";
-      $("discountPct").value = d.discountPct ?? 0;
-      $("taxPct").value = d.taxPct ?? 0;
-      $("docNote").value = d.docNote || "";
-      $("bankCode").value = d.bankCode || "";
-      $("bankAccount").value = d.bankAccount || "";
-      $("bankOwner").value = d.bankOwner || "";
-      $("paymentNote").value = d.paymentNote || "";
-      state.items = Array.isArray(d.items) && d.items.length ? d.items : [{ desc: "", qty: 1, price: 0 }];
-      renderItemsEditor();
-      renderPreview();
-      renderHistory();
-    }
-
-    function applyLanguage(lang) {
-      state.lang = lang;
-      const dict = I18N[lang];
-      $("subtitle").textContent = dict.subtitle;
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.getAttribute("data-i18n");
-        if (dict[key]) el.textContent = dict[key];
-      });
-      renderPreview();
-      renderHistory();
-    }
-
-    function init() {
-      const today = new Date().toISOString().slice(0, 10);
-      const due = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
-      $("issueDate").value = today;
-      $("dueDate").value = due;
-
-      try {
-        const savedDraft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
-        if (savedDraft) applyFormData(savedDraft);
-        else { renderItemsEditor(); renderPreview(); renderHistory(); }
-      } catch (_) {
-        renderItemsEditor(); renderPreview(); renderHistory();
+      // N2: 2x2 same-color blocks
+      for (let r = 0; r < size - 1; r++) {
+        for (let c = 0; c < size - 1; c++) {
+          const v = modules[r][c];
+          if (v === modules[r][c + 1] && v === modules[r + 1][c] && v === modules[r + 1][c + 1]) {
+            penalty += 3;
+          }
+        }
       }
 
-      document.querySelectorAll("input, select, textarea").forEach((el) => {
-        if (["langSelect", "themeSelect", "importJsonInput"].includes(el.id)) return;
-        el.addEventListener("input", () => { renderPreview(); if (el.id === "currency") renderHistory(); });
-      });
-
-      $("itemsBody").addEventListener("input", (e) => {
-        const idx = Number(e.target.getAttribute("data-idx"));
-        const field = e.target.getAttribute("data-field");
-        if (!Number.isNaN(idx) && field) {
-          state.items[idx][field] = field === "desc" ? e.target.value : parseFloat(e.target.value) || 0;
-          renderPreview();
+      // N3: finder-like 10111010000 or 00001011101
+      const p1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+      const p2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c <= size - 11; c++) {
+          let m1 = true;
+          let m2 = true;
+          for (let k = 0; k < 11; k++) {
+            const v = modules[r][c + k];
+            if (v !== p1[k]) m1 = false;
+            if (v !== p2[k]) m2 = false;
+            if (!m1 && !m2) break;
+          }
+          if (m1 || m2) penalty += 40;
         }
-      });
+      }
+      for (let c = 0; c < size; c++) {
+        for (let r = 0; r <= size - 11; r++) {
+          let m1 = true;
+          let m2 = true;
+          for (let k = 0; k < 11; k++) {
+            const v = modules[r + k][c];
+            if (v !== p1[k]) m1 = false;
+            if (v !== p2[k]) m2 = false;
+            if (!m1 && !m2) break;
+          }
+          if (m1 || m2) penalty += 40;
+        }
+      }
 
-      $("itemsBody").addEventListener("click", (e) => {
-        const del = e.target.getAttribute("data-del");
-        if (del !== null) {
-          state.items.splice(Number(del), 1);
-          if (!state.items.length) state.items.push({ desc: "", qty: 1, price: 0 });
+      // N4: balance of dark modules
+      let dark = 0;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) dark += modules[r][c];
+      }
+      const pct = (dark * 100) / (size * size);
+      const k = Math.floor(Math.abs(pct - 50) / 5);
+      penalty += k * 10;
+
+      return penalty;
+    }
+
+    function encodeQrMatrix(text) {
+      const bytes = toUtf8Bytes(safeStr(text, ""));
+      let version = 0;
+      let dataCw = 0;
+      for (let v = 1; v <= 15; v++) {
+        const [totalCw, ecPerBlock, numBlocks] = QR_VER_M[v];
+        const dcw = totalCw - ecPerBlock * numBlocks;
+        const ccBits = v < 10 ? 8 : 16;
+        if (4 + ccBits + bytes.length * 8 <= dcw * 8) {
+          version = v;
+          dataCw = dcw;
+          break;
+        }
+      }
+      if (!version) throw new Error("QR payload exceeds Version 15-M capacity (412 bytes)");
+
+      const [totalCw, ecPerBlock, numBlocks] = QR_VER_M[version];
+      const ccBits = version < 10 ? 8 : 16;
+
+      // 1. Build Byte-Mode Bitstream
+      const bits = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+      };
+      pushBits(0b0100, 4);
+      pushBits(bytes.length, ccBits);
+      for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+      const maxBits = dataCw * 8;
+      const term = Math.min(4, maxBits - bits.length);
+      for (let i = 0; i < term; i++) bits.push(0);
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const dataBytes = new Uint8Array(dataCw);
+      let bIdx = 0;
+      for (let i = 0; i < bits.length; i += 8) {
+        let val = 0;
+        for (let j = 0; j < 8; j++) val = (val << 1) | bits[i + j];
+        dataBytes[bIdx++] = val;
+      }
+      const pads = [0xec, 0x11];
+      let pIdx = 0;
+      while (bIdx < dataCw) {
+        dataBytes[bIdx++] = pads[pIdx++ & 1];
+      }
+
+      // 2. Split Blocks & Reed-Solomon ECC + Interleave
+      const g2Count = totalCw % numBlocks;
+      const g1Count = numBlocks - g2Count;
+      const g1DataLen = Math.floor(totalCw / numBlocks) - ecPerBlock;
+
+      const dataBlocks = [];
+      const ecBlocks = [];
+      let offset = 0;
+      for (let b = 0; b < numBlocks; b++) {
+        const len = b < g1Count ? g1DataLen : g1DataLen + 1;
+        const blk = dataBytes.slice(offset, offset + len);
+        offset += len;
+        dataBlocks.push(blk);
+        ecBlocks.push(rsRemainder(blk, ecPerBlock));
+      }
+
+      const interleaved = new Uint8Array(totalCw);
+      let outIdx = 0;
+      for (let col = 0; col <= g1DataLen; col++) {
+        for (let b = 0; b < numBlocks; b++) {
+          if (col < dataBlocks[b].length) interleaved[outIdx++] = dataBlocks[b][col];
+        }
+      }
+      for (let col = 0; col < ecPerBlock; col++) {
+        for (let b = 0; b < numBlocks; b++) {
+          interleaved[outIdx++] = ecBlocks[b][col];
+        }
+      }
+
+      // 3. Draw Function Patterns
+      const size = 21 + 4 * (version - 1);
+      const base = Array.from({ length: size }, () => new Uint8Array(size));
+      const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+      const setFunc = (r, c, dark) => {
+        if (r >= 0 && r < size && c >= 0 && c < size) {
+          base[r][c] = dark ? 1 : 0;
+          isFunc[r][c] = 1;
+        }
+      };
+
+      const drawFinder = (r0, c0) => {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            const dark = inBox && (
+              dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+              (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+            );
+            setFunc(r0 + dr, c0 + dc, dark);
+          }
+        }
+      };
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      for (let i = 8; i <= size - 9; i++) {
+        setFunc(6, i, i % 2 === 0);
+        setFunc(i, 6, i % 2 === 0);
+      }
+
+      const align = ALIGN_POS[version];
+      for (let i = 0; i < align.length; i++) {
+        for (let j = 0; j < align.length; j++) {
+          const ar = align[i];
+          const ac = align[j];
+          if ((ar <= 8 && ac <= 8) || (ar <= 8 && ac >= size - 9) || (ar >= size - 9 && ac <= 8)) {
+            continue;
+          }
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              setFunc(ar + dr, ac + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+            }
+          }
+        }
+      }
+
+      // Dark module
+      setFunc(size - 8, 8, 1);
+
+      // Reserve Format Info slots
+      for (let i = 0; i <= 8; i++) {
+        if (i !== 6) {
+          setFunc(8, i, 0);
+          setFunc(i, 8, 0);
+        }
+      }
+      for (let i = 0; i < 8; i++) setFunc(8, size - 1 - i, 0);
+      for (let i = 0; i < 7; i++) setFunc(size - 1 - i, 8, 0);
+
+      // Version Info (V7..V15)
+      if (version >= 7) {
+        const vBits = qrVersionBch(version);
+        for (let i = 0; i < 18; i++) {
+          const bit = (vBits >>> i) & 1;
+          const a = Math.floor(i / 3);
+          const b = size - 11 + (i % 3);
+          setFunc(a, b, bit);
+          setFunc(b, a, bit);
+        }
+      }
+
+      // 4. Zig-Zag Data Placement
+      let bitPos = 0;
+      const totalDataBits = totalCw * 8;
+      let upward = true;
+      for (let col = size - 1; col >= 1; col -= 2) {
+        if (col === 6) col = 5;
+        for (let step = 0; step < size; step++) {
+          const r = upward ? size - 1 - step : step;
+          for (let dx = 0; dx < 2; dx++) {
+            const c = col - dx;
+            if (!isFunc[r][c]) {
+              let v = 0;
+              if (bitPos < totalDataBits) {
+                v = (interleaved[bitPos >>> 3] >>> (7 - (bitPos & 7))) & 1;
+                bitPos++;
+              }
+              base[r][c] = v;
+            }
+          }
+        }
+        upward = !upward;
+      }
+
+      // 5. Evaluate all 8 masks & pick lowest penalty
+      let bestMask = 0;
+      let bestPenalty = Infinity;
+      let bestModules = null;
+
+      for (let mask = 0; mask < 8; mask++) {
+        const cand = base.map((row, r) => {
+          const out = new Uint8Array(size);
+          for (let c = 0; c < size; c++) {
+            out[c] = isFunc[r][c] ? row[c] : (qrMaskCondition(mask, r, c) ? (row[c] ^ 1) : row[c]);
+          }
+          return out;
+        });
+        placeFormatBits(cand, size, mask);
+        const pen = evaluatePenalty(cand, size);
+        if (pen < bestPenalty) {
+          bestPenalty = pen;
+          bestMask = mask;
+          bestModules = cand;
+        }
+      }
+
+      return {
+        version,
+        size,
+        mask: bestMask,
+        modules: bestModules.map((row) => Array.from(row))
+      };
+    }
+
+    function renderQrSvg(textOrMatrix, quiet = 4) {
+      const qr = typeof textOrMatrix === "string" ? encodeQrMatrix(textOrMatrix) : textOrMatrix;
+      if (!qr || !qr.size || !Array.isArray(qr.modules)) return "";
+      const q = safeNonNegNum(quiet, 0);
+      const dim = qr.size + q * 2;
+      const parts = [];
+      for (let r = 0; r < qr.size; r++) {
+        const row = qr.modules[r];
+        let c = 0;
+        while (c < qr.size) {
+          if (row[c]) {
+            const start = c;
+            while (c < qr.size && row[c]) c++;
+            const run = c - start;
+            parts.push(`M${start + q},${r + q}h${run}v1h-${run}z`);
+          } else {
+            c++;
+          }
+        }
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" shape-rendering="crispEdges" role="img" aria-label="VietQR Code"><rect width="${dim}" height="${dim}" fill="#ffffff"/><path d="${parts.join("")}" fill="#000000"/></svg>`;
+    }
+
+    const BillCraftCore = {
+      NAPAS_BANKS,
+      DOC_PREFIXES,
+      VALID_CURRENCIES,
+      VALID_DOC_STATUSES,
+      I18N,
+      hasOwn,
+      safeStr,
+      clampCounter,
+      computeTotals,
+      formatMoney,
+      generateNextDocNo,
+      nextDocNo: generateNextDocNo,
+      mergeCountersMax,
+      syncCountersWithRecords,
+      computeCurrencyStats,
+      escapeCsvField,
+      escapeCsvCell: escapeCsvField,
+      buildRecordsCsv,
+      validateBackupPayload,
+      mergeRecords,
+      mergeClients,
+      crc16CcittFalse,
+      sanitizeVietQrMemo,
+      tlv,
+      buildVietQrPayload,
+      buildVietQrEmvPayload: buildVietQrPayload,
+      buildVietQrImageUrl,
+      encodeQrMatrix,
+      renderQrSvg
+    };
+
+    if (typeof globalThis !== "undefined") {
+      globalThis.BillCraftCore = BillCraftCore;
+      globalThis.__BILLCRAFT_CORE__ = BillCraftCore;
+    }
+    if (typeof module !== "undefined" && module.exports) {
+      module.exports = BillCraftCore;
+    }
+  </script>
+
+  <script id="billcraft-app">
+    (() => {
+      const C = BillCraftCore;
+      const STORAGE_KEY = "billcraft_pro_v1_records";
+      const DRAFT_KEY = "billcraft_pro_v1_current";
+      const PREFS_KEY = "billcraft_pro_v2_prefs";
+      const COUNTERS_KEY = "billcraft_pro_v2_counters";
+      const LOGO_KEY = "billcraft_pro_v2_logo";
+      const CLIENTS_KEY = "billcraft_pro_v2_clients";
+
+      const ALLOWED_LOGO_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
+      const MAX_LOGO_BYTES = 512 * 1024;
+
+      const SAMPLE_ITEM_PAIRS = [
+        { vi: "Thiết kế giao diện Landing Page / UI Design", en: "Landing Page UI/UX Design" },
+        { vi: "Cài đặt & tối ưu tốc độ tải trang", en: "Setup & Page Speed Optimization" }
+      ];
+
+      const state = {
+        lang: "vi",
+        theme: "indigo",
+        qrMode: "auto",
+        qrReqId: 0,
+        logoDataUrl: "",
+        items: [
+          { desc: SAMPLE_ITEM_PAIRS[0].vi, qty: 1, price: 1500000 },
+          { desc: SAMPLE_ITEM_PAIRS[1].vi, qty: 1, price: 500000 }
+        ]
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function storageGet(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          return v === null ? fallback : v;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function storageSet(key, value) {
+        try {
+          localStorage.setItem(key, value);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function storageRemove(key) {
+        try { localStorage.removeItem(key); } catch (_) {}
+      }
+
+      const hasOwn = C.hasOwn;
+      const getDict = () => (hasOwn(C.I18N, state.lang) ? C.I18N[state.lang] : C.I18N.vi);
+
+      function escapeHtml(str) {
+        return C.safeStr(str, "").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = $("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function loadPrefs() {
+        try {
+          const p = JSON.parse(storageGet(PREFS_KEY, "{}"));
+          const obj = p && typeof p === "object" && !Array.isArray(p) ? p : {};
+          return {
+            lang: obj.lang === "en" ? "en" : "vi",
+            theme: ["indigo", "mono", "warm"].includes(obj.theme) ? obj.theme : "indigo",
+            qrMode: ["auto", "local", "online"].includes(obj.qrMode) ? obj.qrMode : "auto"
+          };
+        } catch (_) {
+          return { lang: "vi", theme: "indigo", qrMode: "auto" };
+        }
+      }
+
+      function savePrefs() {
+        storageSet(PREFS_KEY, JSON.stringify({
+          lang: state.lang,
+          theme: state.theme,
+          qrMode: state.qrMode
+        }));
+      }
+
+      function loadCounters() {
+        try {
+          const parsed = JSON.parse(storageGet(COUNTERS_KEY, "{}"));
+          return C.mergeCountersMax(parsed, null);
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveCounters(counters) {
+        storageSet(COUNTERS_KEY, JSON.stringify(C.mergeCountersMax(counters, null)));
+      }
+
+      function loadRecords() {
+        try {
+          const parsed = JSON.parse(storageGet(STORAGE_KEY, "[]"));
+          return Array.isArray(parsed)
+            ? parsed.filter((r) => r && typeof r === "object" && !Array.isArray(r))
+            : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveRecords(records) {
+        storageSet(STORAGE_KEY, JSON.stringify(records));
+        const synced = C.syncCountersWithRecords(records, loadCounters());
+        saveCounters(synced);
+        renderHistory();
+      }
+
+      function loadClients() {
+        try {
+          const parsed = JSON.parse(storageGet(CLIENTS_KEY, "[]"));
+          return Array.isArray(parsed)
+            ? parsed.filter((c) => c && typeof c === "object" && !Array.isArray(c) && typeof c.name === "string" && c.name.trim())
+            : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveClients(clients) {
+        storageSet(CLIENTS_KEY, JSON.stringify(clients));
+        renderClientBook();
+      }
+
+      /* ==================== Accessible Confirmation Modal ==================== */
+      function closeModal() {
+        $("confirmModal").classList.remove("open");
+      }
+
+      function openModal({ title, body, actions }) {
+        $("modalTitle").textContent = title;
+        $("modalBody").textContent = body;
+        const actWrap = $("modalActions");
+        actWrap.innerHTML = "";
+        actions.forEach((act) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn " + (act.cls || "");
+          btn.textContent = act.label;
+          btn.addEventListener("click", () => {
+            closeModal();
+            if (typeof act.onClick === "function") act.onClick();
+          });
+          actWrap.appendChild(btn);
+        });
+        $("confirmModal").classList.add("open");
+      }
+
+      /* ==================== Logo UI ==================== */
+      function renderLogoUi() {
+        const thumb = $("logoThumb");
+        const removeBtn = $("btnRemoveLogo");
+        const pvLogo = $("pvSellerLogo");
+        if (state.logoDataUrl) {
+          thumb.src = state.logoDataUrl;
+          thumb.style.display = "block";
+          removeBtn.style.display = "inline-flex";
+          pvLogo.src = state.logoDataUrl;
+          pvLogo.style.display = "block";
+        } else {
+          thumb.removeAttribute("src");
+          thumb.style.display = "none";
+          removeBtn.style.display = "none";
+          pvLogo.removeAttribute("src");
+          pvLogo.style.display = "none";
+        }
+      }
+
+      /* ==================== Client Address Book ==================== */
+      function renderClientBook(selectedId) {
+        const clients = loadClients();
+        const dict = getDict();
+        const sel = $("clientBookSelect");
+        const prev = selectedId !== undefined ? selectedId : sel.value;
+        sel.innerHTML = `<option value="">${escapeHtml(dict.optSelectClient)}</option>` +
+          clients.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
+        if (prev && clients.some((c) => c.id === prev)) {
+          sel.value = prev;
+        }
+      }
+
+      /* ==================== Form Data ==================== */
+      function safeNonNeg(val, fallback = 0) {
+        if (val === null || val === undefined || typeof val === "object" || typeof val === "boolean" || typeof val === "symbol") {
+          return fallback;
+        }
+        if (typeof val === "string" && !val.trim()) return fallback;
+        const n = Number(val);
+        return Number.isFinite(n) && n >= 0 ? n : fallback;
+      }
+
+      function getFormData() {
+        const records = loadRecords();
+        const rawDocType = $("docType").value;
+        const docType = hasOwn(C.DOC_PREFIXES, rawDocType) ? rawDocType : "INVOICE";
+        const rawCur = $("currency").value;
+        const currency = hasOwn(C.VALID_CURRENCIES, rawCur) ? rawCur : "VND";
+        const rawStatus = $("docStatus").value;
+        const docStatus = hasOwn(C.VALID_DOC_STATUSES, rawStatus) ? rawStatus : "unpaid";
+        const rawBank = C.safeStr($("bankCode").value, "").trim().toUpperCase();
+        const bankCode = hasOwn(C.NAPAS_BANKS, rawBank) ? rawBank : "";
+        const fallbackDocNo = C.generateNextDocNo(docType, records, loadCounters()).docNo;
+        return {
+          docType,
+          docNo: $("docNo").value.trim() || fallbackDocNo,
+          currency,
+          issueDate: $("issueDate").value,
+          dueDate: $("dueDate").value,
+          docStatus,
+          sellerName: $("sellerName").value.trim(),
+          sellerInfo: $("sellerInfo").value.trim(),
+          clientName: $("clientName").value.trim(),
+          clientInfo: $("clientInfo").value.trim(),
+          discountPct: Math.min(100, safeNonNeg($("discountPct").value, 0)),
+          taxPct: Math.min(100, safeNonNeg($("taxPct").value, 0)),
+          docNote: $("docNote").value.trim(),
+          bankCode,
+          bankAccount: $("bankAccount").value.trim(),
+          bankOwner: $("bankOwner").value.trim(),
+          vietqrMemo: $("vietqrMemo").value.trim(),
+          paymentNote: $("paymentNote").value.trim(),
+          sigEnabled: $("sigEnabled").checked,
+          sigReceiverTitle: $("sigReceiverTitle").value.trim(),
+          sigSenderTitle: $("sigSenderTitle").value.trim(),
+          sigSenderName: $("sigSenderName").value.trim(),
+          sigStampText: $("sigStampText").value.trim(),
+          items: state.items.map((it) => ({ ...it }))
+        };
+      }
+
+      function renderItemsEditor() {
+        const tbody = $("itemsBody");
+        const dict = getDict();
+        tbody.innerHTML = "";
+        state.items.forEach((item, idx) => {
+          const safeQty = safeNonNeg(item && item.qty, 0);
+          const safePrice = safeNonNeg(item && item.price, 0);
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><input type="text" data-idx="${idx}" data-field="desc" value="${escapeHtml(item && item.desc)}" /></td>
+            <td><input type="number" min="0" step="0.5" data-idx="${idx}" data-field="qty" value="${safeQty}" /></td>
+            <td><input type="number" min="0" step="any" data-idx="${idx}" data-field="price" value="${safePrice}" /></td>
+            <td><button type="button" class="btn btn-sm btn-danger" data-del="${idx}" title="${escapeHtml(dict.btnRemoveItem)}">×</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function updateVietQrPreview(d, totals, dict) {
+        const qrSlot = $("pvQrSlot");
+        const qrLocal = $("pvQrLocal");
+        const qrImg = $("pvQrImg");
+        const qrBadge = $("pvQrBadge");
+        const verifyHint = $("pvPayVerifyHint");
+
+        const hasBank = Boolean(d.bankCode && d.bankAccount);
+        if (!hasBank || d.currency !== "VND") {
+          state.qrReqId += 1;
+          qrSlot.style.display = "none";
+          qrImg.style.display = "none";
+          verifyHint.style.display = "none";
+          return;
+        }
+
+        const effectiveMemo = C.sanitizeVietQrMemo(d.vietqrMemo || d.docNo, 50);
+        const payload = C.buildVietQrPayload({
+          bankCode: d.bankCode,
+          accountNo: d.bankAccount,
+          amount: Math.round(totals.grandTotal),
+          memo: effectiveMemo
+        });
+
+        if (!payload) {
+          qrSlot.style.display = "none";
+          verifyHint.style.display = "none";
+          return;
+        }
+
+        // Always render instant crisp vector Offline EMVCo VietQR first (guarded against QR capacity errors)
+        let qrSvg = "";
+        try {
+          qrSvg = C.renderQrSvg(payload, 4);
+        } catch (_) {
+          qrLocal.innerHTML = "";
+          qrLocal.style.display = "none";
+          qrImg.style.display = "none";
+          qrSlot.style.display = "none";
+          verifyHint.style.display = "none";
+          return;
+        }
+
+        qrSlot.style.display = "flex";
+        verifyHint.textContent = dict.payVerifyHint;
+        verifyHint.style.display = "block";
+        qrLocal.innerHTML = qrSvg;
+        qrLocal.style.display = "flex";
+        qrImg.style.display = "none";
+        qrBadge.textContent = dict.qrBadgeOffline;
+
+        const reqId = ++state.qrReqId;
+        if (state.qrMode === "local" || (typeof navigator !== "undefined" && navigator.onLine === false)) {
+          return;
+        }
+
+        const onlineUrl = C.buildVietQrImageUrl({
+          bankCode: d.bankCode,
+          accountNo: d.bankAccount,
+          amount: Math.round(totals.grandTotal),
+          memo: effectiveMemo,
+          accountName: d.bankOwner
+        });
+        if (!onlineUrl) return;
+
+        qrImg.onload = () => {
+          if (reqId !== state.qrReqId) return;
+          qrLocal.style.display = "none";
+          qrImg.style.display = "block";
+          qrBadge.textContent = dict.qrBadgeOnline;
+        };
+        qrImg.onerror = () => {
+          if (reqId !== state.qrReqId) return;
+          qrImg.style.display = "none";
+          qrLocal.style.display = "flex";
+          qrBadge.textContent = dict.qrBadgeOffline;
+        };
+        qrImg.src = onlineUrl;
+      }
+
+      function renderPreview() {
+        const d = getFormData();
+        const dict = getDict();
+        const totals = C.computeTotals(d);
+
+        $("pvDocTitle").textContent = hasOwn(dict.titles, d.docType) ? dict.titles[d.docType] : dict.titles.INVOICE;
+        $("pvDocNo").textContent = d.docNo;
+        $("pvDates").textContent = `${dict.dateIssue}: ${d.issueDate || "—"} | ${dict.dateDue}: ${d.dueDate || "—"}`;
+        $("pvSellerName").textContent = d.sellerName || dict.defaultSellerName;
+        $("pvSellerInfo").textContent = d.sellerInfo;
+        $("pvClientName").textContent = d.clientName || "—";
+        $("pvClientInfo").textContent = d.clientInfo;
+
+        const badge = $("pvStatusBadge");
+        badge.textContent = hasOwn(dict.statuses, d.docStatus) ? dict.statuses[d.docStatus] : dict.statuses.unpaid;
+        badge.className = "pill " + (d.docStatus === "paid" ? "pill-paid" : d.docStatus === "draft" ? "pill-draft" : "pill-unpaid");
+
+        const pvItems = $("pvItems");
+        pvItems.innerHTML = d.items.map((it) => {
+          const safeQty = safeNonNeg(it && it.qty, 0);
+          const safePrice = safeNonNeg(it && it.price, 0);
+          const lineTotal = safeQty * safePrice;
+          return `<tr>
+            <td>${escapeHtml(it && it.desc)}</td>
+            <td class="num">${safeQty}</td>
+            <td class="num">${C.formatMoney(safePrice, d.currency)}</td>
+            <td class="num">${C.formatMoney(lineTotal, d.currency)}</td>
+          </tr>`;
+        }).join("");
+
+        $("pvSubtotal").textContent = C.formatMoney(totals.subtotal, d.currency);
+        const clampedDiscountPct = Math.min(100, safeNonNeg(d.discountPct, 0));
+        const discBase = dict.lblDiscount.replace(" (%)", "");
+        $("pvDiscountLabel").textContent = clampedDiscountPct > 0 ? `${discBase} (${clampedDiscountPct}%)` : discBase;
+        if (clampedDiscountPct > 0) {
+          $("pvDiscountRow").style.display = "flex";
+          $("pvDiscount").textContent = "-" + C.formatMoney(totals.discount, d.currency);
+        } else {
+          $("pvDiscountRow").style.display = "none";
+        }
+        const clampedTaxPct = Math.min(100, safeNonNeg(d.taxPct, 0));
+        const taxBase = dict.lblTax.replace(" (%)", "");
+        $("pvTaxLabel").textContent = clampedTaxPct > 0 ? `${taxBase} (${clampedTaxPct}%)` : taxBase;
+        if (clampedTaxPct > 0) {
+          $("pvTaxRow").style.display = "flex";
+          $("pvTax").textContent = "+" + C.formatMoney(totals.tax, d.currency);
+        } else {
+          $("pvTaxRow").style.display = "none";
+        }
+        $("pvGrandTotal").textContent = C.formatMoney(totals.grandTotal, d.currency);
+
+        const hasBank = Boolean(d.bankCode && d.bankAccount);
+        const payBox = $("pvPaymentBox");
+        if (hasBank || d.paymentNote) {
+          payBox.style.display = "flex";
+          const lines = [];
+          if (hasBank) {
+            const bankMeta = hasOwn(C.NAPAS_BANKS, d.bankCode) ? C.NAPAS_BANKS[d.bankCode] : null;
+            const bankName = bankMeta ? bankMeta.name : d.bankCode;
+            lines.push(`${dict.payBankLabel}: ${bankName} | ${dict.payAccLabel}: ${d.bankAccount}`);
+            if (d.bankOwner) lines.push(`${dict.payOwnerLabel}: ${d.bankOwner}`);
+            const memo = C.sanitizeVietQrMemo(d.vietqrMemo || d.docNo, 50);
+            if (memo) lines.push(`${dict.payMemoLabel}: ${memo}`);
+          }
+          if (d.paymentNote) lines.push(d.paymentNote);
+          $("pvPayDetails").textContent = lines.join("\n");
+          updateVietQrPreview(d, totals, dict);
+        } else {
+          state.qrReqId += 1;
+          payBox.style.display = "none";
+        }
+
+        $("pvNote").textContent = d.docNote;
+
+        // Signature / Stamp block
+        const sigBlock = $("pvSignatureBlock");
+        $("sigInputsGrid").style.display = d.sigEnabled ? "grid" : "none";
+        if (d.sigEnabled) {
+          sigBlock.style.display = "grid";
+          $("pvSigReceiverTitle").textContent = d.sigReceiverTitle || dict.defaultSigReceiverTitle;
+          $("pvSigReceiverName").textContent = d.clientName || "—";
+          $("pvSigSenderTitle").textContent = d.sigSenderTitle || dict.defaultSigSenderTitle;
+          $("pvSigSenderName").textContent = d.sigSenderName || d.sellerName || dict.defaultSellerName;
+          const stamp = $("pvStampBadge");
+          if (d.sigStampText) {
+            stamp.textContent = d.sigStampText;
+            stamp.style.display = "inline-block";
+          } else {
+            stamp.style.display = "none";
+          }
+        } else {
+          sigBlock.style.display = "none";
+        }
+
+        storageSet(DRAFT_KEY, JSON.stringify(d));
+      }
+
+      function renderHistory() {
+        const records = loadRecords();
+        const list = $("historyList");
+        const dict = getDict();
+        const rawCur = $("currency").value;
+        const activeCurrency = hasOwn(C.VALID_CURRENCIES, rawCur) ? rawCur : "VND";
+
+        const stats = C.computeCurrencyStats(records, activeCurrency);
+        $("statPaidLabel").textContent = `${dict.statPaid} (${stats.activeCurrency})`;
+        $("statPendingLabel").textContent = `${dict.statPending} (${stats.activeCurrency})`;
+        $("statCountLabel").textContent = `${dict.statCount} (${stats.activeCurrency})`;
+        $("statPaid").textContent = C.formatMoney(stats.paidSum, stats.activeCurrency);
+        $("statPending").textContent = C.formatMoney(stats.pendingSum, stats.activeCurrency);
+        $("statCount").textContent = String(stats.currencyCount);
+        $("statCountSub").textContent = stats.totalCount > stats.currencyCount
+          ? `(${stats.totalCount} ${dict.statTotalSuffix})`
+          : "";
+
+        if (!records.length) {
+          list.innerHTML = `<div style="color:var(--muted); font-size:13px;">${escapeHtml(dict.emptyHistory)}</div>`;
+          return;
+        }
+
+        list.innerHTML = records.map((r, i) => {
+          const safeStatus = hasOwn(dict.statuses, r.docStatus)
+            ? dict.statuses[r.docStatus]
+            : (typeof r.docStatus === "string" && r.docStatus ? r.docStatus : dict.statuses.unpaid);
+          const safeCur = hasOwn(C.VALID_CURRENCIES, r.currency) ? r.currency : "VND";
+          return `
+          <div class="history-item">
+            <div>
+              <strong>${escapeHtml(r.docNo)}</strong> · ${escapeHtml(C.safeStr(r.clientName, "") || "—")}<br />
+              <span style="color:var(--muted); font-size:12px;">${escapeHtml(r.issueDate || "")} · ${escapeHtml(C.formatMoney(r.grandTotal, safeCur))}</span>
+              <span class="pill ${r.docStatus === "paid" ? "pill-paid" : r.docStatus === "draft" ? "pill-draft" : "pill-unpaid"}">${escapeHtml(safeStatus)}</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-sm" data-load="${i}">${escapeHtml(dict.btnOpen)}</button>
+              <button type="button" class="btn btn-sm btn-danger" data-remove="${i}">${escapeHtml(dict.btnDelete)}</button>
+            </div>
+          </div>
+        `;
+        }).join("");
+      }
+
+      function applyFormData(d) {
+        if (!d || typeof d !== "object" || Array.isArray(d)) return;
+        const safeDocType = hasOwn(C.DOC_PREFIXES, d.docType) ? d.docType : "INVOICE";
+        const safeCurrency = hasOwn(C.VALID_CURRENCIES, d.currency) ? d.currency : "VND";
+        const safeStatus = hasOwn(C.VALID_DOC_STATUSES, d.docStatus) ? d.docStatus : "unpaid";
+        const rawBank = C.safeStr(d.bankCode, "").trim().toUpperCase();
+        const safeBank = hasOwn(C.NAPAS_BANKS, rawBank) ? rawBank : "";
+        const fallbackDocNo = C.generateNextDocNo(safeDocType, loadRecords(), loadCounters()).docNo;
+        const rawDocNo = typeof d.docNo === "string" ? d.docNo.trim() : "";
+
+        $("docType").value = safeDocType;
+        $("docNo").value = rawDocNo || fallbackDocNo;
+        $("currency").value = safeCurrency;
+        $("issueDate").value = C.safeStr(d.issueDate, "");
+        $("dueDate").value = C.safeStr(d.dueDate, "");
+        $("docStatus").value = safeStatus;
+        $("sellerName").value = C.safeStr(d.sellerName, "");
+        $("sellerInfo").value = C.safeStr(d.sellerInfo, "");
+        $("clientName").value = C.safeStr(d.clientName, "");
+        $("clientInfo").value = C.safeStr(d.clientInfo, "");
+        $("discountPct").value = Math.min(100, safeNonNeg(d.discountPct, 0));
+        $("taxPct").value = Math.min(100, safeNonNeg(d.taxPct, 0));
+        $("docNote").value = C.safeStr(d.docNote, "");
+        $("bankCode").value = safeBank;
+        $("bankAccount").value = C.safeStr(d.bankAccount, "");
+        $("bankOwner").value = C.safeStr(d.bankOwner, "");
+        $("vietqrMemo").value = C.safeStr(d.vietqrMemo, "");
+        $("paymentNote").value = C.safeStr(d.paymentNote, "");
+        $("sigEnabled").checked = d.sigEnabled !== false;
+        $("sigReceiverTitle").value = C.safeStr(d.sigReceiverTitle, "");
+        $("sigSenderTitle").value = C.safeStr(d.sigSenderTitle, "");
+        $("sigSenderName").value = C.safeStr(d.sigSenderName, "");
+        $("sigStampText").value = C.safeStr(d.sigStampText, "");
+        state.items = Array.isArray(d.items) && d.items.length
+          ? d.items.map((it) => ({
+              desc: it && typeof it === "object" ? C.safeStr(it.desc, "") : "",
+              qty: safeNonNeg(it && typeof it === "object" ? it.qty : 0, 0),
+              price: safeNonNeg(it && typeof it === "object" ? it.price : 0, 0)
+            }))
+          : [{ desc: "", qty: 1, price: 0 }];
+        renderItemsEditor();
+        renderPreview();
+        renderHistory();
+      }
+
+      function applyLanguage(lang, persist = true) {
+        state.lang = lang === "en" ? "en" : "vi";
+        const dict = getDict();
+        document.documentElement.lang = state.lang;
+        document.title = dict.pageTitle;
+        $("langSelect").value = state.lang;
+        $("subtitle").textContent = dict.subtitle;
+
+        // Swap untouched default sample line items cleanly between VI and EN
+        state.items.forEach((item) => {
+          const pair = SAMPLE_ITEM_PAIRS.find((p) => item.desc === p.vi || item.desc === p.en);
+          if (pair) item.desc = pair[state.lang];
+        });
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (key && hasOwn(dict, key) && typeof dict[key] === "string") el.textContent = dict[key];
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-placeholder");
+          if (key && hasOwn(dict, key) && typeof dict[key] === "string") el.setAttribute("placeholder", dict[key]);
+        });
+        document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-title");
+          if (key && hasOwn(dict, key) && typeof dict[key] === "string") el.setAttribute("title", dict[key]);
+        });
+
+        if (persist) savePrefs();
+        renderItemsEditor();
+        renderClientBook();
+        renderPreview();
+        renderHistory();
+      }
+
+      function applyTheme(theme, persist = true) {
+        state.theme = ["indigo", "mono", "warm"].includes(theme) ? theme : "indigo";
+        document.body.setAttribute("data-theme", state.theme);
+        $("themeSelect").value = state.theme;
+        if (persist) savePrefs();
+      }
+
+      function init() {
+        const prefs = loadPrefs();
+        state.lang = prefs.lang;
+        state.theme = prefs.theme;
+        state.qrMode = prefs.qrMode;
+        $("qrMode").value = state.qrMode;
+        applyTheme(state.theme, false);
+
+        const storedLogo = storageGet(LOGO_KEY, "") || "";
+        state.logoDataUrl = storedLogo.startsWith("data:image/") ? storedLogo : "";
+        renderLogoUi();
+
+        const today = new Date().toISOString().slice(0, 10);
+        const due = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+        $("issueDate").value = today;
+        $("dueDate").value = due;
+
+        // Sync counters with any v1 records on load
+        const existingRecords = loadRecords();
+        const syncedCounters = C.syncCountersWithRecords(existingRecords, loadCounters());
+        saveCounters(syncedCounters);
+
+        try {
+          const savedDraft = JSON.parse(storageGet(DRAFT_KEY, "null"));
+          if (savedDraft && typeof savedDraft === "object" && !Array.isArray(savedDraft)) {
+            applyFormData(savedDraft);
+          } else {
+            const gen = C.generateNextDocNo($("docType").value, existingRecords, syncedCounters);
+            $("docNo").value = gen.docNo;
+            renderItemsEditor();
+            renderPreview();
+            renderHistory();
+          }
+        } catch (_) {
+          const gen = C.generateNextDocNo($("docType").value, existingRecords, syncedCounters);
+          $("docNo").value = gen.docNo;
           renderItemsEditor();
           renderPreview();
+          renderHistory();
         }
-      });
 
-      $("btnAddItem").addEventListener("click", () => {
-        state.items.push({ desc: "", qty: 1, price: 0 });
-        renderItemsEditor();
-        renderPreview();
-      });
+        applyLanguage(state.lang, false);
 
-      $("btnSave").addEventListener("click", () => {
-        const d = getFormData();
-        const totals = computeTotals(d);
-        const records = loadRecords();
-        const entry = { ...d, grandTotal: totals.grandTotal, savedAt: new Date().toISOString() };
-        const existingIdx = records.findIndex((r) => r.docNo === d.docNo);
-        if (existingIdx >= 0) records[existingIdx] = entry;
-        else records.unshift(entry);
-        saveRecords(records);
-        showToast(state.lang === "vi" ? "Đã lưu chứng từ vào lịch sử!" : "Saved to local history!");
-      });
+        // Live input bindings
+        const specialIds = new Set(["langSelect", "themeSelect", "importJsonInput", "logoUploadInput", "clientBookSelect", "qrMode", "docType"]);
+        document.querySelectorAll("input, select, textarea").forEach((el) => {
+          if (specialIds.has(el.id)) return;
+          const evt = (el.tagName === "SELECT" || el.type === "checkbox") ? "change" : "input";
+          el.addEventListener(evt, () => {
+            renderPreview();
+            if (el.id === "currency") renderHistory();
+          });
+        });
 
-      $("btnNew").addEventListener("click", () => {
-        const count = loadRecords().length + 1;
-        $("docNo").value = `INV-2026-${String(count).padStart(3, "0")}`;
-        $("clientName").value = "";
-        $("clientInfo").value = "";
-        $("docStatus").value = "unpaid";
-        state.items = [{ desc: "", qty: 1, price: 0 }];
-        renderItemsEditor();
-        renderPreview();
-        showToast(state.lang === "vi" ? "Đã tạo chứng từ mới" : "Created fresh document");
-      });
-
-      $("historyList").addEventListener("click", (e) => {
-        const loadIdx = e.target.getAttribute("data-load");
-        const removeIdx = e.target.getAttribute("data-remove");
-        const records = loadRecords();
-        if (loadIdx !== null && records[Number(loadIdx)]) {
-          applyFormData(records[Number(loadIdx)]);
-          showToast(state.lang === "vi" ? "Đã tải chứng từ" : "Loaded document");
-        } else if (removeIdx !== null) {
-          records.splice(Number(removeIdx), 1);
-          saveRecords(records);
-        }
-      });
-
-      $("btnExportCsv").addEventListener("click", () => {
-        const records = loadRecords();
-        const header = ["DocNo", "Type", "Client", "IssueDate", "DueDate", "Status", "Currency", "GrandTotal"];
-        const rows = records.map((r) => [
-          r.docNo, r.docType, `"${String(r.clientName || "").replace(/"/g, '""')}"`,
-          r.issueDate, r.dueDate, r.docStatus, r.currency, r.grandTotal
-        ].join(","));
-        const csv = "\uFEFF" + [header.join(","), ...rows].join("\n");
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "billcraft-records.csv";
-        a.click();
-      });
-
-      $("btnBackup").addEventListener("click", () => {
-        const payload = { version: 1, exportedAt: new Date().toISOString(), records: loadRecords() };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "billcraft-backup.json";
-        a.click();
-      });
-
-      $("importJsonInput").addEventListener("change", (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(reader.result);
-            if (Array.isArray(parsed.records)) {
-              saveRecords(parsed.records);
-              showToast(state.lang === "vi" ? "Khôi phục dữ liệu thành công!" : "Backup restored!");
-            }
-          } catch (_) {
-            showToast("File JSON không hợp lệ");
+        $("docType").addEventListener("change", () => {
+          const curDocNo = $("docNo").value.trim();
+          const newType = $("docType").value;
+          const expectedPrefix = hasOwn(C.DOC_PREFIXES, newType) ? C.DOC_PREFIXES[newType] : "INV";
+          const records = loadRecords();
+          const isSavedRecord = records.some((r) => r.docNo === curDocNo);
+          const match = curDocNo.match(/^(INV|QUO|REC)-(\d{4})-(\d+)$/);
+          if (match && match[1] !== expectedPrefix && !isSavedRecord) {
+            const gen = C.generateNextDocNo(newType, records, loadCounters());
+            $("docNo").value = gen.docNo;
           }
-        };
-        reader.readAsText(file);
-      });
+          renderPreview();
+        });
 
-      $("btnPrint").addEventListener("click", () => window.print());
-      $("langSelect").addEventListener("change", (e) => applyLanguage(e.target.value));
-      $("themeSelect").addEventListener("change", (e) => document.body.setAttribute("data-theme", e.target.value));
-    }
+        $("qrMode").addEventListener("change", (e) => {
+          state.qrMode = e.target.value;
+          savePrefs();
+          renderPreview();
+        });
 
-    init();
+        $("itemsBody").addEventListener("input", (e) => {
+          const idx = Number(e.target.getAttribute("data-idx"));
+          const field = e.target.getAttribute("data-field");
+          if (Number.isInteger(idx) && idx >= 0 && idx < state.items.length && ["desc", "qty", "price"].includes(field)) {
+            state.items[idx][field] = field === "desc" ? e.target.value : safeNonNeg(e.target.value, 0);
+            renderPreview();
+          }
+        });
+
+        $("itemsBody").addEventListener("click", (e) => {
+          const del = e.target.getAttribute("data-del");
+          if (del !== null) {
+            const delIdx = Number(del);
+            if (!Number.isInteger(delIdx) || delIdx < 0 || delIdx >= state.items.length) return;
+            state.items.splice(delIdx, 1);
+            if (!state.items.length) state.items.push({ desc: "", qty: 1, price: 0 });
+            renderItemsEditor();
+            renderPreview();
+          }
+        });
+
+        $("btnAddItem").addEventListener("click", () => {
+          state.items.push({ desc: "", qty: 1, price: 0 });
+          renderItemsEditor();
+          renderPreview();
+        });
+
+        // Logo upload & removal
+        $("logoUploadInput").addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = "";
+          if (!file) return;
+          const dict = getDict();
+          if (!ALLOWED_LOGO_TYPES.includes(file.type)) {
+            showToast(dict.toastLogoInvalidType);
+            return;
+          }
+          if (file.size > MAX_LOGO_BYTES) {
+            showToast(dict.toastLogoTooLarge);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            const dataUrl = C.safeStr(reader.result, "");
+            if (!storageSet(LOGO_KEY, dataUrl)) {
+              showToast(dict.toastStorageQuota);
+              return;
+            }
+            state.logoDataUrl = dataUrl;
+            renderLogoUi();
+            showToast(dict.toastLogoSaved);
+          };
+          reader.readAsDataURL(file);
+        });
+
+        $("btnRemoveLogo").addEventListener("click", () => {
+          state.logoDataUrl = "";
+          storageRemove(LOGO_KEY);
+          renderLogoUi();
+          showToast(getDict().toastLogoRemoved);
+        });
+
+        // Client address book events
+        $("clientBookSelect").addEventListener("change", (e) => {
+          const id = e.target.value;
+          if (!id) return;
+          const client = loadClients().find((c) => c.id === id);
+          if (client) {
+            $("clientName").value = C.safeStr(client.name, "");
+            $("clientInfo").value = C.safeStr(client.info, "");
+            renderPreview();
+          }
+        });
+
+        $("btnSaveClient").addEventListener("click", () => {
+          const dict = getDict();
+          const name = $("clientName").value.trim();
+          const info = $("clientInfo").value.trim();
+          if (!name) {
+            showToast(dict.toastClientNeedName);
+            return;
+          }
+          const clients = loadClients();
+          const existingIdx = clients.findIndex((c) => c.name.trim().toLowerCase() === name.toLowerCase());
+          let targetId;
+          if (existingIdx >= 0) {
+            clients[existingIdx] = { ...clients[existingIdx], name, info, updatedAt: new Date().toISOString() };
+            targetId = clients[existingIdx].id;
+          } else {
+            targetId = "cli_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+            clients.unshift({ id: targetId, name, info, updatedAt: new Date().toISOString() });
+          }
+          saveClients(clients);
+          renderClientBook(targetId);
+          showToast(dict.toastClientSaved);
+        });
+
+        $("btnDeleteClient").addEventListener("click", () => {
+          const dict = getDict();
+          const id = $("clientBookSelect").value;
+          const clients = loadClients();
+          const target = clients.find((c) => c.id === id);
+          if (!target) {
+            showToast(dict.toastClientSelectFirst);
+            return;
+          }
+          openModal({
+            title: dict.modalDeleteClientTitle,
+            body: dict.modalDeleteClientBody.replace("{name}", () => C.safeStr(target.name, "")),
+            actions: [
+              { label: dict.btnCancel, cls: "" },
+              {
+                label: dict.btnDelete,
+                cls: "btn-danger",
+                onClick: () => {
+                  saveClients(loadClients().filter((c) => c.id !== id));
+                  showToast(getDict().toastClientDeleted);
+                }
+              }
+            ]
+          });
+        });
+
+        // Save, New, History actions
+        $("btnSave").addEventListener("click", () => {
+          const d = getFormData();
+          const totals = C.computeTotals(d);
+          const records = loadRecords();
+          const entry = { ...d, grandTotal: totals.grandTotal, savedAt: new Date().toISOString() };
+          const existingIdx = records.findIndex((r) => r && r.docNo === d.docNo);
+          if (existingIdx >= 0) records[existingIdx] = entry;
+          else records.unshift(entry);
+          saveRecords(records);
+          showToast(getDict().toastSaved);
+        });
+
+        $("btnNew").addEventListener("click", () => {
+          const records = loadRecords();
+          const counters = loadCounters();
+          const gen = C.generateNextDocNo($("docType").value, records, counters);
+          saveCounters(C.mergeCountersMax(counters, { [gen.key]: gen.nextSeq }));
+
+          $("docNo").value = gen.docNo;
+          $("clientBookSelect").value = "";
+          $("clientName").value = "";
+          $("clientInfo").value = "";
+          $("vietqrMemo").value = "";
+          $("docStatus").value = "unpaid";
+          $("issueDate").value = new Date().toISOString().slice(0, 10);
+          $("dueDate").value = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+          state.items = [{ desc: "", qty: 1, price: 0 }];
+          renderItemsEditor();
+          renderPreview();
+          showToast(getDict().toastNewDoc);
+        });
+
+        $("historyList").addEventListener("click", (e) => {
+          const loadIdx = e.target.getAttribute("data-load");
+          const removeIdx = e.target.getAttribute("data-remove");
+          const records = loadRecords();
+          const dict = getDict();
+          if (loadIdx !== null) {
+            const idx = Number(loadIdx);
+            if (Number.isInteger(idx) && idx >= 0 && idx < records.length) {
+              applyFormData(records[idx]);
+              showToast(dict.toastLoaded);
+            }
+          } else if (removeIdx !== null) {
+            const idx = Number(removeIdx);
+            if (!Number.isInteger(idx) || idx < 0 || idx >= records.length) return;
+            const target = records[idx];
+            openModal({
+              title: dict.modalDeleteDocTitle,
+              body: dict.modalDeleteDocBody
+                .replace("{docNo}", () => C.safeStr(target.docNo, ""))
+                .replace("{client}", () => C.safeStr(target.clientName, "") || "—"),
+              actions: [
+                { label: dict.btnCancel, cls: "" },
+                {
+                  label: dict.btnDelete,
+                  cls: "btn-danger",
+                  onClick: () => {
+                    const fresh = loadRecords();
+                    const pos = fresh.findIndex((r) => r && r.docNo === target.docNo);
+                    if (pos >= 0) fresh.splice(pos, 1);
+                    else if (idx < fresh.length) fresh.splice(idx, 1);
+                    saveRecords(fresh);
+                    showToast(getDict().toastDeleted);
+                  }
+                }
+              ]
+            });
+          }
+        });
+
+        // CSV Export & JSON Backup / Restore
+        $("btnExportCsv").addEventListener("click", () => {
+          const csv = C.buildRecordsCsv(loadRecords());
+          downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8;" }), "billcraft-records.csv");
+          showToast(getDict().toastCsvExported);
+        });
+
+        $("btnBackup").addEventListener("click", () => {
+          const payload = {
+            version: 2,
+            exportedAt: new Date().toISOString(),
+            records: loadRecords(),
+            clients: loadClients(),
+            counters: loadCounters(),
+            prefs: loadPrefs()
+          };
+          downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), "billcraft-backup.json");
+          showToast(getDict().toastBackupExported);
+        });
+
+        $("importJsonInput").addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = "";
+          if (!file) return;
+          const dict = getDict();
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(C.safeStr(reader.result, ""));
+              const checked = C.validateBackupPayload(parsed);
+              if (!checked.valid) {
+                showToast(dict.toastInvalidJson);
+                return;
+              }
+              const existing = loadRecords();
+              openModal({
+                title: dict.modalImportTitle,
+                body: dict.modalImportBody
+                  .replace("{incoming}", String(checked.records.length))
+                  .replace("{existing}", String(existing.length)),
+                actions: [
+                  { label: dict.btnCancel, cls: "" },
+                  {
+                    label: dict.btnMerge,
+                    cls: "btn-primary",
+                    onClick: () => {
+                      const currentRecords = loadRecords();
+                      const merged = C.mergeRecords(currentRecords, checked.records);
+                      if (checked.clients) saveClients(C.mergeClients(loadClients(), checked.clients));
+                      const localHighWater = C.syncCountersWithRecords(currentRecords, loadCounters());
+                      const combinedCounters = C.mergeCountersMax(localHighWater, checked.counters);
+                      const mergedCounters = C.syncCountersWithRecords(merged, combinedCounters);
+                      saveCounters(mergedCounters);
+                      saveRecords(merged);
+                      showToast(getDict().toastRestoredMerge);
+                    }
+                  },
+                  {
+                    label: dict.btnReplace,
+                    cls: "btn-danger",
+                    onClick: () => {
+                      const localHighWater = C.syncCountersWithRecords(loadRecords(), loadCounters());
+                      const replacedRecords = C.mergeRecords([], checked.records);
+                      if (checked.clients) saveClients(C.mergeClients([], checked.clients));
+                      const combinedCounters = C.mergeCountersMax(localHighWater, checked.counters);
+                      const nextCounters = C.syncCountersWithRecords(replacedRecords, combinedCounters);
+                      saveCounters(nextCounters);
+                      saveRecords(replacedRecords);
+                      showToast(getDict().toastRestoredReplace);
+                    }
+                  }
+                ]
+              });
+            } catch (_) {
+              showToast(dict.toastInvalidJson);
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        $("confirmModal").addEventListener("click", (e) => {
+          if (e.target === $("confirmModal")) closeModal();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeModal();
+        });
+
+        $("btnPrint").addEventListener("click", () => window.print());
+        $("langSelect").addEventListener("change", (e) => applyLanguage(e.target.value, true));
+        $("themeSelect").addEventListener("change", (e) => applyTheme(e.target.value, true));
+      }
+
+      init();
+    })();
   </script>
 </body>
 </html>

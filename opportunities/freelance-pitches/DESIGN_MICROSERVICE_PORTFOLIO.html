@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Income Studio — Interactive Micro-Service &amp; Design Before/After Showcase</title>
+  <meta name="description" content="Standalone interactive Before/After micro-service portfolio demonstrating custom VietQR + SePay landing pages, branded A4 invoice + QR templates, and automated Google Sheets HKD 2026 + Apps Script workflows." />
+  <script>
+(function () {
+  "use strict";
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var q = params.get("lang");
+    var lang = "vi";
+    if (q === "en" || q === "vi") {
+      lang = q;
+      try { localStorage.setItem("ais_lang", lang); } catch (_) {}
+    } else {
+      try {
+        var saved = localStorage.getItem("ais_lang");
+        if (saved === "en" || saved === "vi") lang = saved;
+      } catch (_) {}
+    }
+    document.documentElement.dataset.lang = lang;
+    document.documentElement.lang = lang;
+  } catch (_) {
+    document.documentElement.dataset.lang = "vi";
+    document.documentElement.lang = "vi";
+  }
+})();
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #4338ca;
+      --primary-hover: #3730a3;
+      --primary-soft: #eef2ff;
+      --hero-bg: #0f172a;
+      --hero-surface: #1e293b;
+      --hero-ink: #f8fafc;
+      --hero-muted: #cbd5e1;
+      --emerald: #047857;
+      --emerald-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --radius-sm: 8px;
+      --radius: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-lang="vi"] .lang-en { display: none !important; }
+    html[data-lang="en"] .lang-vi { display: none !important; }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .topbar a:focus-visible,
+    .topbar button:focus-visible,
+    .hero a:focus-visible,
+    .footer-card a:focus-visible {
+      outline-color: #a5b4fc;
+    }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 4px;
+    }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .qr-mini-box {
+      width: 122px;
+      padding: 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: #ffffff;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .qr-mini-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--hero-ink);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 62px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--hero-ink);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .brand:hover { text-decoration: none; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+    .nav-links a {
+      color: var(--hero-muted);
+      font-weight: 500;
+    }
+    .nav-links a:hover {
+      color: #ffffff;
+      text-decoration: none;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: var(--hero-surface);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--hero-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 58%, #0f172a 100%);
+      color: var(--hero-ink);
+      padding: 46px 0 40px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.18);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      color: #c7d2fe;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      max-width: 820px;
+    }
+    .hero p {
+      margin: 0 0 20px;
+      color: var(--hero-muted);
+      max-width: 760px;
+      font-size: 15.5px;
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #e2e8f0;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      text-decoration: none;
+    }
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .btn-ghost-dark:hover {
+      background: rgba(255, 255, 255, 0.15);
+      text-decoration: none;
+    }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover {
+      background: var(--surface-alt);
+      text-decoration: none;
+    }
+    .btn-emerald {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .btn-emerald:hover {
+      background: #065f46;
+      text-decoration: none;
+    }
+
+    /* Sections & Mockup Cards */
+    main { padding: 36px 0 56px; }
+    .showcase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--surface-alt);
+    }
+    .card-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .card-head h2 {
+      margin: 0 0 6px;
+      font-size: 21px;
+      line-height: 1.25;
+    }
+    .card-price-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid #a7f3d0;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .ba-toggle {
+      display: inline-flex;
+      background: #e2e8f0;
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .ba-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .ba-btn[aria-pressed="true"].ba-before {
+      background: var(--danger);
+      color: #ffffff;
+    }
+    .ba-btn[aria-pressed="true"].ba-after {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .card-body { padding: 24px; }
+    .panel-hidden { display: none !important; }
+
+    /* Before panels */
+    .before-box {
+      background: var(--danger-soft);
+      border: 1px dashed #fca5a5;
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .before-tag {
+      display: inline-block;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .chat-log {
+      display: grid;
+      gap: 10px;
+      max-width: 680px;
+      margin-top: 8px;
+    }
+    .chat-msg {
+      background: #ffffff;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+    }
+    .chat-msg strong { color: var(--danger); }
+    .broken-sheet {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      margin-top: 10px;
+    }
+    .broken-sheet th, .broken-sheet td {
+      border: 1px solid #fca5a5;
+      padding: 7px 9px;
+      text-align: left;
+    }
+    .broken-sheet th { background: #fee2e2; }
+    .err-cell { color: var(--danger); font-weight: 700; background: #fef2f2; }
+
+    /* Interactive After grids */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .controls-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+    .ctrl-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .swatch-row, .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .swatch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .swatch-btn[aria-pressed="true"] {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.14);
+    }
+    .swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .offer-pill {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .offer-pill[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      background: #ffffff;
+      color: var(--ink);
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Mockup 1 Mini Storefront */
+    .mini-store {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: var(--shadow-sm);
+      --brand-accent: #4338ca;
+    }
+    .mini-store-head {
+      background: var(--brand-accent);
+      color: #ffffff;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .mini-store-body {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    .qr-box {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .qr-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 148px;
+      margin: 0 auto;
+    }
+    .qr-caption {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .memo-chip {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--brand-accent);
+      border: 1px solid var(--border-strong);
+    }
+    .verify-note {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      color: var(--amber);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .webhook-bar {
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      padding: 14px 18px;
+    }
+    .step-track {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .step-pill {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+    }
+    .step-pill.active {
+      background: var(--emerald-soft);
+      border-color: #6ee7b7;
+      color: var(--emerald);
+    }
+
+    /* Mockup 2 A4 Invoice Preview */
+    .a4-sheet {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 20px;
+      --inv-accent: #4338ca;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .a4-sheet.print-mode {
+      border: 2px solid #0f172a;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+      max-width: 595px;
+      margin: 0 auto;
+    }
+    .a4-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 3px solid var(--inv-accent);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .a4-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--inv-accent);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .a4-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .a4-table th {
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 8px;
+      text-align: left;
+      font-size: 12px;
+    }
+    .a4-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px;
+    }
+    .num { text-align: right; font-family: var(--font-mono); }
+    .a4-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .totals-box {
+      min-width: 220px;
+      margin-left: auto;
+      font-size: 13px;
+    }
+    .totals-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+    .totals-grand {
+      border-top: 2px solid var(--inv-accent);
+      margin-top: 6px;
+      padding-top: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--inv-accent);
+    }
+
+    /* Mockup 3 Sheets HKD Dashboard */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi-card .k-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .kpi-card .k-val {
+      font-size: 18px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      margin-top: 4px;
+    }
+    .meter-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .meter-fill {
+      height: 100%;
+      background: var(--emerald);
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .status-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .status-exempt {
+      background: var(--emerald-soft);
+      border: 1px solid #a7f3d0;
+      color: var(--emerald);
+    }
+    .status-taxable {
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      color: var(--amber);
+    }
+    .script-log {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-height: 76px;
+      white-space: pre-line;
+      margin-top: 10px;
+    }
+    .disclaimer-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      font-size: 12.5px;
+    }
+
+    /* Packages & Footer */
+    .packages-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .pkg-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pkg-card.featured {
+      border: 2px solid var(--primary);
+      background: linear-gradient(180deg, #eef2ff 0%, #ffffff 36%);
+    }
+    .pkg-price {
+      font-size: 24px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--primary);
+    }
+    .pkg-sub { font-size: 12.5px; color: var(--muted); }
+    .pkg-list {
+      margin: 4px 0 8px;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+    .footer-card {
+      margin-top: 34px;
+      background: var(--hero-bg);
+      color: var(--hero-ink);
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .footer-card a { color: #a5b4fc; }
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 60;
+    }
+    .toast-msg.show { opacity: 1; }
+
+    @media (max-width: 860px) {
+      .split-grid, .mini-store-body, .packages-grid, .footer-grid, .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .step-track { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#mockup-1">
+        <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
+          <rect width="28" height="28" rx="7" fill="#4338ca" />
+          <path d="M7 19L14 7l7 12h-3.6L14 13l-3.4 6H7z" fill="#ffffff" />
+          <circle cx="14" cy="19.5" r="2.2" fill="#34d399" />
+        </svg>
+        <span>Agent Income Studio</span>
+      </a>
+      <nav class="nav-links" aria-label="Portfolio navigation">
+        <a href="#mockup-1"><span class="lang-vi">1. Landing VietQR</span><span class="lang-en">1. VietQR Page</span></a>
+        <a href="#mockup-2"><span class="lang-vi">2. Hóa đơn A4</span><span class="lang-en">2. A4 Invoice</span></a>
+        <a href="#mockup-3"><span class="lang-vi">3. Sheets HKD 2026</span><span class="lang-en">3. HKD Sheets</span></a>
+        <a href="#packages"><span class="lang-vi">Bảng giá</span><span class="lang-en">Packages</span></a>
+        <a href="#contact"><span class="lang-vi">Liên hệ</span><span class="lang-en">Contact</span></a>
+        <a href="https://baviet0501-cyber.github.io/agent-income-studio/" target="_blank" rel="noopener noreferrer">
+          <span class="lang-vi">Storefront Sống ↗</span><span class="lang-en">Live Storefront ↗</span>
+        </a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn" id="btn-lang-vi" aria-pressed="true">VI</button>
+        <button type="button" class="lang-btn" id="btn-lang-en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-eyebrow">
+        <span class="lang-vi">Interactive Before / After Showcase · Chạy 100% Offline</span>
+        <span class="lang-en">Interactive Before / After Showcase · 100% Standalone Offline</span>
+      </div>
+      <h1>
+        <span class="lang-vi">Mẫu Sản Phẩm May Đo 24h: VietQR Landing Page, Hóa Đơn A4 &amp; Tự Động Hóa Google Sheets 2026</span>
+        <span class="lang-en">24h Fixed-Scope Micro-Service Prototypes: VietQR Checkout Pages, A4 Invoices &amp; Google Sheets Automation</span>
+      </h1>
+      <p>
+        <span class="lang-vi">Bấm trực tiếp nút Trước / Sau và thử thay đổi số liệu trên cả 3 mô hình tương tác bên dưới. Toàn bộ mã nguồn bàn giao sạch cho khách, không phí SaaS hàng tháng, triển khai hoàn chỉnh trong 24–48 giờ.</span>
+        <span class="lang-en">Toggle Before vs After and interact directly with all 3 working prototypes below. Zero recurring SaaS fees, 100% client-owned code and Google Drive data, delivered in 24–48 hours.</span>
+      </p>
+      <div class="hero-badges">
+        <span class="badge"><span class="lang-vi">Bàn giao 24–48h</span><span class="lang-en">24–48h Turnaround</span></span>
+        <span class="badge"><span class="lang-vi">0đ/tháng Hosting Tĩnh</span><span class="lang-en">$0/mo Static Hosting</span></span>
+        <span class="badge"><span class="lang-vi">100% Quyền Sở Hữu Mã Nguồn &amp; Drive</span><span class="lang-en">100% Client-Owned Code &amp; Drive</span></span>
+        <span class="badge"><span class="lang-vi">FX tham chiếu: 25,850 VND/USD</span><span class="lang-en">Ref FX: 25,850 VND/USD</span></span>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#mockup-1"><span class="lang-vi">Trải nghiệm 3 Mẫu Tương Tác ↓</span><span class="lang-en">Explore 3 Live Mockups ↓</span></a>
+        <a class="btn btn-ghost-dark" href="https://baviet0501-cyber.github.io/agent-income-studio/tools/shopee-hkd-2026.html" target="_blank" rel="noopener noreferrer">
+          <span class="lang-vi">Mở Tool Shopee/HKD 2026 ↗</span><span class="lang-en">Open Shopee/HKD 2026 Tool ↗</span>
+        </a>
+        <a class="btn btn-ghost-dark" href="https://baviet0501-cyber.github.io/agent-income-studio/tools/billcraft-lite.html" target="_blank" rel="noopener noreferrer">
+          <span class="lang-vi">Mở BillCraft Lite ↗</span><span class="lang-en">Open BillCraft Lite ↗</span>
+        </a>
+        <a class="btn btn-ghost-dark" href="https://baviet0501-cyber.github.io/agent-income-studio/tools/scope-estimator.html" target="_blank" rel="noopener noreferrer">
+          <span class="lang-vi">Mở Scope Estimator ↗</span><span class="lang-en">Open Scope Estimator ↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <!-- ==================== MOCKUP 1 ==================== -->
+    <section class="showcase-card" id="mockup-1">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="lang-vi">Mẫu Tương Tác 01 · Dịch Vụ C1</span><span class="lang-en">Interactive Prototype 01 · Service C1</span></div>
+          <h2>
+            <span class="lang-vi">Landing Page Bán Hàng Tích Hợp Thanh Toán VietQR &amp; SePay Free</span>
+            <span class="lang-en">Custom Branded VietQR + SePay Free Static Landing Page</span>
+          </h2>
+          <span class="card-price-pill">590,000 – 890,000 VND · $29–$79 USD (AIS SETUP590 / AIS SETUP890)</span>
+        </div>
+        <div class="ba-toggle" role="group" aria-label="Mockup 1 Before After toggle">
+          <button type="button" class="ba-btn ba-before" data-target="m1" data-mode="before" aria-pressed="false">
+            <span class="lang-vi">Trước (Thủ công)</span><span class="lang-en">Before (Manual)</span>
+          </button>
+          <button type="button" class="ba-btn ba-after" data-target="m1" data-mode="after" aria-pressed="true">
+            <span class="lang-vi">Sau (Bản 24h)</span><span class="lang-en">After (24h Build)</span>
+          </button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="m1-before" class="before-box panel-hidden">
+          <span class="before-tag"><span class="lang-vi">TRƯỚC: CHỐT ĐƠN INBOX RỜI RẠC, RỚT KHÁCH</span><span class="lang-en">BEFORE: FRICTION-HEAVY MANUAL INBOX CHECKOUT</span></span>
+          <div class="chat-log">
+            <div class="chat-msg">
+              <span class="lang-vi"><strong>Khách hàng (21:14):</strong> Shop ơi gửi lại số tài khoản với nội dung chuyển khoản giúp mình, ảnh QR hồi nãy bị méo không quét được!</span>
+              <span class="lang-en"><strong>Customer (21:14):</strong> Hey, can you resend your bank account number and transfer memo? The QR screenshot earlier was squished and won't scan!</span>
+            </div>
+            <div class="chat-msg">
+              <span class="lang-vi"><strong>Chủ shop (21:47):</strong> Dạ bạn chuyển khoản xong chụp màn hình bill gửi lại để mình mở app ngân hàng kiểm tra thủ công rồi mới gửi link Drive nhé...</span>
+              <span class="lang-en"><strong>Shop Owner (21:47):</strong> Please transfer first and send me a receipt screenshot so I can manually check my banking app before sending your Google Drive link...</span>
+            </div>
+            <div class="chat-msg">
+              <span class="lang-vi"><strong>Kết quả:</strong> Mất 30–60 phút phản hồi, sai nội dung chuyển khoản, phải thuê LadiPage 3.36M–7.2M VNĐ/năm hoặc agency 4.19M VNĐ chờ 7 ngày.</span>
+              <span class="lang-en"><strong>Result:</strong> 30–60 min reply delays, mistyped transfer memos, dropped buyers, or paying 3.36M–7.2M VND/yr for SaaS builders / 4.19M VND agency quotes with a 7-day wait.</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="m1-after" class="split-grid">
+          <div class="controls-panel">
+            <div>
+              <span class="ctrl-label"><span class="lang-vi">1. Chọn Bảng Màu Thương Hiệu</span><span class="lang-en">1. Brand Palette Preset</span></span>
+              <div class="swatch-row" role="group" aria-label="Mockup 1 brand palette presets">
+                <button type="button" class="swatch-btn m1-theme" data-color="#4338ca" aria-pressed="true"><span class="swatch-dot" style="background:#4338ca"></span>Indigo Studio</button>
+                <button type="button" class="swatch-btn m1-theme" data-color="#047857" aria-pressed="false"><span class="swatch-dot" style="background:#047857"></span>Emerald Shop</button>
+                <button type="button" class="swatch-btn m1-theme" data-color="#b45309" aria-pressed="false"><span class="swatch-dot" style="background:#b45309"></span>Amber Craft</button>
+              </div>
+            </div>
+            <div>
+              <span class="ctrl-label"><span class="lang-vi">2. Chọn Gói Thanh Toán</span><span class="lang-en">2. Select Offer &amp; Memo</span></span>
+              <div class="pill-row" role="group" aria-label="Mockup 1 payment offer presets">
+                <button type="button" class="offer-pill m1-offer" data-memo="AIS COMBO2026" data-vnd="249000" data-deposit="0" aria-pressed="false">AIS COMBO2026 · 249k</button>
+                <button type="button" class="offer-pill m1-offer" data-memo="AIS SETUP590" data-vnd="590000" data-deposit="1" aria-pressed="true">AIS SETUP590 · 590k</button>
+                <button type="button" class="offer-pill m1-offer" data-memo="AIS SETUP890" data-vnd="890000" data-deposit="1" aria-pressed="false">AIS SETUP890 · 890k</button>
+              </div>
+            </div>
+            <label class="check-row">
+              <input type="checkbox" id="m1-deposit-toggle" />
+              <span class="lang-vi">Chế độ đặt cọc 50% (áp dụng gói Setup 590k / 890k)</span>
+              <span class="lang-en">50% Deposit Mode (for 590k / 890k Setup tiers)</span>
+            </label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" id="m1-copy-memo">
+                <span class="lang-vi">Sao chép Memo</span><span class="lang-en">Copy Memo</span>
+              </button>
+              <button type="button" class="btn btn-emerald" id="m1-sim-webhook">
+                <span class="lang-vi">Mô phỏng Webhook SePay (0đ)</span><span class="lang-en">Simulate SePay Webhook ($0)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mini-store" id="m1-store-preview">
+            <div class="mini-store-head">
+              <div>
+                <div style="font-size:12px; opacity:0.88;">
+                  <span class="lang-vi">Trang Tĩnh GitHub Pages · 0đ/năm Hosting</span>
+                  <span class="lang-en">Static GitHub Pages · $0/yr Hosting</span>
+                </div>
+                <strong style="font-size:16px;" id="m1-offer-title">Gói Setup May Đo 24h (Standard)</strong>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-family:var(--font-mono); font-size:20px; font-weight:800;" id="m1-amount-vnd">590,000 VNĐ</div>
+                <div style="font-size:12px; opacity:0.9;" id="m1-amount-usd">~$22.82 USD (@ 25,850)</div>
+              </div>
+            </div>
+            <div class="mini-store-body">
+              <div class="qr-box">
+                <div id="m1-qr-slot"></div>
+                <div class="qr-caption">
+                  <span class="lang-vi">Mã QR Minh Họa (UI Demo — Quét VietQR thật tại Cổng Thanh Toán)</span>
+                  <span class="lang-en">UI Preview SVG (Demo — Live Scannable VietQR at Checkout)</span>
+                </div>
+              </div>
+              <div>
+                <div style="font-weight:700; font-size:14.5px; margin-bottom:6px;">MB Bank · STK: 0343814123</div>
+                <div style="margin-bottom:8px;">
+                  <span style="font-size:12.5px; color:var(--muted); margin-right:6px;">
+                    <span class="lang-vi">Nội dung CK:</span><span class="lang-en">Transfer Memo:</span>
+                  </span>
+                  <span class="memo-chip" id="m1-memo-text">AIS SETUP590</span>
+                </div>
+                <div style="font-size:12.5px; color:var(--muted);">
+                  <span class="lang-vi">Chuyển khoản 0% phí · Tương thích SePay Free (50 GD/tháng 0đ) · Hỗ trợ Zalo 0343814123.</span>
+                  <span class="lang-en">0% VietQR fee · SePay Free Tier ready (50 tx/mo $0) · Instant Drive handover workflow.</span>
+                </div>
+                <div class="verify-note">
+                  <span class="lang-vi">Lưu ý: Vui lòng đối chiếu tên người nhận hiển thị trực tiếp trên ứng dụng ngân hàng khi quét VietQR.</span>
+                  <span class="lang-en">Note: Always verify the recipient name displayed directly in your banking app when scanning VietQR.</span>
+                </div>
+              </div>
+            </div>
+            <div class="webhook-bar">
+              <div style="font-size:12.5px; font-weight:700; color:var(--ink);">
+                <span class="lang-vi">Trạng thái luồng SePay Open Banking (0đ Free Plan):</span>
+                <span class="lang-en">SePay Open Banking Webhook Stepper ($0 Free Plan):</span>
+              </div>
+              <div class="step-track">
+                <div class="step-pill active" id="m1-step-0"><span class="lang-vi">1. Chờ Chuyển Khoản</span><span class="lang-en">1. Pending Transfer</span></div>
+                <div class="step-pill" id="m1-step-1"><span class="lang-vi">2. Webhook Xác Nhận (&lt;3s)</span><span class="lang-en">2. Webhook Verified (&lt;3s)</span></div>
+                <div class="step-pill" id="m1-step-2"><span class="lang-vi">3. Sẵn Sàng Link Google Drive</span><span class="lang-en">3. Google Drive Link Ready</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MOCKUP 2 ==================== -->
+    <section class="showcase-card" id="mockup-2">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="lang-vi">Mẫu Tương Tác 02 · Dịch Vụ C3</span><span class="lang-en">Interactive Prototype 02 · Service C3</span></div>
+          <h2>
+            <span class="lang-vi">Công Cụ Tạo Hóa Đơn / Báo Giá A4 Chuẩn Thương Hiệu + VietQR Offline</span>
+            <span class="lang-en">Branded A4 Invoice / Quote + Offline Vector QR Web App</span>
+          </h2>
+          <span class="card-price-pill">399,000 – 590,000 VND · $29–$49 USD</span>
+        </div>
+        <div class="ba-toggle" role="group" aria-label="Mockup 2 Before After toggle">
+          <button type="button" class="ba-btn ba-before" data-target="m2" data-mode="before" aria-pressed="false">
+            <span class="lang-vi">Trước (Lệch / #REF!)</span><span class="lang-en">Before (Broken Sheet)</span>
+          </button>
+          <button type="button" class="ba-btn ba-after" data-target="m2" data-mode="after" aria-pressed="true">
+            <span class="lang-vi">Sau (Chuẩn In A4)</span><span class="lang-en">After (Print-Ready A4)</span>
+          </button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="m2-before" class="before-box panel-hidden">
+          <span class="before-tag"><span class="lang-vi">TRƯỚC: FILE BÁO GIÁ VỠ KHUNG KHI XUẤT PDF</span><span class="lang-en">BEFORE: BROKEN SPREADSHEET QUOTE WITH #REF!</span></span>
+          <div class="table-scroll">
+            <table class="broken-sheet">
+              <thead>
+                <tr>
+                  <th><span class="lang-vi">Hạng mục</span><span class="lang-en">Item</span></th>
+                  <th><span class="lang-vi">SL</span><span class="lang-en">Qty</span></th>
+                  <th><span class="lang-vi">Đơn giá</span><span class="lang-en">Unit Price</span></th>
+                  <th><span class="lang-vi">Chiết khấu</span><span class="lang-en">Discount</span></th>
+                  <th><span class="lang-vi">Thành tiền (cắt ngang trang)</span><span class="lang-en">Line Total (clipped on page)</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="lang-vi">Thiết kế web + QR</span><span class="lang-en">Web design + QR</span></td>
+                  <td>1</td>
+                  <td>590000</td>
+                  <td>10%</td>
+                  <td class="err-cell">#REF!</td>
+                </tr>
+                <tr>
+                  <td><span class="lang-vi">Thuế VAT 8%</span><span class="lang-en">VAT 8%</span></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td class="err-cell">#VALUE!</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:13px; margin:10px 0 0; color:var(--danger);">
+            <span class="lang-vi">Thiếu mã QR thanh toán, vỡ cột khi in PDF trên di động, màu nền biến mất khi bấm Ctrl+P.</span>
+            <span class="lang-en">Missing payment QR code, broken columns when printing PDF on mobile, and brand colors stripped on Ctrl+P.</span>
+          </p>
+        </div>
+
+        <div id="m2-after" class="split-grid">
+          <div class="controls-panel">
+            <div>
+              <span class="ctrl-label"><span class="lang-vi">Màu Nhấn Hóa Đơn &amp; Tiền Tệ</span><span class="lang-en">Brand Accent &amp; Currency</span></span>
+              <div class="swatch-row" style="margin-bottom:8px;" role="group" aria-label="Mockup 2 invoice accent colors">
+                <button type="button" class="swatch-btn m2-accent" data-color="#4338ca" aria-pressed="true"><span class="swatch-dot" style="background:#4338ca"></span>Indigo</button>
+                <button type="button" class="swatch-btn m2-accent" data-color="#047857" aria-pressed="false"><span class="swatch-dot" style="background:#047857"></span>Emerald</button>
+                <button type="button" class="swatch-btn m2-accent" data-color="#0f172a" aria-pressed="false"><span class="swatch-dot" style="background:#0f172a"></span>Slate</button>
+              </div>
+              <div class="pill-row" role="group" aria-label="Mockup 2 currency toggle">
+                <button type="button" class="offer-pill m2-curr" data-curr="VND" aria-pressed="true">VND (VNĐ)</button>
+                <button type="button" class="offer-pill m2-curr" data-curr="USD" aria-pressed="false">USD (@ 25,850)</button>
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label class="ctrl-label" for="m2-price"><span class="lang-vi">Đơn giá (VND)</span><span class="lang-en">Unit Price (VND)</span></label>
+                <input type="number" id="m2-price" value="590000" min="0" step="10000" />
+              </div>
+              <div class="field">
+                <label class="ctrl-label" for="m2-qty"><span class="lang-vi">Số lượng</span><span class="lang-en">Quantity</span></label>
+                <input type="number" id="m2-qty" value="2" min="1" max="99" step="1" />
+              </div>
+              <div class="field">
+                <label class="ctrl-label" for="m2-disc"><span class="lang-vi">Giảm giá (%)</span><span class="lang-en">Discount (%)</span></label>
+                <input type="number" id="m2-disc" value="10" min="0" max="100" step="1" />
+              </div>
+              <div class="field">
+                <label class="ctrl-label" for="m2-vat">VAT (%)</label>
+                <input type="number" id="m2-vat" value="8" min="0" max="30" step="1" />
+              </div>
+            </div>
+            <label class="check-row">
+              <input type="checkbox" id="m2-print-preview" />
+              <span class="lang-vi">Bật khung Xem Trước In A4 (Print Preview)</span>
+              <span class="lang-en">Toggle A4 Print Sheet Preview Frame</span>
+            </label>
+            <a class="btn btn-outline" href="https://baviet0501-cyber.github.io/agent-income-studio/tools/billcraft-lite.html" target="_blank" rel="noopener noreferrer">
+              <span class="lang-vi">Dùng Thử BillCraft Lite Sống ↗</span><span class="lang-en">Launch Full BillCraft Lite ↗</span>
+            </a>
+          </div>
+
+          <div class="a4-sheet" id="m2-sheet">
+            <div class="a4-top">
+              <div>
+                <span class="a4-badge">
+                  <span class="lang-vi">HÓA ĐƠN / BÁO GIÁ · A4 VECTOR</span>
+                  <span class="lang-en">INVOICE / QUOTE · A4 VECTOR</span>
+                </span>
+                <h3 style="margin:6px 0 2px; font-size:18px;">INV-2026-0119</h3>
+                <div style="font-size:12px; color:var(--muted);">
+                  Agent Income Studio ·
+                  <span class="lang-vi">Bộ In A4 Cục Bộ (<code>@page</code> A4)</span>
+                  <span class="lang-en">Local-First Print Engine (<code>@page</code> A4)</span>
+                </div>
+              </div>
+              <div style="text-align:right; font-size:12.5px; color:var(--muted);">
+                <div><strong><span class="lang-vi">Ngày:</span><span class="lang-en">Date:</span></strong> 2026-11-29</div>
+                <div><strong><span class="lang-vi">Kênh CK:</span><span class="lang-en">Rail:</span></strong> MB Bank · 0343814123</div>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="a4-table">
+                <thead>
+                  <tr>
+                    <th><span class="lang-vi">Hạng mục dịch vụ</span><span class="lang-en">Line Item</span></th>
+                    <th class="num"><span class="lang-vi">SL</span><span class="lang-en">Qty</span></th>
+                    <th class="num"><span class="lang-vi">Đơn giá</span><span class="lang-en">Unit Price</span></th>
+                    <th class="num"><span class="lang-vi">Thành tiền</span><span class="lang-en">Amount</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <span class="lang-vi">Thiết Kế Web Tiện Ích &amp; Tích Hợp In VietQR A4</span>
+                      <span class="lang-en">Custom Web Utility &amp; VietQR Print Integration</span>
+                    </td>
+                    <td class="num" id="m2-row-qty">2</td>
+                    <td class="num" id="m2-row-price">590,000 đ</td>
+                    <td class="num" id="m2-row-sub">1,180,000 đ</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="a4-footer">
+              <div style="display:flex; gap:12px; align-items:center;">
+                <div class="qr-mini-box">
+                  <div id="m2-qr-slot"></div>
+                  <div class="qr-caption" style="font-size:10px; line-height:1.3;">
+                    <span class="lang-vi">Mã QR Minh Họa (UI Demo — Quét VietQR thật tại Cổng Thanh Toán)</span>
+                    <span class="lang-en">UI Preview SVG (Demo — Live Scannable VietQR at Checkout)</span>
+                  </div>
+                </div>
+                <div style="font-size:12px; max-width:210px;">
+                  <strong>MB Bank · STK: 0343814123</strong><br />
+                  <span style="color:var(--muted);"><span class="lang-vi">Nội dung CK:</span><span class="lang-en">Memo:</span> INV20260119</span><br />
+                  <span style="color:var(--amber); font-weight:600;">
+                    <span class="lang-vi">Đối chiếu tên người nhận trên app ngân hàng.</span>
+                    <span class="lang-en">Verify recipient name in banking app.</span>
+                  </span>
+                </div>
+              </div>
+              <div class="totals-box">
+                <div class="totals-row"><span><span class="lang-vi">Tạm tính:</span><span class="lang-en">Subtotal:</span></span><span class="num" id="m2-sub-val">1,180,000 đ</span></div>
+                <div class="totals-row"><span><span class="lang-vi">Chiết khấu</span><span class="lang-en">Discount</span> (<span id="m2-disc-pct">10</span>%):</span><span class="num" id="m2-disc-val">-118,000 đ</span></div>
+                <div class="totals-row"><span>VAT (<span id="m2-vat-pct">8</span>%):</span><span class="num" id="m2-vat-val">84,960 đ</span></div>
+                <div class="totals-row totals-grand"><span><span class="lang-vi">TỔNG CỘNG:</span><span class="lang-en">TOTAL:</span></span><span class="num" id="m2-grand-val">1,146,960 đ</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MOCKUP 3 ==================== -->
+    <section class="showcase-card" id="mockup-3">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="lang-vi">Mẫu Tương Tác 03 · Dịch Vụ C2 &amp; C4</span><span class="lang-en">Interactive Prototype 03 · Services C2 &amp; C4</span></div>
+          <h2>
+            <span class="lang-vi">Dashboard Google Sheets HKD 2026, Lãi Ròng Shopee/TikTok &amp; Apps Script PDF → Gmail</span>
+            <span class="lang-en">Automated Google Sheets HKD 2026 &amp; Multi-Channel Sales Dashboard + Apps Script</span>
+          </h2>
+          <span class="card-price-pill">399,000 – 890,000 VND · $19–$79 USD</span>
+        </div>
+        <div class="ba-toggle" role="group" aria-label="Mockup 3 Before After toggle">
+          <button type="button" class="ba-btn ba-before" data-target="m3" data-mode="before" aria-pressed="false">
+            <span class="lang-vi">Trước (Rời rạc)</span><span class="lang-en">Before (Manual)</span>
+          </button>
+          <button type="button" class="ba-btn ba-after" data-target="m3" data-mode="after" aria-pressed="true">
+            <span class="lang-vi">Sau (Tự động 2026)</span><span class="lang-en">After (Automated)</span>
+          </button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="m3-before" class="before-box panel-hidden">
+          <span class="before-tag"><span class="lang-vi">TRƯỚC: ƯỚC LƯỢNG PHÍ SÀN CŨ 14.5%, MÙ NGƯỠNG 1 TỶ HKD 2026</span><span class="lang-en">BEFORE: OUTDATED 14.5% FEE GUESS &amp; BLIND 2026 TAX THRESHOLD</span></span>
+          <div class="table-scroll">
+            <table class="broken-sheet">
+              <thead>
+                <tr>
+                  <th><span class="lang-vi">Kênh</span><span class="lang-en">Channel</span></th>
+                  <th><span class="lang-vi">Doanh thu ghi tay</span><span class="lang-en">Manual Revenue</span></th>
+                  <th><span class="lang-vi">Phí sàn ước tính</span><span class="lang-en">Est. Platform Fee</span></th>
+                  <th><span class="lang-vi">Hoàn đơn / Thuế 1.5%</span><span class="lang-en">Returns / 1.5% Tax</span></th>
+                  <th><span class="lang-vi">Sổ HKD 2026?</span><span class="lang-en">2026 Tax Book?</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Shopee + TikTok + FB</td>
+                  <td><span class="lang-vi">Gộp chung 1 cột</span><span class="lang-en">Lumped into 1 column</span></td>
+                  <td><span class="lang-vi">Tạm tính 14.5% (sai lệch thực tế 18–28%+)</span><span class="lang-en">Guessed 14.5% (misses real 18–28%+ fees)</span></td>
+                  <td class="err-cell"><span class="lang-vi">Chưa trừ hoàn hàng</span><span class="lang-en">Return losses omitted</span></td>
+                  <td class="err-cell"><span class="lang-vi">Chưa rõ S1a hay S2a</span><span class="lang-en">Unclear S1a vs S2a</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="m3-after" class="split-grid">
+          <div class="controls-panel">
+            <div class="ctrl-label"><span class="lang-vi">Doanh Thu Năm 2026 (Triệu VNĐ)</span><span class="lang-en">2026 Annual Revenue Inputs (Million VND)</span></div>
+            <div class="field">
+              <label class="ctrl-label" for="m3-shopee">Shopee 2026 <span class="lang-vi">(Tr VNĐ)</span><span class="lang-en">(M VND)</span></label>
+              <input type="number" id="m3-shopee" value="480" min="0" max="15000" step="20" />
+            </div>
+            <div class="field">
+              <label class="ctrl-label" for="m3-tiktok">TikTok Shop 2026 <span class="lang-vi">(Tr VNĐ)</span><span class="lang-en">(M VND)</span></label>
+              <input type="number" id="m3-tiktok" value="320" min="0" max="15000" step="20" />
+            </div>
+            <div class="field">
+              <label class="ctrl-label" for="m3-offline">FB / Zalo / Offline <span class="lang-vi">(Tr VNĐ)</span><span class="lang-en">(M VND)</span></label>
+              <input type="number" id="m3-offline" value="140" min="0" max="15000" step="20" />
+            </div>
+            <button type="button" class="btn btn-primary" id="m3-run-script">
+              <span class="lang-vi">Chạy Thử Apps Script (PDF → Drive → Gmail)</span>
+              <span class="lang-en">Run Apps Script Preview (PDF → Drive → Gmail)</span>
+            </button>
+            <a class="btn btn-outline" href="https://baviet0501-cyber.github.io/agent-income-studio/tools/shopee-hkd-2026.html" target="_blank" rel="noopener noreferrer">
+              <span class="lang-vi">Mở Bộ Tính Đầy Đủ Shopee/HKD ↗</span><span class="lang-en">Open Full Shopee/HKD Calculator ↗</span>
+            </a>
+          </div>
+
+          <div>
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="k-label"><span class="lang-vi">Tổng Doanh Thu 2026 (R)</span><span class="lang-en">Total 2026 Revenue (R)</span></div>
+                <div class="k-val" id="m3-total-rev">940 Tr</div>
+              </div>
+              <div class="kpi-card">
+                <div class="k-label"><span class="lang-vi">Mẫu Sổ Gợi Ý (TT 152/2025)</span><span class="lang-en">Suggested Book (TT 152)</span></div>
+                <div class="k-val" id="m3-book-code">S1a-HKD</div>
+              </div>
+              <div class="kpi-card">
+                <div class="k-label"><span class="lang-vi">Ước Tính Hoàn Thuế Sàn 1.5% (Năm)</span><span class="lang-en">Est. Annual 1.5% Tax Refund</span></div>
+                <div class="k-val" id="m3-refund-val">12.0 Tr</div>
+              </div>
+            </div>
+
+            <div style="font-size:12.5px; display:flex; justify-content:space-between; font-weight:600;">
+              <span><span class="lang-vi">Tiến độ so với ngưỡng miễn thuế 1 tỷ VNĐ (NĐ 68/141/2026)</span><span class="lang-en">Progress vs 1B VND Exempt Threshold (Decree 68/141/2026)</span></span>
+              <span id="m3-pct-label">94.0%</span>
+            </div>
+            <div class="meter-wrap"><div class="meter-fill" id="m3-meter" style="width:94%"></div></div>
+
+            <div class="status-banner status-exempt" id="m3-status-banner">
+              Dưới ngưỡng 1 tỷ VNĐ (NĐ 68/141/2026): Miễn thuế GTGT &amp; TNCN · Dùng sổ S1a-HKD · Ước tính hoàn 1.5% thuế sàn (NĐ 117/2025): 12.0 triệu VNĐ.
+            </div>
+
+            <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:12.5px;">
+              <strong><span class="lang-vi">Mẫu Kiểm Tra Lãi Ròng 1 Đơn Shopee 2026 (Chuẩn Công Thức Kỳ Vọng):</span><span class="lang-en">Sample 2026 Shopee Order Expected Net Profit Model:</span></strong>
+              <div id="m3-shopee-margin" style="font-family:var(--font-mono); margin-top:4px; color:var(--ink);"></div>
+            </div>
+
+            <div class="script-log" id="m3-script-log" aria-live="polite">[Apps Script Sẵn Sàng] Bấm "Chạy Thử Apps Script" để mô phỏng luồng 1 chạm: Xuất PDF A4 -&gt; Lưu Drive -&gt; Ghi log Gmail.</div>
+
+            <div class="disclaimer-box">
+              <strong><span class="lang-vi">Lưu Ý Pháp Lý Bắt Buộc (Việt Nam 2026):</span><span class="lang-en">Mandatory Vietnam 2026 Tax Reference Disclaimer:</span></strong>
+              <span class="lang-vi">Công cụ và bảng tính trên chỉ phục vụ ước tính và theo dõi nội bộ, KHÔNG thay thế tư vấn pháp lý hoặc dịch vụ đại lý thuế hành nghề. Luôn đối chiếu và xác nhận hồ sơ kê khai chính thức tại <a href="https://thuedientu.gdt.gov.vn" target="_blank" rel="noopener noreferrer">thuedientu.gdt.gov.vn</a> hoặc ứng dụng eTax Mobile.</span>
+              <span class="lang-en">Calculations and spreadsheet trackers are reference estimation utilities only, NOT licensed legal or tax advice. Always verify official filings directly via <a href="https://thuedientu.gdt.gov.vn" target="_blank" rel="noopener noreferrer">thuedientu.gdt.gov.vn</a> / eTax Mobile or a licensed tax advisor.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PRICING STRIP ==================== -->
+    <section id="packages">
+      <h2 style="margin:0 0 6px; font-size:24px;">
+        <span class="lang-vi">Bảng Giá Gói Sản Phẩm &amp; Setup May Đo 24h (Đồng Bộ Chuẩn)</span>
+        <span class="lang-en">Transparent Product &amp; 24h Custom Setup Tiers</span>
+      </h2>
+      <p style="margin:0; color:var(--muted); font-size:14.5px;">
+        <span class="lang-vi">Thanh toán 1 lần, không phí duy trì hàng tháng. Tỉ giá quy đổi tham chiếu: 25,850 VND/USD.</span>
+        <span class="lang-en">One-time payment with zero monthly SaaS subscriptions. Reference FX: 25,850 VND/USD.</span>
+      </p>
+      <div class="packages-grid">
+        <div class="pkg-card">
+          <div class="card-kicker">AIS COMBO2026</div>
+          <h3 style="margin:0;">
+            <span class="lang-vi">Combo Tổng Kết 2026 &amp; Tết 2027</span>
+            <span class="lang-en">2026 Year-End &amp; Tet 2027 Hero Bundle</span>
+          </h3>
+          <div class="pkg-price">249,000 <span class="lang-vi">VNĐ</span><span class="lang-en">VND</span></div>
+          <div class="pkg-sub">
+            <span class="lang-vi">~$9.60 USD (hoặc $19 gói Global Pro Kit)</span>
+            <span class="lang-en">~$9.60 USD (or $19 Global Pro Kit)</span>
+          </div>
+          <ul class="pkg-list">
+            <li>
+              <span class="lang-vi">3 Web App Pro chạy Offline (BillCraft, Scope Shield, ShopMargin)</span>
+              <span class="lang-en">3 Offline Pro Web Apps (BillCraft, Scope Shield, ShopMargin)</span>
+            </li>
+            <li>
+              <span class="lang-vi">2 File <code>.xlsx</code> đầy đủ công thức (S1a/S2a-HKD &amp; Shopee/Tết 2027)</span>
+              <span class="lang-en">2 Formula <code>.xlsx</code> Workbooks (S1a/S2a-HKD &amp; Shopee/Tet 2027)</span>
+            </li>
+            <li>
+              <span class="lang-vi">Mã nguồn Apps Script xuất PDF → Google Drive → Gmail</span>
+              <span class="lang-en">Apps Script PDF → Drive → Gmail source code</span>
+            </li>
+          </ul>
+          <a class="btn btn-outline" href="https://baviet0501-cyber.github.io/agent-income-studio/#offer-combo-tong-ket-2026" target="_blank" rel="noopener noreferrer">
+            <span class="lang-vi">Xem Gói Combo ↗</span><span class="lang-en">View Hero Bundle ↗</span>
+          </a>
+        </div>
+
+        <div class="pkg-card featured">
+          <div class="card-kicker">
+            <span class="lang-vi">AIS SETUP590 · CỌC 50%: 295,000 VNĐ</span>
+            <span class="lang-en">AIS SETUP590 · 50% DEPOSIT: 295,000 VND</span>
+          </div>
+          <h3 style="margin:0;">
+            <span class="lang-vi">Gói Setup May Đo 24h (Standard)</span>
+            <span class="lang-en">24h Custom Branded Setup (Standard)</span>
+          </h3>
+          <div class="pkg-price">590,000 <span class="lang-vi">VNĐ</span><span class="lang-en">VND</span></div>
+          <div class="pkg-sub">
+            <span class="lang-vi">~$22.80 USD (hoặc $49 gói Global cố định)</span>
+            <span class="lang-en">~$22.80 USD (or $49 Global Fixed-Scope)</span>
+          </div>
+          <ul class="pkg-list">
+            <li>
+              <span class="lang-vi">Landing Page VietQR theo thương hiệu HOẶC Web App tiện ích Offline</span>
+              <span class="lang-en">Custom Branded VietQR Landing Page OR Offline Web Utility</span>
+            </li>
+            <li>
+              <span class="lang-vi">HOẶC File Excel/Google Sheets Shopee/HKD 2026 cấu hình riêng theo SKU</span>
+              <span class="lang-en">OR Personalized Shopee/HKD 2026 Excel/Sheets Tracker</span>
+            </li>
+            <li>
+              <span class="lang-vi">Deploy miễn phí GitHub Pages + hỗ trợ chỉnh sửa 7 ngày</span>
+              <span class="lang-en">Free GitHub Pages deploy + 7-day tweak support</span>
+            </li>
+          </ul>
+          <a class="btn btn-primary" href="#contact">
+            <span class="lang-vi">Đặt Lịch Setup 24h ↓</span><span class="lang-en">Book 24h Standard Setup ↓</span>
+          </a>
+        </div>
+
+        <div class="pkg-card">
+          <div class="card-kicker">
+            <span class="lang-vi">AIS SETUP890 · CỌC 50%: 445,000 VNĐ</span>
+            <span class="lang-en">AIS SETUP890 · 50% DEPOSIT: 445,000 VND</span>
+          </div>
+          <h3 style="margin:0;">
+            <span class="lang-vi">Gói Setup Full Automation 24h (Pro)</span>
+            <span class="lang-en">24h Full Automation Setup (Pro)</span>
+          </h3>
+          <div class="pkg-price">890,000 <span class="lang-vi">VNĐ</span><span class="lang-en">VND</span></div>
+          <div class="pkg-sub">
+            <span class="lang-vi">~$34.40 USD (hoặc $79 gói Global Automation)</span>
+            <span class="lang-en">~$34.40 USD (or $79 Global Automation)</span>
+          </div>
+          <ul class="pkg-list">
+            <li>
+              <span class="lang-vi">Gồm toàn bộ gói Standard + hướng dẫn kết nối SePay Free (0đ/tháng)</span>
+              <span class="lang-en">Everything in Standard + SePay Free webhook guide ($0/mo)</span>
+            </li>
+            <li>
+              <span class="lang-vi">Quy trình Google Sheets Apps Script tự động PDF → Drive → Gmail</span>
+              <span class="lang-en">End-to-end Google Sheets Apps Script PDF → Drive → Gmail</span>
+            </li>
+            <li>
+              <span class="lang-vi">Tặng kèm trọn bộ Combo 2026 + tài liệu bàn giao song ngữ SOP</span>
+              <span class="lang-en">Full Combo 2026 suite + bilingual handover SOP</span>
+            </li>
+          </ul>
+          <a class="btn btn-emerald" href="#contact">
+            <span class="lang-vi">Đặt Lịch Full Automation ↓</span><span class="lang-en">Book Full Automation ↓</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BOOKING FOOTER ==================== -->
+    <footer class="footer-card" id="contact">
+      <div class="footer-grid">
+        <div>
+          <h2 style="margin:0 0 8px; font-size:22px;">
+            <span class="lang-vi">Liên Hệ Đặt Setup 24h Hoặc Nhận Demo Nhanh</span>
+            <span class="lang-en">Book a 24–48h Fixed-Scope Build or Request a Quick Demo</span>
+          </h2>
+          <p style="margin:0 0 12px; color:var(--hero-muted); font-size:14px;">
+            <strong>MB Bank · STK: 0343814123</strong><br />
+            <span class="lang-vi">Lưu ý chuyển khoản: Vui lòng đối chiếu tên người nhận hiển thị trực tiếp trên ứng dụng ngân hàng khi quét VietQR.</span>
+            <span class="lang-en">Payment verification note: Always verify the recipient name displayed directly in your banking app when scanning VietQR. International payments supported via PayPal Invoice / Payhip / Ko-fi / Wise.</span>
+          </p>
+          <div style="font-size:13.5px; color:var(--hero-muted);">
+            Zalo: <a href="https://zalo.me/0343814123" target="_blank" rel="noopener noreferrer">0343814123</a> ·
+            Email: <a href="mailto:baviet0502@gmail.com?subject=Custom%2024h%20Setup%20Inquiry">baviet0502@gmail.com</a> ·
+            GitHub: <a href="https://github.com/baviet0501-cyber/agent-income-studio" target="_blank" rel="noopener noreferrer">baviet0501-cyber/agent-income-studio</a>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
+          <a class="btn btn-primary" href="https://baviet0501-cyber.github.io/agent-income-studio/#checkout" target="_blank" rel="noopener noreferrer">
+            <span class="lang-vi">Mở Cổng VietQR Chính ↗</span><span class="lang-en">Open Live Checkout ↗</span>
+          </a>
+          <a class="btn btn-emerald" href="https://zalo.me/0343814123" target="_blank" rel="noopener noreferrer">
+            <span class="lang-vi">Nhắn Zalo 0343814123 ↗</span><span class="lang-en">Chat Zalo 0343814123 ↗</span>
+          </a>
+          <a class="btn btn-ghost-dark" href="mailto:baviet0502@gmail.com?subject=Agent%20Income%20Studio%20-%2024h%20Custom%20Micro-Service%20Inquiry&amp;body=Hi%2C%0A%0AI%20would%20like%20to%20request%20a%20fixed-scope%20quote%20for%3A%0A1.%20Deliverable%3A%20%0A2.%20Target%20timeline%3A%20%0A3.%20Preferred%20payment%20rail%20(VietQR%20%2F%20PayPal%20%2F%20Payhip%20%2F%20Wise)%3A%20">
+            <span class="lang-vi">Gửi Email Yêu Cầu ↗</span><span class="lang-en">Email Project Brief ↗</span>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast-msg" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+(function () {
+  "use strict";
+
+  var FX_RATE = 25850;
+  var toastTimer = null;
+  var isInitialized = false;
+
+  function getLang() {
+    return document.documentElement.dataset.lang === "en" ? "en" : "vi";
+  }
+
+  function escapeXmlAttr(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove("show");
+    }, 2400);
+  }
+
+  function formatVnd(amount, lang) {
+    var unit = lang === "en" ? " VND" : " VNĐ";
+    return Math.round(amount).toLocaleString("en-US") + unit;
+  }
+
+  function formatCurrency(vndAmount, curr, lang) {
+    if (curr === "USD") {
+      return "$" + (vndAmount / FX_RATE).toFixed(2);
+    }
+    var unit = lang === "en" ? " VND" : " đ";
+    return Math.round(vndAmount).toLocaleString("en-US") + unit;
+  }
+
+  /* Deterministic crisp single-path inline SVG UI preview QR (100% offline-safe, ISO 4-module quiet zone) */
+  function buildDeterministicQrSvg(seedText, label) {
+    var size = 21;
+    var q = 4;
+    var dim = size + q * 2;
+    var grid = [];
+    var r, c;
+    for (r = 0; r < size; r++) {
+      grid[r] = new Array(size).fill(0);
+    }
+
+    function placeFinder(top, left) {
+      for (var dr = 0; dr < 7; dr++) {
+        for (var dc = 0; dc < 7; dc++) {
+          var border = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+          var core = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+          grid[top + dr][left + dc] = border || core ? 1 : 0;
+        }
+      }
+    }
+    placeFinder(0, 0);
+    placeFinder(0, size - 7);
+    placeFinder(size - 7, 0);
+
+    for (var i = 8; i < size - 8; i++) {
+      grid[6][i] = i % 2 === 0 ? 1 : 0;
+      grid[i][6] = i % 2 === 0 ? 1 : 0;
+    }
+
+    var hash = 2166136261;
+    var safeSeed = String(seedText == null ? "" : seedText);
+    for (var s = 0; s < safeSeed.length; s++) {
+      hash ^= safeSeed.charCodeAt(s);
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+
+    for (r = 0; r < size; r++) {
+      for (c = 0; c < size; c++) {
+        var inTopLeft = r < 8 && c < 8;
+        var inTopRight = r < 8 && c >= size - 8;
+        var inBotLeft = r >= size - 8 && c < 8;
+        if (inTopLeft || inTopRight || inBotLeft || r === 6 || c === 6) continue;
+        hash = (Math.imul(hash ^ (r * 31 + c * 17), 1664525) + 1013904223) >>> 0;
+        grid[r][c] = (hash >>> 24) & 1;
+      }
+    }
+
+    var cmds = [];
+    for (r = 0; r < size; r++) {
+      c = 0;
+      while (c < size) {
+        if (grid[r][c]) {
+          var start = c;
+          while (c < size && grid[r][c]) c++;
+          cmds.push("M" + (start + q) + "," + (r + q) + "h" + (c - start) + "v1h-" + (c - start) + "z");
+        } else {
+          c++;
+        }
+      }
+    }
+    var safeLabel = escapeXmlAttr(label || "UI Preview QR (Demo)");
+    var safeBg = escapeXmlAttr("#ffffff");
+    var safeFg = escapeXmlAttr("#0f172a");
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + dim + " " + dim +
+      '" shape-rendering="crispEdges" role="img" aria-label="' + safeLabel + '">' +
+      '<rect width="' + dim + '" height="' + dim + '" fill="' + safeBg + '"/>' +
+      '<path d="' + cmds.join("") + '" fill="' + safeFg + '"/>' +
+      "</svg>"
+    );
+  }
+
+  /* Language Switcher */
+  function setLang(lang) {
+    var nextLang = lang === "en" ? "en" : "vi";
+    document.documentElement.dataset.lang = nextLang;
+    document.documentElement.lang = nextLang;
+    try { localStorage.setItem("ais_lang", nextLang); } catch (_) {}
+    var bVi = document.getElementById("btn-lang-vi");
+    var bEn = document.getElementById("btn-lang-en");
+    if (bVi) bVi.setAttribute("aria-pressed", nextLang === "vi" ? "true" : "false");
+    if (bEn) bEn.setAttribute("aria-pressed", nextLang === "en" ? "true" : "false");
+    if (isInitialized) {
+      renderMockup1();
+      renderMockup2();
+      renderMockup3();
+      renderScriptLog();
+    }
+  }
+  var initialLang = getLang();
+  setLang(initialLang);
+
+  var btnVi = document.getElementById("btn-lang-vi");
+  var btnEn = document.getElementById("btn-lang-en");
+  if (btnVi) btnVi.addEventListener("click", function () { setLang("vi"); });
+  if (btnEn) btnEn.addEventListener("click", function () { setLang("en"); });
+
+  /* Before / After Toggles for Mockups 1, 2, 3 */
+  var baButtons = document.querySelectorAll(".ba-btn");
+  baButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = btn.getAttribute("data-target");
+      var mode = btn.getAttribute("data-mode");
+      var beforeEl = document.getElementById(target + "-before");
+      var afterEl = document.getElementById(target + "-after");
+      if (beforeEl && afterEl) {
+        if (mode === "before") {
+          beforeEl.classList.remove("panel-hidden");
+          afterEl.classList.add("panel-hidden");
+        } else {
+          beforeEl.classList.add("panel-hidden");
+          afterEl.classList.remove("panel-hidden");
+        }
+      }
+      document.querySelectorAll('.ba-btn[data-target="' + target + '"]').forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+    });
+  });
+
+  /* ==================== MOCKUP 1 LOGIC ==================== */
+  var m1State = {
+    memo: "AIS SETUP590",
+    baseVnd: 590000,
+    allowDeposit: true,
+    depositOn: false,
+    webhookStep: 0
+  };
+  var m1Titles = {
+    vi: {
+      "AIS COMBO2026": "Combo Tổng Kết 2026 & Tết 2027",
+      "AIS SETUP590": "Gói Setup May Đo 24h (Standard)",
+      "AIS SETUP890": "Gói Setup Full Automation 24h (Pro)"
+    },
+    en: {
+      "AIS COMBO2026": "2026 Year-End & Tet 2027 Hero Bundle",
+      "AIS SETUP590": "24h Custom Branded Setup (Standard)",
+      "AIS SETUP890": "24h Full Automation Setup (Pro)"
+    }
+  };
+
+  function renderMockup1() {
+    var lang = getLang();
+    var depositBox = document.getElementById("m1-deposit-toggle");
+    if (depositBox) {
+      depositBox.disabled = !m1State.allowDeposit;
+      if (!m1State.allowDeposit) {
+        depositBox.checked = false;
+        m1State.depositOn = false;
+      }
+    }
+    var payable = m1State.depositOn && m1State.allowDeposit ? Math.round(m1State.baseVnd / 2) : m1State.baseVnd;
+    var titleEl = document.getElementById("m1-offer-title");
+    var vndEl = document.getElementById("m1-amount-vnd");
+    var usdEl = document.getElementById("m1-amount-usd");
+    var memoEl = document.getElementById("m1-memo-text");
+    var qrSlot = document.getElementById("m1-qr-slot");
+
+    var langTitles = m1Titles[lang] || m1Titles.vi;
+    if (titleEl) titleEl.textContent = langTitles[m1State.memo] || m1State.memo;
+    if (vndEl) vndEl.textContent = formatVnd(payable, lang);
+    if (usdEl) usdEl.textContent = "~$" + (payable / FX_RATE).toFixed(2) + " USD (@ 25,850)";
+    if (memoEl) memoEl.textContent = m1State.memo;
+    if (qrSlot) {
+      var qrAria = (lang === "en" ? "UI Preview Demo QR " : "Mã QR Minh Họa Demo ") + m1State.memo;
+      qrSlot.innerHTML = buildDeterministicQrSvg("MB|0343814123|" + payable + "|" + m1State.memo, qrAria);
+    }
+
+    for (var idx = 0; idx < 3; idx++) {
+      var st = document.getElementById("m1-step-" + idx);
+      if (st) {
+        if (idx <= m1State.webhookStep) st.classList.add("active");
+        else st.classList.remove("active");
+      }
+    }
+  }
+
+  document.querySelectorAll(".m1-theme").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var col = btn.getAttribute("data-color");
+      var preview = document.getElementById("m1-store-preview");
+      if (preview && col) preview.style.setProperty("--brand-accent", col);
+      document.querySelectorAll(".m1-theme").forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+    });
+  });
+
+  document.querySelectorAll(".m1-offer").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      m1State.memo = btn.getAttribute("data-memo") || "AIS SETUP590";
+      m1State.baseVnd = Number(btn.getAttribute("data-vnd") || 590000);
+      m1State.allowDeposit = btn.getAttribute("data-deposit") === "1";
+      m1State.webhookStep = 0;
+      document.querySelectorAll(".m1-offer").forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      renderMockup1();
+    });
+  });
+
+  var depToggle = document.getElementById("m1-deposit-toggle");
+  if (depToggle) {
+    depToggle.addEventListener("change", function () {
+      m1State.depositOn = !!depToggle.checked;
+      renderMockup1();
+    });
+  }
+
+  function fallbackCopy(text) {
+    var lang = getLang();
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    var copied = false;
+    try {
+      copied = !!document.execCommand("copy");
+    } catch (_) {
+      copied = false;
+    }
+    document.body.removeChild(ta);
+    if (copied) {
+      showToast((lang === "en" ? "Copied memo: " : "Đã sao chép nội dung CK: ") + text);
+    } else {
+      showToast((lang === "en" ? "Memo ready: " : "Nội dung CK sẵn sàng: ") + text);
+    }
+  }
+
+  var copyMemoBtn = document.getElementById("m1-copy-memo");
+  if (copyMemoBtn) {
+    copyMemoBtn.addEventListener("click", function () {
+      var text = m1State.memo;
+      var lang = getLang();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showToast((lang === "en" ? "Copied memo: " : "Đã sao chép nội dung CK: ") + text);
+        }).catch(function () {
+          fallbackCopy(text);
+        });
+      } else {
+        fallbackCopy(text);
+      }
+    });
+  }
+
+  var simBtn = document.getElementById("m1-sim-webhook");
+  if (simBtn) {
+    simBtn.addEventListener("click", function () {
+      var lang = getLang();
+      m1State.webhookStep = (m1State.webhookStep + 1) % 3;
+      renderMockup1();
+      var labels = lang === "en"
+        ? [
+            "Reset to Pending Transfer",
+            "SePay Webhook Verified (<3s) for " + m1State.memo,
+            "Google Drive Delivery Link Dispatched"
+          ]
+        : [
+            "Đã đặt lại: Chờ chuyển khoản",
+            "SePay Webhook đã xác nhận (<3s) cho " + m1State.memo,
+            "Đã gửi link Google Drive bàn giao"
+          ];
+      showToast(labels[m1State.webhookStep]);
+    });
+  }
+
+  /* ==================== MOCKUP 2 LOGIC ==================== */
+  var m2Currency = "VND";
+
+  function renderMockup2() {
+    var lang = getLang();
+    var price = Math.max(0, Number((document.getElementById("m2-price") || {}).value) || 0);
+    var qty = Math.max(1, Number((document.getElementById("m2-qty") || {}).value) || 1);
+    var discPct = Math.min(100, Math.max(0, Number((document.getElementById("m2-disc") || {}).value) || 0));
+    var vatPct = Math.min(30, Math.max(0, Number((document.getElementById("m2-vat") || {}).value) || 0));
+
+    var sub = price * qty;
+    var discVal = Math.round(sub * (discPct / 100));
+    var afterDisc = sub - discVal;
+    var vatVal = Math.round(afterDisc * (vatPct / 100));
+    var grand = afterDisc + vatVal;
+
+    var setText = function (id, val) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    setText("m2-row-qty", String(qty));
+    setText("m2-row-price", formatCurrency(price, m2Currency, lang));
+    setText("m2-row-sub", formatCurrency(sub, m2Currency, lang));
+    setText("m2-sub-val", formatCurrency(sub, m2Currency, lang));
+    setText("m2-disc-pct", String(discPct));
+    setText("m2-disc-val", "-" + formatCurrency(discVal, m2Currency, lang));
+    setText("m2-vat-pct", String(vatPct));
+    setText("m2-vat-val", formatCurrency(vatVal, m2Currency, lang));
+    setText("m2-grand-val", formatCurrency(grand, m2Currency, lang));
+
+    var qr2 = document.getElementById("m2-qr-slot");
+    if (qr2) {
+      var qrAria2 = lang === "en" ? "UI Preview Demo Invoice QR" : "Mã QR Minh Họa Hóa Đơn (Demo)";
+      qr2.innerHTML = buildDeterministicQrSvg("MB|0343814123|" + grand + "|INV20260119", qrAria2);
+    }
+  }
+
+  document.querySelectorAll(".m2-accent").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var col = btn.getAttribute("data-color");
+      var sheet = document.getElementById("m2-sheet");
+      if (sheet && col) sheet.style.setProperty("--inv-accent", col);
+      document.querySelectorAll(".m2-accent").forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+    });
+  });
+
+  document.querySelectorAll(".m2-curr").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      m2Currency = btn.getAttribute("data-curr") || "VND";
+      document.querySelectorAll(".m2-curr").forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      renderMockup2();
+    });
+  });
+
+  ["m2-price", "m2-qty", "m2-disc", "m2-vat"].forEach(function (id) {
+    var inp = document.getElementById(id);
+    if (inp) inp.addEventListener("input", renderMockup2);
+  });
+
+  var printToggle = document.getElementById("m2-print-preview");
+  if (printToggle) {
+    printToggle.addEventListener("change", function () {
+      var sheet = document.getElementById("m2-sheet");
+      if (sheet) sheet.classList.toggle("print-mode", !!printToggle.checked);
+    });
+  }
+
+  /* ==================== MOCKUP 3 LOGIC ==================== */
+  function renderMockup3() {
+    var lang = getLang();
+    var shopee = Math.max(0, Number((document.getElementById("m3-shopee") || {}).value) || 0);
+    var tiktok = Math.max(0, Number((document.getElementById("m3-tiktok") || {}).value) || 0);
+    var offline = Math.max(0, Number((document.getElementById("m3-offline") || {}).value) || 0);
+    var totalM = shopee + tiktok + offline;
+    var platformM = shopee + tiktok;
+    var isExempt = totalM <= 1000;
+    var bookCode = isExempt ? "S1a-HKD" : (totalM > 3000 ? "S2b-S2e-HKD" : "S2a-HKD");
+    var refundM = isExempt ? (platformM * 0.015) : 0;
+
+    var pct = Math.min(100, (totalM / 1000) * 100);
+    var setText = function (id, val) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    var revUnit = lang === "en" ? "M VND" : " Tr";
+    setText("m3-total-rev", totalM.toLocaleString("en-US") + revUnit);
+    setText("m3-book-code", bookCode);
+    setText(
+      "m3-refund-val",
+      isExempt
+        ? refundM.toFixed(1) + revUnit
+        : (lang === "en" ? "Taxable" : "Chịu thuế")
+    );
+    setText("m3-pct-label", ((totalM / 1000) * 100).toFixed(1) + "%");
+
+    var meter = document.getElementById("m3-meter");
+    if (meter) {
+      meter.style.width = pct.toFixed(1) + "%";
+      meter.style.background = isExempt ? "#047857" : "#b45309";
+    }
+
+    var banner = document.getElementById("m3-status-banner");
+    if (banner) {
+      if (isExempt) {
+        banner.className = "status-banner status-exempt";
+        banner.textContent = lang === "en"
+          ? "R <= 1B VND (Decree 68/141/2026): Exempt from VAT & PIT · Suggested book: S1a-HKD (Circular 152/2025) · Est. annual 1.5% refundable platform-withheld tax (Decree 117/2025): " + refundM.toFixed(1) + "M VND."
+          : "R <= 1 tỷ VNĐ (NĐ 68/141/2026): Miễn thuế GTGT & TNCN · Sổ khuyến nghị: S1a-HKD (TT 152/2025) · Ước tính thuế sàn 1.5% có thể rà soát hoàn theo năm (NĐ 117/2025): " + refundM.toFixed(1) + " triệu VNĐ.";
+      } else if (totalM <= 3000) {
+        banner.className = "status-banner status-taxable";
+        banner.textContent = lang === "en"
+          ? "1B < R <= 3B VND: Taxable (revenue-rate method) · Suggested book: S2a-HKD (Circular 152/2025) · Eligible for 30% PIT reduction review (Res. 43/2026 & Decree 398/2026)."
+          : "1 tỷ < R <= 3 tỷ VNĐ: Chịu thuế theo tỷ lệ doanh thu · Sổ khuyến nghị: S2a-HKD (TT 152/2025) · Đủ điều kiện rà soát giảm 30% thuế TNCN (NQ 43/2026 & NĐ 398/2026).";
+      } else if (totalM <= 10000) {
+        banner.className = "status-banner status-taxable";
+        banner.textContent = lang === "en"
+          ? "3B < R <= 10B VND: Taxable (profit method) · Suggested book: S2b-S2e-HKD (Circular 152/2025) · Eligible for 30% PIT reduction review (Res. 43/2026 & Decree 398/2026)."
+          : "3 tỷ < R <= 10 tỷ VNĐ: Chịu thuế theo lợi nhuận · Sổ khuyến nghị: S2b-S2e-HKD (TT 152/2025) · Đủ điều kiện rà soát giảm 30% thuế TNCN (NQ 43/2026 & NĐ 398/2026).";
+      } else {
+        banner.className = "status-banner status-taxable";
+        banner.textContent = lang === "en"
+          ? "R > 10B VND: Detailed S2b-S2e-HKD books required (Circular 152/2025) · Above 30% PIT reduction cap — consult a licensed accountant or tax advisor."
+          : "R > 10 tỷ VNĐ: Bắt buộc quản trị sổ chi tiết S2b-S2e-HKD (TT 152/2025) · Vượt ngưỡng giảm 30% thuế TNCN — cần tư vấn trực tiếp với kế toán / đại lý thuế.";
+      }
+    }
+
+    /* Exact PROJECT.md Section 5 Expected Net Profit formula demo */
+    var price = 299000;
+    var cogs = 120000;
+    var voucher = 10000;
+    var feePct = 22.0;
+    var affPct = 3.0;
+    var taxPct = 1.5;
+    var fixedFee = 3000;
+    var packCost = 6000;
+    var ads = 28000;
+    var returnRate = 0.08;
+    var revShip = 18000;
+    var dmgPct = 0.25;
+
+    var netRev = Math.max(0, price - voucher);
+    var feesAndTax = netRev * ((feePct + affPct + taxPct) / 100) + fixedFee;
+    var profitDelivered = netRev - cogs - feesAndTax - packCost - ads;
+    var sunkReturned = packCost + ads + revShip + cogs * dmgPct;
+    var expectedNet = (1 - returnRate) * profitDelivered + returnRate * (-sunkReturned);
+    var profitBeforeAdsExpected = expectedNet + ads;
+    var beRoas = profitBeforeAdsExpected > 0 ? (netRev / profitBeforeAdsExpected).toFixed(2) + "x" : "N/A";
+
+    setText(
+      "m3-shopee-margin",
+      lang === "en"
+        ? "Price 299k · Voucher 10k · Fees+Aff+Tax 26.5% · 8% Returns · Ads 28k => Expected Net/Order: " +
+          Math.round(expectedNet).toLocaleString("en-US") + " VND | Break-even ROAS: " + beRoas
+        : "Giá 299k · Voucher 10k · Phí+Aff+Thuế 26.5% · Hoàn 8% · Ads 28k => Lãi ròng kỳ vọng/đơn: " +
+          Math.round(expectedNet).toLocaleString("en-US") + " VNĐ | Break-even ROAS: " + beRoas
+    );
+  }
+
+  ["m3-shopee", "m3-tiktok", "m3-offline"].forEach(function (id) {
+    var inp = document.getElementById(id);
+    if (inp) inp.addEventListener("input", renderMockup3);
+  });
+
+  var scriptStep = 0;
+
+  function renderScriptLog() {
+    var logEl = document.getElementById("m3-script-log");
+    if (!logEl) return;
+    var lang = getLang();
+    if (scriptStep === 0) {
+      logEl.textContent = lang === "en"
+        ? '[Apps Script Ready] Click "Run Apps Script Preview" to simulate 1-click PDF export -> Drive filing -> Gmail status log.'
+        : '[Apps Script Sẵn Sàng] Bấm "Chạy Thử Apps Script" để mô phỏng luồng 1 chạm: Xuất PDF A4 -> Lưu Drive -> Ghi log Gmail.';
+      return;
+    }
+    var lines = lang === "en"
+      ? [
+          "[1/3] Render A4 PDF -> INV-2026-0119.pdf (page size A4, margins 12mm, OK)",
+          "[2/3] Archive Drive  -> /GoogleDrive/2026-11-Invoices/INV-2026-0119.pdf (Saved)",
+          "[3/3] Gmail Delivery -> Draft/Email queued + Status column updated to SENT_OK"
+        ]
+      : [
+          "[1/3] Xuất PDF A4   -> INV-2026-0119.pdf (khổ A4, lề 12mm, OK)",
+          "[2/3] Lưu Drive     -> /GoogleDrive/2026-11-Invoices/INV-2026-0119.pdf (Đã lưu)",
+          "[3/3] Gửi Gmail     -> Bản nháp/Email đính kèm PDF + cập nhật cột Trạng thái: SENT_OK"
+        ];
+    logEl.textContent = lines.slice(0, scriptStep).join("\n");
+  }
+
+  var runScriptBtn = document.getElementById("m3-run-script");
+  if (runScriptBtn) {
+    runScriptBtn.addEventListener("click", function () {
+      var lang = getLang();
+      scriptStep = (scriptStep % 3) + 1;
+      renderScriptLog();
+      showToast(
+        lang === "en"
+          ? "Apps Script stage " + scriptStep + "/3 completed"
+          : "Hoàn tất bước Apps Script " + scriptStep + "/3"
+      );
+    });
+  }
+
+  isInitialized = true;
+  renderMockup1();
+  renderMockup2();
+  renderMockup3();
+  renderScriptLog();
+})();
+  </script>
+</body>
+</html>

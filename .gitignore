@@ -1,7 +1,10 @@
+.agents/
 .env
+.env.local
 data/
 dist/
 __pycache__/
 *.pyc
+*.pyo
 .pytest_cache/
 .DS_Store

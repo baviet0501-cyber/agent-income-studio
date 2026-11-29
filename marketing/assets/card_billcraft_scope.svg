@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="card_billcraft_scope-title card_billcraft_scope-desc">
+  <title id="card_billcraft_scope-title">BillCraft Pro v2.0 + Freelance Scope Shield Pro — 99.000 VNĐ/App</title>
+  <desc id="card_billcraft_scope-desc">Bộ đôi công cụ offline cho freelancer: hóa đơn A4 PDF tích hợp VietQR offline và hợp đồng SOW chống scope creep (AIS BILLCRAFT / AIS SCOPESHIELD).</desc>
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#09151d"/>
+      <stop offset="100%" stop-color="#102436"/>
+    </linearGradient>
+    <linearGradient id="top-bar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <radialGradient id="glow-a" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-b" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#4f46e5" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dot-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#94a3b8" fill-opacity="0.16"/>
+    </pattern>
+    <style>
+      .sans { font-family: Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg-grad)"/>
+  <circle cx="220" cy="150" r="400" fill="url(#glow-a)"/>
+  <circle cx="1010" cy="490" r="420" fill="url(#glow-b)"/>
+  <rect width="1200" height="630" fill="url(#dot-grid)"/>
+  <rect x="36" y="32" width="1128" height="566" rx="24" fill="#0d1b27" stroke="#264860" stroke-width="2"/>
+  <rect x="64" y="34" width="1072" height="5" rx="2.5" fill="url(#top-bar)"/>
+  
+  <!-- Left Column -->
+  <rect x="72" y="66" width="432" height="34" rx="17" fill="#0e3034" stroke="#14b8a6" stroke-width="1.5"/>
+  <circle cx="92" cy="83" r="4.5" fill="#2dd4bf"/>
+  <text x="106" y="88" class="sans" font-size="13" font-weight="700" fill="#99f6e4" letter-spacing="0.4">BỘ CÔNG CỤ FREELANCER · 100% OFFLINE HTML</text>
+
+  <text x="72" y="154" class="sans" font-size="44" font-weight="800" fill="#f8fafc">BillCraft Pro v2.0 +</text>
+  <text x="72" y="204" class="sans" font-size="38" font-weight="800" fill="#2dd4bf">Freelance Scope Shield Pro</text>
+
+  <text x="72" y="248" class="sans" font-size="17" font-weight="500" fill="#e2e8f0">Hóa đơn A4 PDF · Offline EMVCo VietQR · Tải Logo &amp; Danh bạ khách</text>
+  <text x="72" y="274" class="sans" font-size="16" font-weight="500" fill="#94a3b8">Hợp đồng SOW song ngữ VI/EN · Chia mốc 40/30/30 · Kill Fee · 2 mẫu .md</text>
+
+  <!-- Feature Chips -->
+  <rect x="72" y="304" width="168" height="34" rx="17" fill="#1c1e4a" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="156" y="326" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#c7d2fe">A4 PDF + VietQR</text>
+  <rect x="252" y="304" width="174" height="34" rx="17" fill="#0e3034" stroke="#14b8a6" stroke-width="1.5"/>
+  <text x="339" y="326" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#99f6e4">Hợp đồng VI / EN</text>
+  <rect x="438" y="304" width="154" height="34" rx="17" fill="#0e3028" stroke="#10b981" stroke-width="1.5"/>
+  <text x="515" y="326" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#a7f3d0">Bản Lite Free</text>
+
+  <!-- Callout Box -->
+  <rect x="72" y="364" width="648" height="150" rx="16" fill="#122434" stroke="#2e5672" stroke-width="2"/>
+  <rect x="84" y="378" width="6" height="122" rx="3" fill="#14b8a6"/>
+  <text x="104" y="396" class="sans" font-size="16.3" font-weight="800" fill="#f8fafc">99.000 VNĐ / App (~$3.80) · Hoặc trọn bộ Combo 249.000 VNĐ</text>
+  <text x="104" y="426" class="mono" font-size="15" font-weight="700" fill="#2dd4bf">Memos: AIS BILLCRAFT · AIS SCOPESHIELD</text>
+  <text x="104" y="456" class="mono" font-size="14" font-weight="600" fill="#e2e8f0">MB Bank · STK: 0343814123 · Hoàn tiền 7 ngày · Không phí hàng tháng</text>
+  <text x="104" y="482" class="sans" font-size="12" fill="#cbd5e1">Kiểm tra tên chủ tài khoản trực tiếp trên app ngân hàng khi quét VietQR. Không cần đăng nhập.</text>
+
+  <!-- Footer -->
+  <rect x="72" y="540" width="28" height="28" rx="7" fill="#14b8a6"/>
+  <rect x="78" y="555" width="4" height="8" rx="1" fill="#0f172a"/>
+  <rect x="84" y="550" width="4" height="13" rx="1" fill="#0f172a"/>
+  <rect x="90" y="546" width="4" height="17" rx="1" fill="#ffffff"/>
+  <text x="110" y="551" class="sans" font-size="11.5" font-weight="700" fill="#94a3b8" letter-spacing="0.8">AGENT INCOME STUDIO</text>
+  <text x="110" y="568" class="mono" font-size="13.5" font-weight="600" fill="#e2e8f0">baviet0501-cyber.github.io/agent-income-studio/tools/billcraft-lite.html</text>
+
+  <!-- Right Panel: A4 Invoice + Scope Shield Milestones -->
+  <rect x="756" y="66" width="376" height="498" rx="20" fill="#10202e" stroke="#2c506c" stroke-width="2"/>
+  <circle cx="780" cy="90" r="5" fill="#f87171"/>
+  <circle cx="798" cy="90" r="5" fill="#fbbf24"/>
+  <circle cx="816" cy="90" r="5" fill="#34d399"/>
+  <text x="836" y="95" class="sans" font-size="14" font-weight="700" fill="#f8fafc">Hóa Đơn A4 + SOW Scope Shield</text>
+  <line x1="774" y1="108" x2="1114" y2="108" stroke="#264660" stroke-width="1"/>
+
+  <!-- Light A4 Invoice Card -->
+  <rect x="776" y="120" width="336" height="220" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="784" y="128" width="320" height="38" rx="9" fill="#4338ca"/>
+  <text x="798" y="152" class="mono" font-size="13" font-weight="700" fill="#ffffff">INVOICE #INV-2026-001</text>
+  <text x="1090" y="152" text-anchor="end" class="sans" font-size="11.5" font-weight="700" fill="#c7d2fe">A4 PDF</text>
+
+  <text x="794" y="188" class="sans" font-size="12.5" font-weight="700" fill="#0f172a">Thiết kế Landing Page SME</text>
+  <text x="794" y="207" class="mono" font-size="11.5" fill="#475569">Tạm tính: 3.150.000 VNĐ</text>
+  <text x="794" y="224" class="mono" font-size="11.5" fill="#475569">VAT (8%):   252.000 VNĐ</text>
+  <line x1="794" y1="234" x2="990" y2="234" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="794" y="242" width="196" height="38" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  <text x="892" y="267" text-anchor="middle" class="mono" font-size="16" font-weight="800" fill="#047857">3.402.000 VNĐ</text>
+  <text x="794" y="298" class="sans" font-size="11.5" font-weight="700" fill="#4338ca">Offline EMVCo VietQR · 20 NH</text>
+  <text x="794" y="316" class="sans" font-size="11" fill="#64748b">5 tiền tệ · Logo · Chữ ký · CSV</text>
+
+  <rect x="1004" y="182" width="92" height="92" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="1011.0" y="189.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1014.7" y="189.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1018.4" y="189.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1022.1" y="189.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1025.9" y="189.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1029.6" y="189.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1033.3" y="189.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1051.9" y="189.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1055.6" y="189.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1063.0" y="189.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1066.7" y="189.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1070.4" y="189.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1074.1" y="189.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1077.9" y="189.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1081.6" y="189.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1085.3" y="189.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1011.0" y="192.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1033.3" y="192.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1040.7" y="192.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1048.1" y="192.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1063.0" y="192.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1085.3" y="192.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1011.0" y="196.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1018.4" y="196.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1022.1" y="196.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1025.9" y="196.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1033.3" y="196.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1040.7" y="196.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1051.9" y="196.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1063.0" y="196.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1070.4" y="196.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1074.1" y="196.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1077.9" y="196.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1085.3" y="196.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1011.0" y="200.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1018.4" y="200.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1022.1" y="200.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1025.9" y="200.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1033.3" y="200.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1040.7" y="200.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1048.1" y="200.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1051.9" y="200.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1055.6" y="200.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1063.0" y="200.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1070.4" y="200.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1074.1" y="200.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1077.9" y="200.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1085.3" y="200.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1011.0" y="203.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1018.4" y="203.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1022.1" y="203.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1025.9" y="203.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1033.3" y="203.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1044.4" y="203.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1051.9" y="203.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1063.0" y="203.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1070.4" y="203.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1074.1" y="203.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1077.9" y="203.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1085.3" y="203.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1011.0" y="207.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1033.3" y="207.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1040.7" y="207.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1051.9" y="207.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1063.0" y="207.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1085.3" y="207.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1011.0" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1014.7" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1018.4" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1022.1" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1025.9" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1029.6" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1033.3" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1040.7" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1048.1" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1055.6" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1063.0" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1066.7" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1070.4" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1074.1" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1077.9" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1081.6" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1085.3" y="211.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1048.1" y="215.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1051.9" y="215.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1055.6" y="215.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1014.7" y="218.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1018.4" y="218.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1029.6" y="218.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1040.7" y="218.7" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1044.4" y="218.7" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1048.1" y="218.7" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1051.9" y="218.7" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1055.6" y="218.7" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1059.3" y="218.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1066.7" y="218.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1074.1" y="218.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1077.9" y="218.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1081.6" y="218.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1018.4" y="222.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1022.1" y="222.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1025.9" y="222.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1033.3" y="222.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1037.0" y="222.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1040.7" y="222.4" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1055.6" y="222.4" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1063.0" y="222.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1074.1" y="222.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1011.0" y="226.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1029.6" y="226.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1033.3" y="226.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1040.7" y="226.1" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1048.1" y="226.1" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1055.6" y="226.1" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1063.0" y="226.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1070.4" y="226.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1077.9" y="226.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1022.1" y="229.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1025.9" y="229.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1029.6" y="229.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1040.7" y="229.9" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1055.6" y="229.9" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1063.0" y="229.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1074.1" y="229.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1081.6" y="229.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1011.0" y="233.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1014.7" y="233.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1018.4" y="233.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1025.9" y="233.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1037.0" y="233.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1040.7" y="233.6" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1044.4" y="233.6" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1048.1" y="233.6" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1051.9" y="233.6" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1055.6" y="233.6" width="3.9" height="3.9" fill="#4338ca"/>
+    <rect x="1059.3" y="233.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1070.4" y="233.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1074.1" y="233.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1085.3" y="233.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1040.7" y="237.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1044.4" y="237.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1081.6" y="237.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1011.0" y="241.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1014.7" y="241.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1018.4" y="241.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1022.1" y="241.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1025.9" y="241.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1029.6" y="241.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1033.3" y="241.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1040.7" y="241.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1048.1" y="241.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1051.9" y="241.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1063.0" y="241.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1074.1" y="241.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1081.6" y="241.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1085.3" y="241.0" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1011.0" y="244.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1033.3" y="244.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1044.4" y="244.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1048.1" y="244.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1051.9" y="244.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1059.3" y="244.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1063.0" y="244.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1070.4" y="244.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1077.9" y="244.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1081.6" y="244.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1085.3" y="244.7" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1011.0" y="248.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1018.4" y="248.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1022.1" y="248.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1025.9" y="248.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1033.3" y="248.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1048.1" y="248.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1059.3" y="248.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1066.7" y="248.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1074.1" y="248.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1077.9" y="248.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1085.3" y="248.4" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1011.0" y="252.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1018.4" y="252.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1022.1" y="252.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1025.9" y="252.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1033.3" y="252.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1040.7" y="252.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1051.9" y="252.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1063.0" y="252.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1070.4" y="252.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1074.1" y="252.1" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1011.0" y="255.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1018.4" y="255.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1022.1" y="255.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1025.9" y="255.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1033.3" y="255.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1040.7" y="255.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1048.1" y="255.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1051.9" y="255.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1055.6" y="255.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1059.3" y="255.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1063.0" y="255.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1077.9" y="255.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1085.3" y="255.9" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1011.0" y="259.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1033.3" y="259.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1040.7" y="259.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1044.4" y="259.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1048.1" y="259.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1059.3" y="259.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1063.0" y="259.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1070.4" y="259.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1077.9" y="259.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1081.6" y="259.6" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1011.0" y="263.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1014.7" y="263.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1018.4" y="263.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1022.1" y="263.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1025.9" y="263.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1029.6" y="263.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1033.3" y="263.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1040.7" y="263.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1051.9" y="263.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1059.3" y="263.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1063.0" y="263.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1066.7" y="263.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1074.1" y="263.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1077.9" y="263.3" width="3.9" height="3.9" fill="#0f172a"/>
+    <rect x="1081.6" y="263.3" width="3.9" height="3.9" fill="#0f172a"/>
+  <text x="1050" y="290" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#475569">NAPAS 247</text>
+
+  <!-- Scope Shield Milestone Card -->
+  <rect x="776" y="354" width="336" height="194" rx="14" fill="#14283a" stroke="#14b8a6" stroke-width="2"/>
+  <text x="792" y="378" class="sans" font-size="12" font-weight="800" fill="#99f6e4">Scope Shield · Chia mốc thanh toán (100%)</text>
+
+  <rect x="790" y="392" width="122" height="30" rx="6" fill="#4f46e5"/>
+  <text x="851" y="411" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">40% Cọc</text>
+  <rect x="916" y="392" width="89" height="30" rx="6" fill="#0d9488"/>
+  <text x="960.5" y="411" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">30% Beta</text>
+  <rect x="1009" y="392" width="89" height="30" rx="6" fill="#10b981"/>
+  <text x="1053.5" y="411" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#0f172a">30% Final</text>
+
+  <rect x="788" y="436" width="150" height="44" rx="8" fill="#1a3046" stroke="#38bdf8" stroke-width="1"/>
+  <text x="863" y="454" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#bae6fd">Phụ lục CR &amp; Kill Fee</text>
+  <text x="863" y="471" text-anchor="middle" class="sans" font-size="10" fill="#94a3b8">Chống sửa vô hạn</text>
+
+  <rect x="948" y="436" width="150" height="44" rx="8" fill="#1a3046" stroke="#34d399" stroke-width="1"/>
+  <text x="1023" y="454" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#a7f3d0">IP sau khi trả 100%</text>
+  <text x="1023" y="471" text-anchor="middle" class="sans" font-size="10" fill="#94a3b8">Song ngữ VI / EN</text>
+
+  <text x="792" y="505" class="sans" font-size="10.8" fill="#e2e8f0">Xuất A4 PDF · 2 mẫu hợp đồng .md + Phụ lục A · JSON</text>
+  <text x="792" y="527" class="sans" font-size="10.6" font-weight="700" fill="#2dd4bf">Dùng thử bản Lite miễn phí ngay trên trình duyệt</text>
+
+</svg>

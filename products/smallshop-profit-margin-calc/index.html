@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopMargin &amp; HKD Tax Pro 2026 — Tính Lãi Shopee/TikTok &amp; Thuế HKD 2026 (Offline)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --accent-dark: #115e59;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --radius: 12px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="indigo"] {
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-dark: #3730a3;
+    }
+    [data-theme="mono"] {
+      --accent: #18181b;
+      --accent-soft: #f4f4f5;
+      --accent-dark: #09090b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .brand small {
+      display: block;
+      font-weight: 400;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    .btn-danger { color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover { background: #fef2f2; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .container {
+      max-width: 1320px;
+      margin: 18px auto;
+      padding: 0 16px 40px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) {
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 19px; font-weight: 800; margin-top: 2px; word-break: break-word; }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .text-ok { color: var(--success); }
+    .text-warn { color: var(--warning); }
+    .text-danger { color: var(--danger); }
+
+    .kpi-highlight {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .kpi-big {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin: 4px 0;
+    }
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13px;
+    }
+    .breakdown-row:last-child { border-bottom: none; }
+
+    .solver-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .solver-result {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .solver-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .solver-err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-ok { background: #dcfce7; color: #166534; }
+    .pill-warn { background: #fef3c7; color: #92400e; }
+    .pill-danger { background: #fee2e2; color: #991b1b; }
+    .pill-info { background: var(--accent-soft); color: var(--accent-dark); }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 760px;
+    }
+    table.data-table th {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      text-align: left;
+      padding: 8px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    table.data-table td {
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .num { text-align: right !important; white-space: nowrap; }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+    .disclaimer-banner {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .disclaimer-banner strong { color: #92400e; }
+
+    .print-report { display: none; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 60;
+      max-width: 360px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+    }
+    .toast.show { opacity: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .modal-card h3 { margin: 0 0 8px; font-size: 16px; }
+    .modal-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); white-space: pre-line; }
+    .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4, .stats-bar {
+        grid-template-columns: 1fr;
+      }
+      .topbar { padding: 10px 12px; }
+    }
+
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+    @media print {
+      html, body {
+        background: #fff !important;
+        color: #0f172a !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      * {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .topbar, .tabs, .tab-panel, .no-print, .toast, .modal-backdrop {
+        display: none !important;
+      }
+      .container {
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+      }
+      .print-report {
+        display: block !important;
+      }
+      .print-report table { width: 100%; border-collapse: collapse; font-size: 11px; margin: 8px 0 14px; }
+      .print-report th { background: var(--accent-soft); color: var(--accent-dark); text-align: left; padding: 6px; border: 1px solid #cbd5e1; }
+      .print-report td { padding: 6px; border: 1px solid #e2e8f0; }
+      .print-section, .disclaimer-banner, .print-report tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body data-theme="teal">
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="brand-badge">SM</div>
+      <div>
+        ShopMargin &amp; HKD Tax Pro 2026
+        <small id="subtitle">Tính Lãi Thật Shopee/TikTok 2026 (Phí 18–28%+, Hoàn Hàng) &amp; Rà Soát Thuế HKD 1 Tỷ</small>
+      </div>
+    </div>
+    <div class="toolbar">
+      <select id="langSelect" aria-label="Language">
+        <option value="vi">Tiếng Việt</option>
+        <option value="en">English</option>
+      </select>
+      <select id="themeSelect" aria-label="Theme">
+        <option value="teal" data-i18n="themeTeal">Teal Commerce</option>
+        <option value="indigo" data-i18n="themeIndigo">Indigo Pro</option>
+        <option value="mono" data-i18n="themeMono">Minimal Mono</option>
+      </select>
+      <button type="button" class="btn" id="btnExportCsv" data-i18n="btnExportCsv">Xuất CSV SKU</button>
+      <button type="button" class="btn" id="btnBackupJson" data-i18n="btnBackupJson">Sao lưu JSON</button>
+      <button type="button" class="btn btn-primary" id="btnPrint" data-i18n="btnPrint">In Báo cáo A4 / PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs no-print" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="sku" data-i18n="tabSku">1. Tính Lãi SKU &amp; Giá Bán Ngược</button>
+      <button type="button" class="tab-btn" data-tab="catalog" data-i18n="tabCatalog">2. Bảng Danh mục Đa SKU</button>
+      <button type="button" class="tab-btn" data-tab="tax" data-i18n="tabTax">3. Thuế HKD 2026 (1 Tỷ / Hoàn 1.5%) &amp; TNCN 5 Bậc</button>
+    </nav>
+
+    <!-- TAB 1: SKU PROFIT & REVERSE PRICING -->
+    <section id="panel-sku" class="tab-panel active no-print">
+      <div class="split-2">
+        <div>
+          <div class="card">
+            <h2>
+              <span data-i18n="secPreset">Thiết lập Ngành hàng 2026 (Shopee &amp; TikTok Shop)</span>
+              <button type="button" class="btn btn-sm btn-primary" id="btnSaveSku" data-i18n="btnSaveSku">+ Lưu vào Danh mục SKU</button>
+            </h2>
+            <div class="grid-2">
+              <div>
+                <label for="presetSelect" data-i18n="lblPreset">Chọn Preset Phí Sàn 2026</label>
+                <select id="presetSelect"></select>
+              </div>
+              <div>
+                <label for="skuPlatform" data-i18n="lblPlatform">Kênh bán hàng</label>
+                <select id="skuPlatform">
+                  <option value="Shopee">Shopee</option>
+                  <option value="TikTok">TikTok Shop</option>
+                  <option value="Direct">Facebook / Zalo / Offline</option>
+                </select>
+              </div>
+              <div>
+                <label for="skuCode" data-i18n="lblSkuCode">Mã SKU</label>
+                <input type="text" id="skuCode" value="SKU-01" />
+              </div>
+              <div>
+                <label for="skuName" data-i18n="lblSkuName">Tên sản phẩm</label>
+                <input type="text" id="skuName" value="Áo thun Cotton Oversize 2026" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 data-i18n="secPricing">Thông số Giá bán, Phí sàn 2026 &amp; Tỷ lệ hoàn</h2>
+            <div class="grid-3">
+              <div>
+                <label for="price" data-i18n="lblPrice">Giá bán niêm yết (VNĐ)</label>
+                <input type="number" id="price" min="0" step="1000" value="250000" />
+              </div>
+              <div>
+                <label for="voucherShop" data-i18n="lblVoucher">Voucher của Shop (VNĐ)</label>
+                <input type="number" id="voucherShop" min="0" step="1000" value="10000" />
+              </div>
+              <div>
+                <label for="cogs" data-i18n="lblCogs">Giá vốn nhập hàng — COGS (VNĐ)</label>
+                <input type="number" id="cogs" min="0" step="1000" value="90000" />
+              </div>
+              <div>
+                <label for="commissionPct" data-i18n="lblCommPct">Phí cố định ngành hàng (%)</label>
+                <input type="number" id="commissionPct" min="0" max="50" step="0.1" value="12" />
+              </div>
+              <div>
+                <label for="paymentFeePct" data-i18n="lblPayPct">Phí thanh toán (%)</label>
+                <input type="number" id="paymentFeePct" min="0" max="20" step="0.1" value="5" />
+              </div>
+              <div>
+                <label for="serviceFeePct" data-i18n="lblSvcPct">Phí Voucher Xtra / Dịch vụ (%)</label>
+                <input type="number" id="serviceFeePct" min="0" max="20" step="0.1" value="4" />
+              </div>
+              <div>
+                <label for="affiliatePct" data-i18n="lblAffPct">Hoa hồng Affiliate / KOC (%)</label>
+                <input type="number" id="affiliatePct" min="0" max="50" step="0.5" value="5" />
+              </div>
+              <div>
+                <label for="taxWithholdPct" data-i18n="lblTaxPct">Thuế sàn khấu trừ — NĐ 117/2025 (%)</label>
+                <input type="number" id="taxWithholdPct" min="0" max="15" step="0.1" value="1.5" />
+              </div>
+              <div>
+                <label for="fixedOrderFee" data-i18n="lblFixedFee">Phí hạ tầng / cố định mỗi đơn (VNĐ)</label>
+                <input type="number" id="fixedOrderFee" min="0" step="500" value="3000" />
+              </div>
+              <div>
+                <label for="packCost" data-i18n="lblPack">Đóng gói / Hộp / In đơn (VNĐ)</label>
+                <input type="number" id="packCost" min="0" step="500" value="7000" />
+              </div>
+              <div>
+                <label for="adsPerOrder" data-i18n="lblAds">Chi phí Quảng cáo / đơn đặt (VNĐ)</label>
+                <input type="number" id="adsPerOrder" min="0" step="1000" value="25000" />
+              </div>
+              <div>
+                <label for="monthlyOrders" data-i18n="lblMonthlyOrders">Sản lượng dự kiến / tháng (đơn)</label>
+                <input type="number" id="monthlyOrders" min="0" step="10" value="150" />
+              </div>
+              <div>
+                <label for="returnRatePct" data-i18n="lblRetPct">Tỷ lệ hoàn / boom hàng (%)</label>
+                <input type="number" id="returnRatePct" min="0" max="100" step="0.5" value="8" />
+              </div>
+              <div>
+                <label for="reverseShipCost" data-i18n="lblRevShip">Phí ship chiều hoàn / đơn (VNĐ)</label>
+                <input type="number" id="reverseShipCost" min="0" step="1000" value="15000" />
+              </div>
+              <div>
+                <label for="damagedReturnPct" data-i18n="lblDmgPct">Tỷ lệ hàng hoàn bị hỏng (%)</label>
+                <input type="number" id="damagedReturnPct" min="0" max="100" step="1" value="10" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Live SKU Result + Reverse Solver -->
+        <div>
+          <div class="card">
+            <h2 data-i18n="secSkuResult">Kết quả Lãi Kỳ vọng (Đã tính Hoàn hàng &amp; Thuế 1.5%)</h2>
+            <div class="kpi-highlight">
+              <div class="stat-label" data-i18n="lblExpProfit">Lãi ròng kỳ vọng / 1 đơn đặt</div>
+              <div class="kpi-big" id="resExpProfit">0 ₫</div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:12px;">
+                <span id="resMarginBadge" class="pill pill-ok">0%</span>
+                <span id="resMonthlyVal" style="font-weight:700;"></span>
+              </div>
+            </div>
+
+            <div class="breakdown-row">
+              <span data-i18n="bdNetRev">Doanh thu ròng sau Voucher Shop</span>
+              <strong id="bdNetRev">0 ₫</strong>
+            </div>
+            <div class="breakdown-row">
+              <span data-i18n="bdTotalVarPct">Tổng phí sàn + Affiliate + Thuế sàn</span>
+              <strong id="bdFeesAndTax">0 ₫</strong>
+            </div>
+            <div class="breakdown-row">
+              <span data-i18n="bdDelivered">Lãi nếu đơn GIAO THÀNH CÔNG</span>
+              <strong id="bdDelivered" class="text-ok">0 ₫</strong>
+            </div>
+            <div class="breakdown-row">
+              <span data-i18n="bdReturned">Lỗ chìm nếu đơn BỊ HOÀN HÀNG</span>
+              <strong id="bdReturned" class="text-danger">0 ₫</strong>
+            </div>
+            <div class="breakdown-row">
+              <span data-i18n="bdBeforeAds">Lãi kỳ vọng TRƯỚC quảng cáo</span>
+              <strong id="bdBeforeAds">0 ₫</strong>
+            </div>
+            <div class="breakdown-row">
+              <span data-i18n="bdBeRoas">ROAS Hòa vốn (Break-even ROAS)</span>
+              <strong id="bdBeRoas">N/A</strong>
+            </div>
+            <div class="breakdown-row">
+              <span data-i18n="bdActRoas">ROAS thực tế hiện tại</span>
+              <strong id="bdActRoas">—</strong>
+            </div>
+            <div class="breakdown-row">
+              <span data-i18n="bdSensitivity">Độ nhạy rủi ro (+5% hoàn hàng / +20% Ads)</span>
+              <strong id="bdSensitivity">—</strong>
+            </div>
+
+            <div class="solver-box">
+              <div style="font-weight:700; font-size:13px; margin-bottom:8px;" data-i18n="secSolver">Giải Giá Bán Ngược theo Biên Lợi Nhuận Mục Tiêu</div>
+              <div class="grid-3">
+                <div>
+                  <label for="targetMarginPct" data-i18n="lblTargetMargin">Biên lãi mục tiêu (%)</label>
+                  <input type="number" id="targetMarginPct" min="0" max="95" step="1" value="15" />
+                </div>
+                <div>
+                  <label for="solverBasis" data-i18n="lblSolverBasis">Tính trên nền</label>
+                  <select id="solverBasis">
+                    <option value="net_rev" data-i18n="optBasisNetRev">Doanh thu ròng</option>
+                    <option value="price" data-i18n="optBasisPrice">Giá niêm yết</option>
+                  </select>
+                </div>
+                <div style="display:flex; align-items:flex-end;">
+                  <button type="button" class="btn btn-primary" id="btnApplySolvedPrice" style="width:100%;" data-i18n="btnApplyPrice">Áp dụng giá</button>
+                </div>
+              </div>
+              <div id="solverOutput" class="solver-result solver-ok"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MULTI-SKU CATALOG TABLE -->
+    <section id="panel-catalog" class="tab-panel no-print">
+      <div class="stats-bar">
+        <div class="stat-box">
+          <div class="stat-label" data-i18n="catTotalSkus">Tổng số SKU</div>
+          <div class="stat-value" id="catTotalSkus">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" data-i18n="catAvgMargin">Biên lãi ròng bình quân gia quyền</div>
+          <div class="stat-value" id="catAvgMargin">0.0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" data-i18n="catMonthlyProfit">Tổng lãi kỳ vọng / tháng</div>
+          <div class="stat-value text-ok" id="catMonthlyProfit">0 ₫</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" data-i18n="catLossCount">SKU đang bị lỗ (Cần xử lý)</div>
+          <div class="stat-value text-danger" id="catLossCount">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span data-i18n="secCatalog">Danh mục Đa SKU (Lưu cục bộ trên trình duyệt)</span>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <button type="button" class="btn btn-sm" id="btnLoadSamples" data-i18n="btnLoadSamples">Nạp 5 SKU mẫu</button>
+            <label class="btn btn-sm" style="margin:0; cursor:pointer;">
+              <span data-i18n="btnImportCsv">Nhập CSV</span>
+              <input type="file" id="importCsvInput" accept=".csv,text/csv" style="display:none" />
+            </label>
+            <select id="importJsonMode" aria-label="JSON Restore Mode" style="width:auto; padding:5px 8px; font-size:12px;">
+              <option value="merge" data-i18n="optMerge">JSON: Gộp (Merge)</option>
+              <option value="replace" data-i18n="optReplace">JSON: Thay thế</option>
+            </select>
+            <label class="btn btn-sm" style="margin:0; cursor:pointer;">
+              <span data-i18n="btnRestoreJson">Khôi phục JSON</span>
+              <input type="file" id="importJsonInput" accept="application/json" style="display:none" />
+            </label>
+          </div>
+        </h2>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; align-items:center;">
+          <input type="text" id="skuSearch" style="max-width:280px;" data-i18n-placeholder="phSkuSearch" placeholder="Tìm theo mã SKU hoặc tên sản phẩm..." />
+          <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-size:13px; color:var(--text);">
+            <input type="checkbox" id="filterLossOnly" style="width:auto;" />
+            <span data-i18n="lblFilterLoss">Chỉ hiện SKU đang lỗ</span>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="thSku">SKU</th>
+                <th data-i18n="thProduct">Sản phẩm</th>
+                <th data-i18n="thChannel">Sàn</th>
+                <th class="num" data-i18n="thPriceCol">Giá bán</th>
+                <th class="num" data-i18n="thExpProfitCol">Lãi/đơn</th>
+                <th class="num" data-i18n="thMarginCol">Biên %</th>
+                <th class="num" data-i18n="thRoasCol">BE ROAS</th>
+                <th class="num" data-i18n="thQtyCol">Đơn/tháng</th>
+                <th class="num" data-i18n="thMoProfitCol">Lãi/tháng</th>
+                <th data-i18n="thActionsCol">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="catalogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 2026 VIETNAM HKD TAX & 5-BRACKET PIT -->
+    <section id="panel-tax" class="tab-panel no-print">
+      <div class="split-2">
+        <div class="card">
+          <h2>
+            <span data-i18n="secHkd">A. Rà soát Ngưỡng 1 Tỷ HKD 2026, Hoàn Thuế 1.5% &amp; Sổ TT 152/2025</span>
+            <button type="button" class="btn btn-sm" id="btnProjectFromCatalog" data-i18n="btnProjectCatalog">Ước tính 12 tháng từ Danh mục SKU</button>
+          </h2>
+          <div class="grid-2">
+            <div>
+              <label for="revShopee" data-i18n="lblRevShopee">Doanh thu Shopee năm 2026 (VNĐ)</label>
+              <input type="number" id="revShopee" min="0" step="10000000" value="400000000" />
+            </div>
+            <div>
+              <label for="revTiktok" data-i18n="lblRevTiktok">Doanh thu TikTok Shop năm 2026 (VNĐ)</label>
+              <input type="number" id="revTiktok" min="0" step="10000000" value="200000000" />
+            </div>
+            <div>
+              <label for="revFbZalo" data-i18n="lblRevFb">Doanh thu Facebook / Zalo / Web (VNĐ)</label>
+              <input type="number" id="revFbZalo" min="0" step="10000000" value="150000000" />
+            </div>
+            <div>
+              <label for="revOffline" data-i18n="lblRevOff">Doanh thu Bán lẻ Offline / Khác (VNĐ)</label>
+              <input type="number" id="revOffline" min="0" step="10000000" value="100000000" />
+            </div>
+            <div>
+              <label for="hkdSector" data-i18n="lblHkdSector">Nhóm ngành nghề tính thuế (nếu > 1 tỷ)</label>
+              <select id="hkdSector">
+                <option value="goods" data-i18n="secGoods">Phân phối, cung cấp hàng hóa (1.0% GTGT · 0.5% TNCN)</option>
+                <option value="manufacturing_fb" data-i18n="secMfg">Sản xuất, vận tải, ăn uống (3.0% GTGT · 1.5% TNCN)</option>
+                <option value="services" data-i18n="secServices">Dịch vụ, tư vấn, thiết kế (5.0% GTGT · 2.0% TNCN)</option>
+                <option value="other" data-i18n="secOther">Hoạt động kinh doanh khác (2.0% GTGT · 1.0% TNCN)</option>
+              </select>
+            </div>
+            <div>
+              <label for="hkdMethod" data-i18n="lblHkdMethod">Phương pháp ghi sổ (TT 152/2025)</label>
+              <select id="hkdMethod">
+                <option value="revenue" data-i18n="methRev">Theo tỷ lệ doanh thu (S2a-HKD khi 1–3 tỷ)</option>
+                <option value="profit" data-i18n="methProfit">Theo thu nhập tính thuế / >3 tỷ (S2b–S2e-HKD)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="kpi-highlight" style="margin-top:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <div class="stat-label" data-i18n="hkdTotalRevLbl">Tổng doanh thu đa kênh năm 2026</div>
+                <div class="kpi-big" id="hkdTotalRev">0 ₫</div>
+              </div>
+              <div style="text-align:right;">
+                <span id="hkdExemptBadge" class="pill pill-ok">MIỄN THUẾ</span><br />
+                <span id="hkdBookBadge" class="pill pill-info" style="margin-top:4px;">S1a-HKD</span>
+              </div>
+            </div>
+            <div class="progress-track"><div id="hkdProgressFill" class="progress-fill" style="width:0%"></div></div>
+            <div id="hkdThresholdNote" style="font-size:12px; color:var(--muted);"></div>
+          </div>
+
+          <div class="breakdown-row">
+            <span data-i18n="hkdPlatWithheld">Thuế sàn TMĐT 1.5% đã khấu trừ (NĐ 117/2025)</span>
+            <strong id="hkdPlatWithheld">0 ₫</strong>
+          </div>
+          <div class="breakdown-row">
+            <span data-i18n="hkdEstVat">Thuế GTGT ước tính</span>
+            <strong id="hkdEstVat">0 ₫</strong>
+          </div>
+          <div class="breakdown-row">
+            <span data-i18n="hkdEstPitCut">Giảm 30% thuế TNCN KD (NQ 43/2026 &amp; NĐ 398/2026, ≤ 10 tỷ)</span>
+            <strong id="hkdEstPitCut" class="text-ok">0 ₫</strong>
+          </div>
+          <div class="breakdown-row">
+            <span data-i18n="hkdEstTotalTax">Tổng thuế HKD ước tính sau giảm</span>
+            <strong id="hkdEstTotalTax">0 ₫</strong>
+          </div>
+          <div class="breakdown-row">
+            <span data-i18n="hkdRefundable">Ước tính thuế sàn ĐƯỢC HOÀN / BÙ TRỪ</span>
+            <strong id="hkdRefundable" class="text-ok">0 ₫</strong>
+          </div>
+          <div class="breakdown-row">
+            <span data-i18n="hkdPayable">Thuế ước tính CÒN PHẢI NỘP</span>
+            <strong id="hkdPayable" class="text-warn">0 ₫</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="secPit">B. Máy tính Thuế TNCN 5 Bậc 2026 (Luật 109/2025/QH15)</h2>
+          <div class="grid-3">
+            <div>
+              <label for="pitGross" data-i18n="lblPitGross">Thu nhập tháng — Gross (VNĐ)</label>
+              <input type="number" id="pitGross" min="0" step="1000000" value="50000000" />
+            </div>
+            <div>
+              <label for="pitDeps" data-i18n="lblPitDeps">Số người phụ thuộc</label>
+              <input type="number" id="pitDeps" min="0" max="20" value="1" />
+            </div>
+            <div>
+              <label for="pitIns" data-i18n="lblPitIns">Bảo hiểm bắt buộc / tháng (VNĐ)</label>
+              <input type="number" id="pitIns" min="0" step="100000" value="3800000" />
+            </div>
+          </div>
+
+          <div class="kpi-highlight" style="margin-top:14px;">
+            <div class="grid-2">
+              <div>
+                <div class="stat-label" data-i18n="pitMonthlyTaxLbl">Thuế TNCN / tháng</div>
+                <div class="kpi-big" id="pitMonthlyTax">0 ₫</div>
+              </div>
+              <div>
+                <div class="stat-label" data-i18n="pitNetLbl">Thực nhận ước tính / tháng</div>
+                <div class="kpi-big text-ok" id="pitNetMonthly">0 ₫</div>
+              </div>
+            </div>
+            <div id="pitSummarySub" style="font-size:12px; color:var(--muted); margin-top:4px;"></div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" style="min-width:360px;">
+              <thead>
+                <tr>
+                  <th data-i18n="thBracket">Bậc thuế (Luật 109/2025)</th>
+                  <th class="num" data-i18n="thRate">Thuế suất</th>
+                  <th class="num" data-i18n="thTaxable">Phần TNTT</th>
+                  <th class="num" data-i18n="thTaxAmt">Tiền thuế</th>
+                </tr>
+              </thead>
+              <tbody id="pitBreakdownBody"></tbody>
+            </table>
+          </div>
+          <div style="margin-top:10px; font-size:12px; color:var(--muted);" data-i18n="pitDeductionNote">
+            Mức giảm trừ gia cảnh 2026: Bản thân 15.500.000 đ/tháng · Mỗi người phụ thuộc 6.200.000 đ/tháng.
+          </div>
+        </div>
+      </div>
+
+      <!-- MANDATORY BILINGUAL LEGAL ESTIMATION DISCLAIMER -->
+      <div class="disclaimer-banner" id="taxLegalDisclaimer">
+        <strong>Lưu ý pháp lý (VI):</strong> Công cụ ước tính tham khảo theo quy định năm 2026 (NĐ 68/2026, NĐ 141/2026, NĐ 117/2025, TT 152/2025, NQ 43/2026, NĐ 398/2026, Luật 109/2025/QH15) — <strong>không thay thế tư vấn pháp lý hoặc tư vấn thuế chính thức</strong>. Vui lòng kiểm tra và quyết toán chính thức tại <code>thuedientu.gdt.gov.vn</code> hoặc ứng dụng <strong>eTax Mobile</strong>.<br />
+        <strong>Legal Estimation Disclaimer (EN):</strong> Reference estimation tool — not legal or tax advice. Always verify and confirm official filings on <code>thuedientu.gdt.gov.vn</code> / <strong>eTax Mobile</strong> or with a licensed tax advisor.
+      </div>
+    </section>
+
+    <!-- PRINTABLE A4 REPORT -->
+    <section class="print-report" id="printReport"></section>
+  </main>
+
+  <div class="modal-backdrop no-print" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle"></h3>
+      <p id="modalBody"></p>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <div class="toast no-print" id="toast"></div>
+
+  <script id="shopmargin-core">
+    const PRESETS_2026 = [
+      { id: "shopee_fashion_2026", platform: "Shopee", labelVi: "Shopee Thời trang / Phụ kiện 2026 (21.0% + 1.5% thuế)", labelEn: "Shopee Fashion & Accessories 2026 (21.0% + 1.5% tax)", commissionPct: 12.0, paymentFeePct: 5.0, serviceFeePct: 4.0, platformFeePct: 21.0, fixedOrderFee: 3000, taxWithholdPct: 1.5, affiliatePct: 3.0, returnRatePct: 8, reverseShipCost: 15000, damagedReturnPct: 10 },
+      { id: "shopee_beauty_2026", platform: "Shopee", labelVi: "Shopee Mỹ phẩm / Sức khỏe 2026 (23.0% + 1.5% thuế)", labelEn: "Shopee Beauty & Health 2026 (23.0% + 1.5% tax)", commissionPct: 14.0, paymentFeePct: 5.0, serviceFeePct: 4.0, platformFeePct: 23.0, fixedOrderFee: 3000, taxWithholdPct: 1.5, affiliatePct: 5.0, returnRatePct: 5, reverseShipCost: 15000, damagedReturnPct: 15 },
+      { id: "shopee_home_2026", platform: "Shopee", labelVi: "Shopee Nhà cửa / Đời sống 2026 (19.0% + 1.5% thuế)", labelEn: "Shopee Home & Living 2026 (19.0% + 1.5% tax)", commissionPct: 10.0, paymentFeePct: 5.0, serviceFeePct: 4.0, platformFeePct: 19.0, fixedOrderFee: 3000, taxWithholdPct: 1.5, affiliatePct: 2.0, returnRatePct: 6, reverseShipCost: 18000, damagedReturnPct: 12 },
+      { id: "shopee_electronics_2026", platform: "Shopee", labelVi: "Shopee Điện tử / Phụ kiện Tech 2026 (17.0% + 1.5% thuế)", labelEn: "Shopee Electronics & Tech 2026 (17.0% + 1.5% tax)", commissionPct: 8.0, paymentFeePct: 5.0, serviceFeePct: 4.0, platformFeePct: 17.0, fixedOrderFee: 3000, taxWithholdPct: 1.5, affiliatePct: 2.0, returnRatePct: 5, reverseShipCost: 20000, damagedReturnPct: 20 },
+      { id: "shopee_mall_high_2026", platform: "Shopee", labelVi: "Shopee Mall / Ngành phí cao 2026 (25.1% + 1.5% thuế)", labelEn: "Shopee Mall / High-Fee Category 2026 (25.1% + 1.5% tax)", commissionPct: 16.1, paymentFeePct: 5.0, serviceFeePct: 4.0, platformFeePct: 25.1, fixedOrderFee: 3000, taxWithholdPct: 1.5, affiliatePct: 4.0, returnRatePct: 6, reverseShipCost: 15000, damagedReturnPct: 10 },
+      { id: "tiktok_fashion_koc_2026", platform: "TikTok", labelVi: "TikTok Shop Thời trang + KOC 2026 (19.5% + 10% KOC)", labelEn: "TikTok Shop Fashion + KOC 2026 (19.5% + 10% KOC)", commissionPct: 10.0, paymentFeePct: 5.5, serviceFeePct: 4.0, platformFeePct: 19.5, fixedOrderFee: 3000, taxWithholdPct: 1.5, affiliatePct: 10.0, returnRatePct: 10, reverseShipCost: 16000, damagedReturnPct: 10 },
+      { id: "tiktok_beauty_2026", platform: "TikTok", labelVi: "TikTok Shop Mỹ phẩm / FMCG 2026 (22.0% + 8% KOC)", labelEn: "TikTok Shop Beauty / FMCG 2026 (22.0% + 8% KOC)", commissionPct: 12.0, paymentFeePct: 6.0, serviceFeePct: 4.0, platformFeePct: 22.0, fixedOrderFee: 3000, taxWithholdPct: 1.5, affiliatePct: 8.0, returnRatePct: 7, reverseShipCost: 16000, damagedReturnPct: 15 },
+      { id: "direct_fb_zalo_2026", platform: "Direct", labelVi: "Bán trực tiếp FB / Zalo / Offline (0% phí sàn)", labelEn: "Direct FB / Zalo / Offline (0% marketplace fee)", commissionPct: 0.0, paymentFeePct: 0.0, serviceFeePct: 0.0, platformFeePct: 0.0, fixedOrderFee: 0, taxWithholdPct: 0.0, affiliatePct: 0.0, returnRatePct: 5, reverseShipCost: 25000, damagedReturnPct: 5 }
+    ];
+
+    const HKD_SECTORS = {
+      goods: { vatPct: 1.0, pitPct: 0.5 },
+      manufacturing_fb: { vatPct: 3.0, pitPct: 1.5 },
+      services: { vatPct: 5.0, pitPct: 2.0 },
+      other: { vatPct: 2.0, pitPct: 1.0 }
+    };
+
+    const PIT_BRACKETS_2026 = [
+      { level: 1, min: 0, max: 10000000, rate: 0.05, labelVi: "Bậc 1 (≤ 10 triệu)", labelEn: "Bracket 1 (<= 10M)" },
+      { level: 2, min: 10000000, max: 30000000, rate: 0.10, labelVi: "Bậc 2 (10 – 30 triệu)", labelEn: "Bracket 2 (10M – 30M)" },
+      { level: 3, min: 30000000, max: 60000000, rate: 0.20, labelVi: "Bậc 3 (30 – 60 triệu)", labelEn: "Bracket 3 (30M – 60M)" },
+      { level: 4, min: 60000000, max: 100000000, rate: 0.30, labelVi: "Bậc 4 (60 – 100 triệu)", labelEn: "Bracket 4 (60M – 100M)" },
+      { level: 5, min: 100000000, max: Infinity, rate: 0.35, labelVi: "Bậc 5 (> 100 triệu)", labelEn: "Bracket 5 (> 100M)" }
+    ];
+
+    const I18N = {
+      vi: {
+        pageTitle: "ShopMargin & HKD Tax Pro 2026 — Tính Lãi Shopee/TikTok & Thuế HKD 2026 (Offline)",
+        subtitle: "Tính Lãi Thật Shopee/TikTok 2026 (Phí 18–28%+, Hoàn Hàng) & Rà Soát Thuế HKD 1 Tỷ",
+        themeTeal: "Teal Commerce",
+        themeIndigo: "Indigo Pro",
+        themeMono: "Minimal Mono",
+        btnExportCsv: "Xuất CSV SKU",
+        btnBackupJson: "Sao lưu JSON",
+        btnPrint: "In Báo cáo A4 / PDF",
+        tabSku: "1. Tính Lãi SKU & Giá Bán Ngược",
+        tabCatalog: "2. Bảng Danh mục Đa SKU",
+        tabTax: "3. Thuế HKD 2026 (1 Tỷ / Hoàn 1.5%) & TNCN 5 Bậc",
+        secPreset: "Thiết lập Ngành hàng 2026 (Shopee & TikTok Shop)",
+        btnSaveSku: "+ Lưu vào Danh mục SKU",
+        lblPreset: "Chọn Preset Phí Sàn 2026",
+        lblPlatform: "Kênh bán hàng",
+        lblSkuCode: "Mã SKU",
+        lblSkuName: "Tên sản phẩm",
+        secPricing: "Thông số Giá bán, Phí sàn 2026 & Tỷ lệ hoàn",
+        lblPrice: "Giá bán niêm yết (VNĐ)",
+        lblVoucher: "Voucher của Shop (VNĐ)",
+        lblCogs: "Giá vốn nhập hàng — COGS (VNĐ)",
+        lblCommPct: "Phí cố định ngành hàng (%)",
+        lblPayPct: "Phí thanh toán (%)",
+        lblSvcPct: "Phí Voucher Xtra / Dịch vụ (%)",
+        lblAffPct: "Hoa hồng Affiliate / KOC (%)",
+        lblTaxPct: "Thuế sàn khấu trừ — NĐ 117/2025 (%)",
+        lblFixedFee: "Phí hạ tầng / cố định mỗi đơn (VNĐ)",
+        lblPack: "Đóng gói / Hộp / In đơn (VNĐ)",
+        lblAds: "Chi phí Quảng cáo / đơn đặt (VNĐ)",
+        lblMonthlyOrders: "Sản lượng dự kiến / tháng (đơn)",
+        lblRetPct: "Tỷ lệ hoàn / boom hàng (%)",
+        lblRevShip: "Phí ship chiều hoàn / đơn (VNĐ)",
+        lblDmgPct: "Tỷ lệ hàng hoàn bị hỏng (%)",
+        secSkuResult: "Kết quả Lãi Kỳ vọng (Đã tính Hoàn hàng & Thuế 1.5%)",
+        lblExpProfit: "Lãi ròng kỳ vọng / 1 đơn đặt",
+        bdNetRev: "Doanh thu ròng sau Voucher Shop",
+        bdTotalVarPct: "Tổng phí sàn + Affiliate + Thuế sàn",
+        bdDelivered: "Lãi nếu đơn GIAO THÀNH CÔNG",
+        bdReturned: "Lỗ chìm nếu đơn BỊ HOÀN HÀNG",
+        bdBeforeAds: "Lãi kỳ vọng TRƯỚC quảng cáo",
+        bdBeRoas: "ROAS Hòa vốn (Break-even ROAS)",
+        bdActRoas: "ROAS thực tế hiện tại",
+        bdSensitivity: "Độ nhạy rủi ro (+5% hoàn hàng / +20% Ads)",
+        secSolver: "Giải Giá Bán Ngược theo Biên Lợi Nhuận Mục Tiêu",
+        lblTargetMargin: "Biên lãi mục tiêu (%)",
+        lblSolverBasis: "Tính trên nền",
+        optBasisNetRev: "Doanh thu ròng",
+        optBasisPrice: "Giá niêm yết",
+        btnApplyPrice: "Áp dụng giá",
+        catTotalSkus: "Tổng số SKU",
+        catAvgMargin: "Biên lãi ròng bình quân gia quyền",
+        catMonthlyProfit: "Tổng lãi kỳ vọng / tháng",
+        catLossCount: "SKU đang bị lỗ (Cần xử lý)",
+        secCatalog: "Danh mục Đa SKU (Lưu cục bộ trên trình duyệt)",
+        btnLoadSamples: "Nạp 5 SKU mẫu",
+        btnImportCsv: "Nhập CSV",
+        optMerge: "JSON: Gộp (Merge)",
+        optReplace: "JSON: Thay thế",
+        btnRestoreJson: "Khôi phục JSON",
+        phSkuSearch: "Tìm theo mã SKU hoặc tên sản phẩm...",
+        lblFilterLoss: "Chỉ hiện SKU đang lỗ",
+        thSku: "SKU",
+        thProduct: "Sản phẩm",
+        thChannel: "Sàn",
+        thPriceCol: "Giá bán",
+        thExpProfitCol: "Lãi/đơn",
+        thMarginCol: "Biên %",
+        thRoasCol: "BE ROAS",
+        thQtyCol: "Đơn/tháng",
+        thMoProfitCol: "Lãi/tháng",
+        thActionsCol: "Thao tác",
+        secHkd: "A. Rà soát Ngưỡng 1 Tỷ HKD 2026, Hoàn Thuế 1.5% & Sổ TT 152/2025",
+        btnProjectCatalog: "Ước tính 12 tháng từ Danh mục SKU",
+        lblRevShopee: "Doanh thu Shopee năm 2026 (VNĐ)",
+        lblRevTiktok: "Doanh thu TikTok Shop năm 2026 (VNĐ)",
+        lblRevFb: "Doanh thu Facebook / Zalo / Web (VNĐ)",
+        lblRevOff: "Doanh thu Bán lẻ Offline / Khác (VNĐ)",
+        lblHkdSector: "Nhóm ngành nghề tính thuế (nếu > 1 tỷ)",
+        secGoods: "Phân phối, cung cấp hàng hóa (1.0% GTGT · 0.5% TNCN)",
+        secMfg: "Sản xuất, vận tải, ăn uống (3.0% GTGT · 1.5% TNCN)",
+        secServices: "Dịch vụ, tư vấn, thiết kế (5.0% GTGT · 2.0% TNCN)",
+        secOther: "Hoạt động kinh doanh khác (2.0% GTGT · 1.0% TNCN)",
+        lblHkdMethod: "Phương pháp ghi sổ (TT 152/2025)",
+        methRev: "Theo tỷ lệ doanh thu (S2a-HKD khi 1–3 tỷ)",
+        methProfit: "Theo thu nhập tính thuế / >3 tỷ (S2b–S2e-HKD)",
+        hkdTotalRevLbl: "Tổng doanh thu đa kênh năm 2026",
+        hkdPlatWithheld: "Thuế sàn TMĐT 1.5% đã khấu trừ (NĐ 117/2025)",
+        hkdEstVat: "Thuế GTGT ước tính",
+        hkdEstPitCut: "Giảm 30% thuế TNCN KD (NQ 43/2026 & NĐ 398/2026, ≤ 10 tỷ)",
+        hkdEstTotalTax: "Tổng thuế HKD ước tính sau giảm",
+        hkdRefundable: "Ước tính thuế sàn ĐƯỢC HOÀN / BÙ TRỪ",
+        hkdPayable: "Thuế ước tính CÒN PHẢI NỘP",
+        secPit: "B. Máy tính Thuế TNCN 5 Bậc 2026 (Luật 109/2025/QH15)",
+        lblPitGross: "Thu nhập tháng — Gross (VNĐ)",
+        lblPitDeps: "Số người phụ thuộc",
+        lblPitIns: "Bảo hiểm bắt buộc / tháng (VNĐ)",
+        pitMonthlyTaxLbl: "Thuế TNCN / tháng",
+        pitNetLbl: "Thực nhận ước tính / tháng",
+        thBracket: "Bậc thuế (Luật 109/2025)",
+        thRate: "Thuế suất",
+        thTaxable: "Phần TNTT",
+        thTaxAmt: "Tiền thuế",
+        pitDeductionNote: "Mức giảm trừ gia cảnh 2026: Bản thân 15.500.000 đ/tháng · Mỗi người phụ thuộc 6.200.000 đ/tháng.",
+        btnEdit: "Sửa",
+        btnDelete: "Xóa",
+        btnCancel: "Hủy",
+        btnConfirm: "Xác nhận",
+        badgeExempt: "MIỄN THUẾ GTGT & TNCN (≤ 1 TỶ)",
+        badgeTaxable: "PHẢI KÊ KHAI NỘP THUẾ (> 1 TỶ)",
+        solverFeasible: "Giá tối thiểu: {exact} · Gợi ý niêm yết tròn: {rounded} (Trần biên lãi tối đa khả thi: {max}%)",
+        solverInfeasible: "Bất khả thi! Biên mục tiêu vượt quá trần toán học {max}% với mức phí sàn & tỷ lệ hoàn hiện tại.",
+        toastSavedSku: "Đã lưu SKU vào Danh mục!",
+        toastAppliedPrice: "Đã áp dụng giá bán đề xuất!",
+        toastLoadedSamples: "Đã nạp 5 SKU mẫu 2026!",
+        toastDeletedSku: "Đã xóa SKU khỏi danh mục",
+        toastExportCsv: "Đã xuất file CSV danh mục SKU",
+        toastImportCsvOk: "Đã nhập thành công {count} SKU từ CSV!",
+        toastImportCsvErr: "File CSV không có dữ liệu SKU hợp lệ",
+        toastBackupJson: "Đã tải bản sao lưu JSON",
+        toastRestoreOk: "Khôi phục thành công ({added} thêm mới, {updated} cập nhật)!",
+        toastRestoreReplace: "Đã thay thế danh mục ({count} SKU)!",
+        toastRestoreEmpty: "File JSON không có SKU hợp lệ nào để khôi phục",
+        toastRestoreErr: "File JSON không hợp lệ hoặc thiếu danh sách SKU",
+        toastProjected: "Đã ước tính doanh thu 12 tháng từ Danh mục SKU!",
+        modalDelTitle: "Xác nhận xóa SKU?",
+        modalDelBody: "Xóa SKU {code} ({name}) khỏi danh mục cục bộ?",
+        modalRepTitle: "Thay thế toàn bộ Danh mục SKU?",
+        modalRepBody: "Ghi đè {existing} SKU hiện có bằng {incoming} SKU từ file sao lưu?"
+      },
+      en: {
+        pageTitle: "ShopMargin & HKD Tax Pro 2026 — Shopee/TikTok Profit & VN Tax Estimator (Offline)",
+        subtitle: "2026 Shopee/TikTok Net Profit (18–28%+ Fees, Return Losses) & Vietnam 1B VND HKD Tax",
+        themeTeal: "Teal Commerce",
+        themeIndigo: "Indigo Pro",
+        themeMono: "Minimal Mono",
+        btnExportCsv: "Export SKU CSV",
+        btnBackupJson: "Backup JSON",
+        btnPrint: "Print A4 Report / PDF",
+        tabSku: "1. SKU Profit & Reverse Pricing",
+        tabCatalog: "2. Multi-SKU Catalog",
+        tabTax: "3. 2026 VN HKD Tax (1B / 1.5% Refund) & 5-Bracket PIT",
+        secPreset: "2026 Marketplace Category Presets (Shopee & TikTok Shop)",
+        btnSaveSku: "+ Save to SKU Catalog",
+        lblPreset: "Select 2026 Fee Preset",
+        lblPlatform: "Sales Channel",
+        lblSkuCode: "SKU Code",
+        lblSkuName: "Product Name",
+        secPricing: "Pricing, 2026 Marketplace Fees & Return Parameters",
+        lblPrice: "List Selling Price (VND)",
+        lblVoucher: "Shop Voucher (VND)",
+        lblCogs: "Unit Cost — COGS (VND)",
+        lblCommPct: "Category Commission (%)",
+        lblPayPct: "Payment Processing Fee (%)",
+        lblSvcPct: "Voucher Xtra / Service Fee (%)",
+        lblAffPct: "Affiliate / KOC Commission (%)",
+        lblTaxPct: "Platform Tax Withholding — Decree 117 (%)",
+        lblFixedFee: "Fixed Order / Infra Fee (VND)",
+        lblPack: "Packaging / Label Cost (VND)",
+        lblAds: "Ad Spend / Placed Order (VND)",
+        lblMonthlyOrders: "Expected Monthly Orders",
+        lblRetPct: "Return / Failed Delivery Rate (%)",
+        lblRevShip: "Reverse Shipping Fee (VND)",
+        lblDmgPct: "Damaged Return Loss (%)",
+        secSkuResult: "Expected Net Profit Breakdown (Return-Adjusted + 1.5% Tax)",
+        lblExpProfit: "Expected Net Profit / Placed Order",
+        bdNetRev: "Net Revenue after Shop Voucher",
+        bdTotalVarPct: "Total Marketplace + Affiliate + Tax Fees",
+        bdDelivered: "Profit if DELIVERED",
+        bdReturned: "Sunk Loss if RETURNED",
+        bdBeforeAds: "Expected Profit BEFORE Ads",
+        bdBeRoas: "Break-even ROAS",
+        bdActRoas: "Actual ROAS",
+        bdSensitivity: "Stress Test (+5% returns / +20% ads)",
+        secSolver: "Target-Margin Reverse Selling-Price Solver",
+        lblTargetMargin: "Target Net Margin (%)",
+        lblSolverBasis: "Margin Basis",
+        optBasisNetRev: "Net Revenue",
+        optBasisPrice: "List Price",
+        btnApplyPrice: "Apply Price",
+        catTotalSkus: "Total SKUs",
+        catAvgMargin: "Weighted Avg Net Margin",
+        catMonthlyProfit: "Total Expected Monthly Profit",
+        catLossCount: "Unprofitable SKUs (Action Needed)",
+        secCatalog: "Multi-SKU Catalog (Stored Locally)",
+        btnLoadSamples: "Load 5 Sample SKUs",
+        btnImportCsv: "Import CSV",
+        optMerge: "JSON: Merge",
+        optReplace: "JSON: Replace All",
+        btnRestoreJson: "Restore JSON",
+        phSkuSearch: "Search by SKU code or product name...",
+        lblFilterLoss: "Show unprofitable SKUs only",
+        thSku: "SKU",
+        thProduct: "Product",
+        thChannel: "Channel",
+        thPriceCol: "Price",
+        thExpProfitCol: "Profit/Order",
+        thMarginCol: "Margin %",
+        thRoasCol: "BE ROAS",
+        thQtyCol: "Orders/Mo",
+        thMoProfitCol: "Profit/Mo",
+        thActionsCol: "Actions",
+        secHkd: "A. 2026 VN HKD 1B Threshold, 1.5% Refund & TT 152/2025 Books",
+        btnProjectCatalog: "Project 12-Mo Revenue from Catalog",
+        lblRevShopee: "2026 Shopee Annual Revenue (VND)",
+        lblRevTiktok: "2026 TikTok Shop Annual Revenue (VND)",
+        lblRevFb: "2026 Facebook / Zalo / Web Revenue (VND)",
+        lblRevOff: "2026 Offline / Direct Retail Revenue (VND)",
+        lblHkdSector: "Business Tax Sector (if > 1B VND)",
+        secGoods: "Goods Distribution / Retail (1.0% VAT · 0.5% PIT)",
+        secMfg: "Manufacturing, Logistics, F&B (3.0% VAT · 1.5% PIT)",
+        secServices: "Services, Consulting, Design (5.0% VAT · 2.0% PIT)",
+        secOther: "Other Business Activities (2.0% VAT · 1.0% PIT)",
+        lblHkdMethod: "Accounting Method (TT 152/2025)",
+        methRev: "Revenue-rate method (S2a-HKD for 1B–3B)",
+        methProfit: "Profit method / >3B VND (S2b–S2e-HKD)",
+        hkdTotalRevLbl: "Total 2026 Multi-Channel Revenue",
+        hkdPlatWithheld: "1.5% Platform-Withheld Tax (Decree 117/2025)",
+        hkdEstVat: "Estimated VAT",
+        hkdEstPitCut: "30% Business PIT Reduction (Res 43 & Dec 398, <= 10B)",
+        hkdEstTotalTax: "Estimated Total HKD Tax (After Cut)",
+        hkdRefundable: "Estimated Refundable / Offset Tax",
+        hkdPayable: "Estimated Remaining Tax Payable",
+        secPit: "B. 2026 Vietnam 5-Bracket PIT Calculator (Law 109/2025/QH15)",
+        lblPitGross: "Monthly Gross Income (VND)",
+        lblPitDeps: "Number of Dependents",
+        lblPitIns: "Mandatory Insurance / Month (VND)",
+        pitMonthlyTaxLbl: "Monthly PIT",
+        pitNetLbl: "Estimated Monthly Net",
+        thBracket: "PIT Bracket (Law 109/2025)",
+        thRate: "Rate",
+        thTaxable: "Taxable Slice",
+        thTaxAmt: "Tax Amount",
+        pitDeductionNote: "2026 monthly deductions: Self 15,500,000 VND · Each dependent 6,200,000 VND.",
+        btnEdit: "Edit",
+        btnDelete: "Delete",
+        btnCancel: "Cancel",
+        btnConfirm: "Confirm",
+        badgeExempt: "EXEMPT VAT & PIT (<= 1B VND)",
+        badgeTaxable: "TAXABLE FILING REQUIRED (> 1B VND)",
+        solverFeasible: "Min exact price: {exact} · Rounded VND: {rounded} (Max feasible margin ceiling: {max}%)",
+        solverInfeasible: "Infeasible! Target margin exceeds mathematical ceiling of {max}% under current fee & return rates.",
+        toastSavedSku: "Saved SKU to local catalog!",
+        toastAppliedPrice: "Applied solved selling price!",
+        toastLoadedSamples: "Loaded 5 realistic 2026 sample SKUs!",
+        toastDeletedSku: "Deleted SKU from catalog",
+        toastExportCsv: "Exported SKU catalog CSV",
+        toastImportCsvOk: "Imported {count} SKU(s) from CSV!",
+        toastImportCsvErr: "No valid SKU rows found in CSV file",
+        toastBackupJson: "Downloaded JSON backup",
+        toastRestoreOk: "Restored backup ({added} added, {updated} updated)!",
+        toastRestoreReplace: "Replaced catalog ({count} SKUs)!",
+        toastRestoreEmpty: "Backup JSON contains no valid SKUs to restore",
+        toastRestoreErr: "Invalid JSON file or missing 'skus' array",
+        toastProjected: "Projected 12-month revenue from SKU catalog!",
+        modalDelTitle: "Confirm SKU Deletion?",
+        modalDelBody: "Remove SKU {code} ({name}) from local catalog?",
+        modalRepTitle: "Replace Entire SKU Catalog?",
+        modalRepBody: "Overwrite {existing} existing SKU(s) with {incoming} SKU(s) from backup?"
+      }
+    };
+
+    const hasOwn = (obj, key) =>
+      obj !== null && obj !== undefined &&
+      (typeof key === "string" || typeof key === "number" || typeof key === "symbol") &&
+      Object.prototype.hasOwnProperty.call(obj, key);
+
+    const MAX_FINITE_REVENUE = 1e300;
+
+    function safeStr(val, fallback = "") {
+      if (typeof val === "string") return val;
+      if (typeof val === "number" || typeof val === "boolean") return String(val);
+      return fallback;
+    }
+
+    function numNonNeg(val, fallback = 0) {
+      if (val === null || val === undefined || typeof val === "object" || typeof val === "boolean" || typeof val === "symbol") {
+        return fallback;
+      }
+      if (typeof val === "string" && !val.trim()) return fallback;
+      const n = Number(val);
+      return Number.isFinite(n) && n >= 0 ? n : fallback;
+    }
+
+    function clampPct(val, fallback = 0) {
+      if (val === null || val === undefined || typeof val === "object" || typeof val === "boolean" || typeof val === "symbol") {
+        return fallback;
+      }
+      if (typeof val === "string" && !val.trim()) return fallback;
+      const n = Number(val);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.max(0, Math.min(100, n));
+    }
+
+    function normalizeSkuInput(raw) {
+      const x = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {};
+      const comm = x.commissionPct !== undefined ? numNonNeg(x.commissionPct) : null;
+      const pay = x.paymentFeePct !== undefined ? numNonNeg(x.paymentFeePct) : null;
+      const svc = x.serviceFeePct !== undefined ? numNonNeg(x.serviceFeePct) : null;
+      const rawPlat = x.platformFeePct !== undefined ? x.platformFeePct : x.platform_fee_pct;
+      const parsedPlat = (typeof rawPlat === "number" || (typeof rawPlat === "string" && rawPlat.trim() !== ""))
+        ? Number(rawPlat)
+        : NaN;
+      const platformFeePct = Number.isFinite(parsedPlat) && parsedPlat >= 0
+        ? parsedPlat
+        : ((comm || 0) + (pay || 0) + (svc || 0));
+
+      return {
+        skuCode: safeStr(x.skuCode, "").trim() || safeStr(x.sku_code, "").trim(),
+        skuName: safeStr(x.skuName, "").trim() || safeStr(x.sku_name, "").trim(),
+        platform: safeStr(x.platform, "").trim() || "Shopee",
+        price: numNonNeg(x.price),
+        voucherShop: numNonNeg(x.voucherShop !== undefined ? x.voucherShop : x.voucher_shop),
+        cogs: numNonNeg(x.cogs),
+        commissionPct: comm !== null ? comm : platformFeePct,
+        paymentFeePct: pay !== null ? pay : 0,
+        serviceFeePct: svc !== null ? svc : 0,
+        platformFeePct,
+        affiliatePct: numNonNeg(x.affiliatePct !== undefined ? x.affiliatePct : x.affiliate_pct),
+        taxWithholdPct: numNonNeg(x.taxWithholdPct !== undefined ? x.taxWithholdPct : (x.tax_withhold_pct !== undefined ? x.tax_withhold_pct : 1.5)),
+        fixedOrderFee: numNonNeg(x.fixedOrderFee !== undefined ? x.fixedOrderFee : x.fixed_order_fee),
+        packCost: numNonNeg(x.packCost !== undefined ? x.packCost : x.pack_cost),
+        adsPerOrder: numNonNeg(x.adsPerOrder !== undefined ? x.adsPerOrder : x.ads_per_order),
+        returnRatePct: clampPct(x.returnRatePct !== undefined ? x.returnRatePct : x.return_rate_pct),
+        reverseShipCost: numNonNeg(x.reverseShipCost !== undefined ? x.reverseShipCost : x.reverse_ship_cost),
+        damagedReturnPct: clampPct(x.damagedReturnPct !== undefined ? x.damagedReturnPct : x.damaged_return_pct),
+        monthlyOrders: numNonNeg(x.monthlyOrders !== undefined ? x.monthlyOrders : (x.monthly_orders !== undefined ? x.monthly_orders : 0))
+      };
+    }
+
+    function calculateSku(rawInput) {
+      const inp = normalizeSkuInput(rawInput);
+      const r = inp.returnRatePct / 100;
+      const d = 1 - r;
+      const netRev = Math.max(0, inp.price - inp.voucherShop);
+      const totalVarFeePct = inp.platformFeePct + inp.affiliatePct + inp.taxWithholdPct;
+      const F = totalVarFeePct / 100;
+      const feesAndTax = netRev * F + inp.fixedOrderFee;
+
+      const profitIfDelivered = netRev - inp.cogs - feesAndTax - inp.packCost - inp.adsPerOrder;
+      const sunkLossIfReturned = inp.packCost + inp.adsPerOrder + inp.reverseShipCost + inp.cogs * (inp.damagedReturnPct / 100);
+      const profitIfReturned = -sunkLossIfReturned;
+
+      const expectedProfit = d * profitIfDelivered + r * profitIfReturned;
+      const profitBeforeAdsExpected = expectedProfit + inp.adsPerOrder;
+
+      const breakEvenRoas = (profitBeforeAdsExpected > 0 && netRev > 0)
+        ? netRev / Math.max(1, profitBeforeAdsExpected)
+        : null;
+      const actualRoas = (inp.adsPerOrder > 0 && netRev > 0) ? netRev / inp.adsPerOrder : null;
+      const marginOnNetRevPct = netRev > 0 ? (expectedProfit / netRev) * 100 : null;
+      const marginOnPricePct = inp.price > 0 ? (expectedProfit / inp.price) * 100 : null;
+      const maxAchievableMarginPct = Math.max(0, d * (1 - F) * 100);
+      const expectedMonthlyProfit = expectedProfit * inp.monthlyOrders;
+      const placedMonthlyGmv = netRev * inp.monthlyOrders;
+
+      return {
+        input: inp,
+        d,
+        r,
+        netRev,
+        totalVarFeePct,
+        feesAndTax,
+        profitIfDelivered,
+        sunkLossIfReturned,
+        profitIfReturned,
+        expectedProfit,
+        profitBeforeAdsExpected,
+        breakEvenRoas,
+        breakEvenRoasDisplay: breakEvenRoas === null ? "N/A" : `${breakEvenRoas.toFixed(2)}x`,
+        actualRoas,
+        marginOnNetRevPct,
+        marginOnPricePct,
+        maxAchievableMarginPct,
+        expectedMonthlyProfit,
+        placedMonthlyGmv
+      };
+    }
+
+    function solveTargetPrice(rawInput, targetMarginPct, basis = "net_rev") {
+      const inp = normalizeSkuInput(rawInput);
+      const normBasis = basis === "price" ? "price" : "net_rev";
+      const r = inp.returnRatePct / 100;
+      const d = 1 - r;
+      const F = (inp.platformFeePct + inp.affiliatePct + inp.taxWithholdPct) / 100;
+      const rawTarget = (
+        targetMarginPct === null ||
+        targetMarginPct === undefined ||
+        typeof targetMarginPct === "boolean" ||
+        typeof targetMarginPct === "object" ||
+        typeof targetMarginPct === "symbol" ||
+        (typeof targetMarginPct === "string" && targetMarginPct.trim() === "")
+      ) ? NaN : Number(targetMarginPct);
+      const m = rawTarget / 100;
+      const maxMargin = d * (1 - F);
+      const denom = maxMargin - m;
+
+      if (!Number.isFinite(m) || m < 0 || maxMargin <= 1e-9 || denom <= 1e-9) {
+        return {
+          feasible: false,
+          basis: normBasis,
+          requiredPrice: null,
+          requiredNetRev: null,
+          suggestedRoundedPriceVnd: null,
+          maxAchievableMarginPct: Math.max(0, maxMargin * 100),
+          reason: "infeasible_target_margin"
+        };
+      }
+
+      const cFixed = d * (inp.cogs + inp.fixedOrderFee) +
+        inp.packCost + inp.adsPerOrder +
+        r * (inp.reverseShipCost + inp.cogs * (inp.damagedReturnPct / 100));
+
+      let requiredPrice;
+      let requiredNetRev;
+      if (normBasis === "price") {
+        requiredPrice = Math.max(inp.voucherShop, (cFixed + maxMargin * inp.voucherShop) / denom);
+        requiredNetRev = Math.max(0, requiredPrice - inp.voucherShop);
+      } else {
+        requiredNetRev = Math.max(0, cFixed / denom);
+        requiredPrice = requiredNetRev + inp.voucherShop;
+      }
+
+      const suggestedRoundedPriceVnd = Math.ceil(requiredPrice / 1000) * 1000;
+      if (!Number.isFinite(requiredPrice) || !Number.isFinite(suggestedRoundedPriceVnd) || requiredPrice < 0) {
+        return {
+          feasible: false,
+          basis: normBasis,
+          requiredPrice: null,
+          requiredNetRev: null,
+          suggestedRoundedPriceVnd: null,
+          maxAchievableMarginPct: Math.max(0, maxMargin * 100),
+          reason: "infeasible_target_margin"
+        };
+      }
+
+      return {
+        feasible: true,
+        basis: normBasis,
+        requiredPrice,
+        requiredNetRev,
+        suggestedRoundedPriceVnd,
+        maxAchievableMarginPct: Math.max(0, maxMargin * 100),
+        reason: null
+      };
+    }
+
+    function summarizeCatalog(skus) {
+      const list = Array.isArray(skus)
+        ? skus.filter((s) => s && typeof s === "object" && !Array.isArray(s))
+        : [];
+      let totalMonthlyProfit = 0;
+      let totalMonthlyGmv = 0;
+      let unprofitableCount = 0;
+      const evaluated = list.map((s) => {
+        const res = calculateSku(s);
+        totalMonthlyProfit += res.expectedMonthlyProfit;
+        totalMonthlyGmv += res.placedMonthlyGmv;
+        if (res.expectedProfit <= 0) unprofitableCount += 1;
+        return { raw: s, calc: res };
+      });
+      const weightedAvgMarginPct = (Number.isFinite(totalMonthlyGmv) && Number.isFinite(totalMonthlyProfit) && totalMonthlyGmv > 0)
+        ? (totalMonthlyProfit / totalMonthlyGmv) * 100
+        : 0;
+      return {
+        count: list.length,
+        totalMonthlyProfit,
+        totalMonthlyGmv,
+        weightedAvgMarginPct,
+        unprofitableCount,
+        items: evaluated
+      };
+    }
+
+    function calculateHkdTax2026(input) {
+      const x = (input && typeof input === "object" && !Array.isArray(input)) ? input : {};
+      const shopee = Math.min(MAX_FINITE_REVENUE, numNonNeg(x.shopee));
+      const tiktok = Math.min(MAX_FINITE_REVENUE, numNonNeg(x.tiktok));
+      const fbZalo = Math.min(MAX_FINITE_REVENUE, numNonNeg(x.fbZalo !== undefined ? x.fbZalo : x.fb_zalo));
+      const offline = Math.min(MAX_FINITE_REVENUE, numNonNeg(x.offline));
+      const sectorKey = (typeof x.sector === "string" && hasOwn(HKD_SECTORS, x.sector)) ? x.sector : "goods";
+      const accountingMethod = x.accountingMethod === "profit" ? "profit" : "revenue";
+      const rawPlatWithhold = x.platformWithholdPct;
+      const platformWithholdPct = (
+        rawPlatWithhold === undefined ||
+        rawPlatWithhold === null ||
+        (typeof rawPlatWithhold === "string" && rawPlatWithhold.trim() === "")
+      ) ? 1.5 : clampPct(rawPlatWithhold, 1.5);
+
+      const totalRevenue = shopee + tiktok + fbZalo + offline;
+      const platformRevenue = shopee + tiktok;
+      const platformWithheldTax = platformRevenue * (platformWithholdPct / 100);
+      const isExempt = totalRevenue <= 1000000000;
+
+      if (isExempt) {
+        return {
+          totalRevenue,
+          platformRevenue,
+          platformWithheldTax,
+          isExempt: true,
+          mandatoryBook: "S1a-HKD",
+          pitReduction30Eligible: false,
+          estimatedVat: 0,
+          estimatedPitBeforeCut: 0,
+          pitReductionAmount: 0,
+          estimatedPitAfterCut: 0,
+          estimatedTotalTax: 0,
+          estimatedRefundableTax: platformWithheldTax,
+          remainingTaxPayable: 0,
+          thresholdRemaining: Math.max(0, 1000000000 - totalRevenue)
+        };
+      }
+
+      const rates = HKD_SECTORS[sectorKey];
+      const mandatoryBook = (accountingMethod === "profit" || totalRevenue > 3000000000) ? "S2b–S2e-HKD" : "S2a-HKD";
+      const pitReduction30Eligible = totalRevenue <= 10000000000;
+      const estimatedVat = totalRevenue * (rates.vatPct / 100);
+      const estimatedPitBeforeCut = totalRevenue * (rates.pitPct / 100);
+      const pitReductionAmount = pitReduction30Eligible ? estimatedPitBeforeCut * 0.30 : 0;
+      const estimatedPitAfterCut = Math.max(0, estimatedPitBeforeCut - pitReductionAmount);
+      const estimatedTotalTax = estimatedVat + estimatedPitAfterCut;
+      const remainingTaxPayable = (Number.isFinite(estimatedTotalTax) && Number.isFinite(platformWithheldTax))
+        ? Math.max(0, estimatedTotalTax - platformWithheldTax)
+        : 0;
+      const estimatedRefundableTax = (Number.isFinite(platformWithheldTax) && Number.isFinite(estimatedTotalTax))
+        ? Math.max(0, platformWithheldTax - estimatedTotalTax)
+        : 0;
+
+      return {
+        totalRevenue,
+        platformRevenue,
+        platformWithheldTax,
+        isExempt: false,
+        mandatoryBook,
+        pitReduction30Eligible,
+        estimatedVat,
+        estimatedPitBeforeCut,
+        pitReductionAmount,
+        estimatedPitAfterCut,
+        estimatedTotalTax,
+        estimatedRefundableTax,
+        remainingTaxPayable,
+        thresholdRemaining: 0
+      };
+    }
+
+    function calculatePit2026(input) {
+      const x = (input && typeof input === "object" && !Array.isArray(input)) ? input : {};
+      const grossMonthly = Math.min(MAX_FINITE_REVENUE, numNonNeg(x.grossMonthly !== undefined ? x.grossMonthly : x.gross_monthly));
+      const dependents = Math.min(1e9, Math.floor(numNonNeg(x.dependents)));
+      const mandatoryInsurance = Math.min(MAX_FINITE_REVENUE, numNonNeg(x.mandatoryInsurance !== undefined ? x.mandatoryInsurance : x.mandatory_insurance));
+
+      const selfDeduction = 15500000;
+      const dependentDeduction = dependents * 6200000;
+      const taxableIncome = Math.max(0, grossMonthly - selfDeduction - dependentDeduction - mandatoryInsurance);
+
+      let monthlyTax = 0;
+      const breakdown = PIT_BRACKETS_2026.map((b) => {
+        const slice = Math.max(0, Math.min(taxableIncome, b.max) - b.min);
+        const tax = slice * b.rate;
+        monthlyTax += tax;
+        return { ...b, slice, tax };
+      });
+      monthlyTax = Math.round(monthlyTax);
+      const netMonthly = Math.max(0, grossMonthly - mandatoryInsurance - monthlyTax);
+      const effectiveRatePct = grossMonthly > 0 ? (monthlyTax / grossMonthly) * 100 : 0;
+
+      return {
+        grossMonthly,
+        dependents,
+        selfDeduction,
+        dependentDeduction,
+        mandatoryInsurance,
+        taxableIncome,
+        monthlyTax,
+        annualTax: monthlyTax * 12,
+        netMonthly,
+        effectiveRatePct,
+        breakdown
+      };
+    }
+
+    const CSV_COLUMNS = [
+      "skuCode", "skuName", "platform", "price", "voucherShop", "cogs",
+      "commissionPct", "paymentFeePct", "serviceFeePct", "platformFeePct",
+      "affiliatePct", "taxWithholdPct", "fixedOrderFee", "packCost",
+      "adsPerOrder", "returnRatePct", "reverseShipCost", "damagedReturnPct", "monthlyOrders"
+    ];
+
+    function csvEscape(value) {
+      const str = safeStr(value, "");
+      if (/[",\r\n]/.test(str)) return `"${str.replace(/"/g, '""')}"`;
+      return str;
+    }
+
+    function exportSkusToCsv(skus) {
+      const header = [...CSV_COLUMNS, "expectedProfit", "marginOnNetRevPct", "breakEvenRoas", "expectedMonthlyProfit"];
+      const lines = [header.map(csvEscape).join(",")];
+      const list = Array.isArray(skus) ? skus : [];
+      for (const raw of list) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+        const c = calculateSku(raw);
+        const i = c.input;
+        const row = [
+          i.skuCode, i.skuName, i.platform, i.price, i.voucherShop, i.cogs,
+          i.commissionPct, i.paymentFeePct, i.serviceFeePct, i.platformFeePct,
+          i.affiliatePct, i.taxWithholdPct, i.fixedOrderFee, i.packCost,
+          i.adsPerOrder, i.returnRatePct, i.reverseShipCost, i.damagedReturnPct, i.monthlyOrders,
+          Math.round(c.expectedProfit),
+          c.marginOnNetRevPct === null ? "" : Number(c.marginOnNetRevPct.toFixed(2)),
+          c.breakEvenRoas === null ? "N/A" : Number(c.breakEvenRoas.toFixed(2)),
+          Math.round(c.expectedMonthlyProfit)
+        ];
+        lines.push(row.map(csvEscape).join(","));
+      }
+      return "\uFEFF" + lines.join("\r\n");
+    }
+
+    function parseCsv(text) {
+      const clean = safeStr(text, "").replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (clean[i + 1] === '"') {
+              field += '"';
+              i += 1;
+            } else {
+              inQuotes = false;
+            }
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(field);
+            field = "";
+          } else if (ch === "\r") {
+            if (clean[i + 1] === "\n") i += 1;
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+          } else if (ch === "\n") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows.filter((r) => r.some((cell) => cell.trim() !== ""));
+    }
+
+    const CSV_COLUMN_SET = new Set(CSV_COLUMNS);
+
+    function prepareIncomingSkus(rawList, fallbackPrefix = "SKU-IMP-") {
+      if (!Array.isArray(rawList)) return [];
+      const prefix = safeStr(fallbackPrefix, "SKU-IMP-") || "SKU-IMP-";
+      const normalized = [];
+      const explicitKeys = new Set();
+      for (const raw of rawList) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+        const item = normalizeSkuInput(raw);
+        if (!item.skuCode && !item.skuName) continue;
+        if (item.skuCode) explicitKeys.add(item.skuCode.toLowerCase());
+        normalized.push(item);
+      }
+
+      const usedKeys = new Set(explicitKeys);
+      let autoSeq = 1;
+      const deduped = [];
+      const idxByKey = new Map();
+
+      for (const item of normalized) {
+        let code = item.skuCode;
+        if (!code) {
+          while (usedKeys.has(`${prefix}${autoSeq}`.toLowerCase())) {
+            autoSeq += 1;
+          }
+          code = `${prefix}${autoSeq}`;
+          usedKeys.add(code.toLowerCase());
+          autoSeq += 1;
+          item.skuCode = code;
+        }
+        const key = code.toLowerCase();
+        if (idxByKey.has(key)) {
+          deduped[idxByKey.get(key)] = item;
+        } else {
+          idxByKey.set(key, deduped.length);
+          deduped.push(item);
+        }
+      }
+      return deduped;
+    }
+
+    function importSkusFromCsv(text) {
+      const rows = parseCsv(text);
+      if (rows.length < 2) return [];
+      const headers = rows[0].map((h) => h.trim());
+      const rawRows = [];
+      for (let r = 1; r < rows.length; r++) {
+        const rec = Object.create(null);
+        headers.forEach((h, idx) => {
+          if (CSV_COLUMN_SET.has(h)) rec[h] = rows[r][idx] ?? "";
+        });
+        rawRows.push(rec);
+      }
+      return prepareIncomingSkus(rawRows, "SKU-IMP-");
+    }
+
+    function validateBackupPayload(rawInput) {
+      try {
+        const parsed = typeof rawInput === "string" ? JSON.parse(rawInput) : rawInput;
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || !Array.isArray(parsed.skus)) {
+          return { ok: false, skus: [], error: "invalid_backup" };
+        }
+        const skus = prepareIncomingSkus(parsed.skus, "SKU-IMP-");
+        if (skus.length === 0) {
+          return { ok: false, skus: [], error: "empty_skus" };
+        }
+        return { ok: true, skus, error: null };
+      } catch (_) {
+        return { ok: false, skus: [], error: "parse_error" };
+      }
+    }
+
+    function mergeSkus(existing, incoming, mode = "merge") {
+      const incomingRaw = Array.isArray(incoming) ? incoming : [];
+      const inc = [];
+      const incIdxByKey = new Map();
+      for (const raw of incomingRaw) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+        const item = normalizeSkuInput(raw);
+        const key = item.skuCode.trim().toLowerCase();
+        if (!key) continue;
+        if (incIdxByKey.has(key)) {
+          inc[incIdxByKey.get(key)] = item;
+        } else {
+          incIdxByKey.set(key, inc.length);
+          inc.push(item);
+        }
+      }
+      if (mode === "replace") {
+        return { skus: inc, added: inc.length, updated: 0 };
+      }
+      const existingRaw = Array.isArray(existing) ? existing : [];
+      const cur = [];
+      const curIdxByKey = new Map();
+      for (const raw of existingRaw) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+        const item = normalizeSkuInput(raw);
+        const key = item.skuCode.trim().toLowerCase();
+        if (!key) continue;
+        if (curIdxByKey.has(key)) {
+          cur[curIdxByKey.get(key)] = item;
+        } else {
+          curIdxByKey.set(key, cur.length);
+          cur.push(item);
+        }
+      }
+      let added = 0;
+      let updated = 0;
+      const toPrepend = [];
+      for (const item of inc) {
+        const key = item.skuCode.trim().toLowerCase();
+        if (curIdxByKey.has(key)) {
+          cur[curIdxByKey.get(key)] = item;
+          updated += 1;
+        } else {
+          toPrepend.push(item);
+          added += 1;
+        }
+      }
+      return { skus: [...toPrepend, ...cur], added, updated };
+    }
+
+    const ShopMarginCore = {
+      PRESETS_2026,
+      HKD_SECTORS,
+      PIT_BRACKETS_2026,
+      I18N,
+      hasOwn,
+      safeStr,
+      normalizeSkuInput,
+      prepareIncomingSkus,
+      calculateSku,
+      calcSkuProfit: calculateSku,
+      solveTargetPrice,
+      summarizeCatalog,
+      calculateHkdTax2026,
+      calcHkd2026Tax: calculateHkdTax2026,
+      calculatePit2026,
+      calcPit2026: calculatePit2026,
+      csvEscape,
+      exportSkusToCsv,
+      parseCsv,
+      importSkusFromCsv,
+      validateBackupPayload,
+      mergeSkus
+    };
+
+    if (typeof globalThis !== "undefined") {
+      globalThis.ShopMarginCore = ShopMarginCore;
+      globalThis.__SHOPMARGIN_CORE__ = ShopMarginCore;
+    }
+    if (typeof module !== "undefined" && module.exports) {
+      module.exports = ShopMarginCore;
+    }
+  </script>
+
+  <script id="shopmargin-app">
+    (() => {
+      const C = ShopMarginCore;
+      const SKUS_KEY = "shopmargin_pro_v2_skus";
+      const PREFS_KEY = "shopmargin_pro_v2_prefs";
+
+      const SAMPLE_SKUS = [
+        { skuCode: "SKU-01", skuName: "Áo khoác gió 2 lớp Unisex", platform: "Shopee", price: 299000, voucherShop: 10000, cogs: 115000, commissionPct: 10, paymentFeePct: 5, serviceFeePct: 4, platformFeePct: 19, affiliatePct: 5, taxWithholdPct: 1.5, fixedOrderFee: 3000, packCost: 8000, adsPerOrder: 35000, returnRatePct: 8, reverseShipCost: 18000, damagedReturnPct: 10, monthlyOrders: 180 },
+        { skuCode: "SKU-02", skuName: "Serum Vitamin C 30ml", platform: "TikTok", price: 320000, voucherShop: 20000, cogs: 110000, commissionPct: 9.5, paymentFeePct: 5, serviceFeePct: 4, platformFeePct: 18.5, affiliatePct: 10, taxWithholdPct: 1.5, fixedOrderFee: 3000, packCost: 9000, adsPerOrder: 35000, returnRatePct: 6, reverseShipCost: 18000, damagedReturnPct: 15, monthlyOrders: 220 },
+        { skuCode: "SKU-03", skuName: "Phụ kiện ốp lưng xả kho (Lỗ)", platform: "TikTok", price: 159000, voucherShop: 10000, cogs: 80000, commissionPct: 12, paymentFeePct: 6, serviceFeePct: 4, platformFeePct: 22, affiliatePct: 6, taxWithholdPct: 1.5, fixedOrderFee: 3000, packCost: 8000, adsPerOrder: 40000, returnRatePct: 15, reverseShipCost: 20000, damagedReturnPct: 20, monthlyOrders: 100 },
+        { skuCode: "SKU-04", skuName: "Set Quà Tết 2027 Hạt Dinh Dưỡng", platform: "Shopee", price: 450000, voucherShop: 20000, cogs: 195000, commissionPct: 12, paymentFeePct: 5, serviceFeePct: 4, platformFeePct: 21, affiliatePct: 5, taxWithholdPct: 1.5, fixedOrderFee: 3000, packCost: 18000, adsPerOrder: 40000, returnRatePct: 4, reverseShipCost: 22000, damagedReturnPct: 10, monthlyOrders: 150 },
+        { skuCode: "SKU-05", skuName: "Bình giữ nhiệt Inox 304", platform: "Shopee", price: 220000, voucherShop: 10000, cogs: 82000, commissionPct: 10, paymentFeePct: 5, serviceFeePct: 4, platformFeePct: 19, affiliatePct: 3, taxWithholdPct: 1.5, fixedOrderFee: 3000, packCost: 8000, adsPerOrder: 22000, returnRatePct: 6, reverseShipCost: 18000, damagedReturnPct: 12, monthlyOrders: 200 }
+      ];
+
+      const state = {
+        lang: "vi",
+        theme: "teal",
+        lastSolvedRoundedPrice: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function storageGet(k, fb) {
+        try { const v = localStorage.getItem(k); return v === null ? fb : v; }
+        catch (_) { return fb; }
+      }
+      function storageSet(k, v) {
+        try { localStorage.setItem(k, v); return true; }
+        catch (_) { return false; }
+      }
+      const HTML_ESCAPE_MAP = Object.assign(Object.create(null), {
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      });
+      function escapeHtml(s) {
+        return C.safeStr(s, "").replace(/[&<>"']/g, (m) => HTML_ESCAPE_MAP[m]);
+      }
+      function fmtVnd(n) {
+        const v = (n === null || n === undefined || typeof n === "object" || typeof n === "boolean" || typeof n === "symbol")
+          ? 0
+          : Number(n);
+        return Math.round(Number.isFinite(v) ? v : 0).toLocaleString("vi-VN") + " ₫";
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = $("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+      }
+
+      function downloadBlob(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function closeModal() { $("confirmModal").classList.remove("open"); }
+      function openModal({ title, body, actions }) {
+        $("modalTitle").textContent = title;
+        $("modalBody").textContent = body;
+        const wrap = $("modalActions");
+        wrap.innerHTML = "";
+        actions.forEach((act) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn " + (act.cls || "");
+          btn.textContent = act.label;
+          btn.addEventListener("click", () => {
+            closeModal();
+            if (typeof act.onClick === "function") act.onClick();
+          });
+          wrap.appendChild(btn);
+        });
+        $("confirmModal").classList.add("open");
+      }
+
+      function loadPrefs() {
+        try {
+          const p = JSON.parse(storageGet(PREFS_KEY, "{}"));
+          return {
+            lang: p.lang === "en" ? "en" : "vi",
+            theme: ["teal", "indigo", "mono"].includes(p.theme) ? p.theme : "teal"
+          };
+        } catch (_) { return { lang: "vi", theme: "teal" }; }
+      }
+      function savePrefs() {
+        storageSet(PREFS_KEY, JSON.stringify({ lang: state.lang, theme: state.theme }));
+      }
+      function loadSkus() {
+        try {
+          const arr = JSON.parse(storageGet(SKUS_KEY, "[]"));
+          return Array.isArray(arr)
+            ? arr.filter((s) => s && typeof s === "object" && !Array.isArray(s))
+            : [];
+        } catch (_) { return []; }
+      }
+      function saveSkus(skus) {
+        storageSet(SKUS_KEY, JSON.stringify(skus));
+        renderCatalog();
+        renderPrintReport();
+      }
+
+      function renderPresetSelect() {
+        const sel = $("presetSelect");
+        const prev = sel.value;
+        sel.innerHTML = C.PRESETS_2026.map((p) => `<option value="${p.id}">${escapeHtml(state.lang === "en" ? p.labelEn : p.labelVi)}</option>`).join("");
+        if (prev && C.PRESETS_2026.some((p) => p.id === prev)) sel.value = prev;
+      }
+
+      function applyPreset(presetId) {
+        const p = C.PRESETS_2026.find((x) => x.id === presetId);
+        if (!p) return;
+        $("skuPlatform").value = p.platform;
+        $("commissionPct").value = p.commissionPct;
+        $("paymentFeePct").value = p.paymentFeePct;
+        $("serviceFeePct").value = p.serviceFeePct;
+        $("affiliatePct").value = p.affiliatePct;
+        $("taxWithholdPct").value = p.taxWithholdPct;
+        $("fixedOrderFee").value = p.fixedOrderFee;
+        $("returnRatePct").value = p.returnRatePct;
+        $("reverseShipCost").value = p.reverseShipCost;
+        $("damagedReturnPct").value = p.damagedReturnPct;
+        renderSkuLive();
+      }
+
+      function readSkuForm() {
+        const commissionPct = parseFloat($("commissionPct").value) || 0;
+        const paymentFeePct = parseFloat($("paymentFeePct").value) || 0;
+        const serviceFeePct = parseFloat($("serviceFeePct").value) || 0;
+        return {
+          skuCode: $("skuCode").value.trim() || "SKU-01",
+          skuName: $("skuName").value.trim() || (state.lang === "en" ? "Product" : "Sản phẩm"),
+          platform: $("skuPlatform").value || "Shopee",
+          price: parseFloat($("price").value) || 0,
+          voucherShop: parseFloat($("voucherShop").value) || 0,
+          cogs: parseFloat($("cogs").value) || 0,
+          commissionPct,
+          paymentFeePct,
+          serviceFeePct,
+          platformFeePct: Math.round((commissionPct + paymentFeePct + serviceFeePct) * 100) / 100,
+          affiliatePct: parseFloat($("affiliatePct").value) || 0,
+          taxWithholdPct: parseFloat($("taxWithholdPct").value) || 0,
+          fixedOrderFee: parseFloat($("fixedOrderFee").value) || 0,
+          packCost: parseFloat($("packCost").value) || 0,
+          adsPerOrder: parseFloat($("adsPerOrder").value) || 0,
+          returnRatePct: parseFloat($("returnRatePct").value) || 0,
+          reverseShipCost: parseFloat($("reverseShipCost").value) || 0,
+          damagedReturnPct: parseFloat($("damagedReturnPct").value) || 0,
+          monthlyOrders: parseInt($("monthlyOrders").value, 10) || 0
+        };
+      }
+
+      function fillSkuForm(s) {
+        const n = C.normalizeSkuInput(s);
+        $("skuCode").value = n.skuCode;
+        $("skuName").value = n.skuName;
+        $("skuPlatform").value = ["Shopee", "TikTok", "Direct"].includes(n.platform) ? n.platform : "Direct";
+        $("price").value = n.price;
+        $("voucherShop").value = n.voucherShop;
+        $("cogs").value = n.cogs;
+        $("commissionPct").value = n.commissionPct;
+        $("paymentFeePct").value = n.paymentFeePct;
+        $("serviceFeePct").value = n.serviceFeePct;
+        $("affiliatePct").value = n.affiliatePct;
+        $("taxWithholdPct").value = n.taxWithholdPct;
+        $("fixedOrderFee").value = n.fixedOrderFee;
+        $("packCost").value = n.packCost;
+        $("adsPerOrder").value = n.adsPerOrder;
+        $("returnRatePct").value = n.returnRatePct;
+        $("reverseShipCost").value = n.reverseShipCost;
+        $("damagedReturnPct").value = n.damagedReturnPct;
+        $("monthlyOrders").value = n.monthlyOrders;
+        renderSkuLive();
+      }
+
+      function renderSkuLive() {
+        const dict = C.I18N[state.lang];
+        const raw = readSkuForm();
+        const res = C.calculateSku(raw);
+        const inp = res.input;
+
+        const expEl = $("resExpProfit");
+        expEl.textContent = fmtVnd(res.expectedProfit);
+        expEl.className = "kpi-big " + (res.expectedProfit > 0 ? "text-ok" : "text-danger");
+
+        const marginPct = res.marginOnNetRevPct === null ? 0 : res.marginOnNetRevPct;
+        const badge = $("resMarginBadge");
+        badge.textContent = `${marginPct.toFixed(1)}%`;
+        badge.className = "pill " + (res.expectedProfit <= 0 ? "pill-danger" : marginPct < 10 ? "pill-warn" : "pill-ok");
+        $("resMonthlyVal").textContent = `${inp.monthlyOrders} ${state.lang === "en" ? "orders/mo" : "đơn/tháng"} → ${fmtVnd(res.expectedMonthlyProfit)}`;
+
+        $("bdNetRev").textContent = fmtVnd(res.netRev);
+        $("bdFeesAndTax").textContent = `${fmtVnd(res.feesAndTax)} (${res.totalVarFeePct.toFixed(1)}% + ${fmtVnd(inp.fixedOrderFee)})`;
+        $("bdDelivered").textContent = fmtVnd(res.profitIfDelivered);
+        $("bdReturned").textContent = fmtVnd(res.profitIfReturned);
+        $("bdBeforeAds").textContent = fmtVnd(res.profitBeforeAdsExpected);
+        $("bdBeRoas").textContent = res.breakEvenRoasDisplay;
+        $("bdActRoas").textContent = res.actualRoas === null ? "—" : `${res.actualRoas.toFixed(2)}x`;
+
+        // Sensitivity preview (+5% returns, +20% ads)
+        const stress = C.calculateSku({
+          ...inp,
+          returnRatePct: Math.min(100, inp.returnRatePct + 5),
+          adsPerOrder: inp.adsPerOrder * 1.2
+        });
+        $("bdSensitivity").textContent = fmtVnd(stress.expectedProfit);
+        $("bdSensitivity").className = stress.expectedProfit > 0 ? "text-ok" : "text-danger";
+
+        // Reverse selling price solver
+        const targetM = parseFloat($("targetMarginPct").value) || 0;
+        const basis = $("solverBasis").value;
+        const solved = C.solveTargetPrice(raw, targetM, basis);
+        const outEl = $("solverOutput");
+        if (solved.feasible) {
+          state.lastSolvedRoundedPrice = solved.suggestedRoundedPriceVnd;
+          $("btnApplySolvedPrice").disabled = false;
+          outEl.className = "solver-result solver-ok";
+          outEl.textContent = dict.solverFeasible
+            .replace("{exact}", fmtVnd(solved.requiredPrice))
+            .replace("{rounded}", fmtVnd(solved.suggestedRoundedPriceVnd))
+            .replace("{max}", solved.maxAchievableMarginPct.toFixed(1));
+        } else {
+          state.lastSolvedRoundedPrice = null;
+          $("btnApplySolvedPrice").disabled = true;
+          outEl.className = "solver-result solver-err";
+          outEl.textContent = dict.solverInfeasible.replace("{max}", solved.maxAchievableMarginPct.toFixed(1));
+        }
+
+        renderPrintReport();
+      }
+
+      function renderCatalog() {
+        const dict = C.I18N[state.lang];
+        const skus = loadSkus();
+        const summary = C.summarizeCatalog(skus);
+        $("catTotalSkus").textContent = String(summary.count);
+        $("catAvgMargin").textContent = `${summary.weightedAvgMarginPct.toFixed(1)}%`;
+        $("catMonthlyProfit").textContent = fmtVnd(summary.totalMonthlyProfit);
+        $("catMonthlyProfit").className = "stat-value " + (summary.totalMonthlyProfit >= 0 ? "text-ok" : "text-danger");
+        $("catLossCount").textContent = String(summary.unprofitableCount);
+
+        const q = $("skuSearch").value.trim().toLowerCase();
+        const lossOnly = $("filterLossOnly").checked;
+        const tbody = $("catalogBody");
+
+        const filtered = summary.items
+          .map((item, origIdx) => ({ ...item, origIdx }))
+          .filter((item) => {
+            if (lossOnly && item.calc.expectedProfit > 0) return false;
+            if (!q) return true;
+            return item.calc.input.skuCode.toLowerCase().includes(q) ||
+              item.calc.input.skuName.toLowerCase().includes(q) ||
+              item.calc.input.platform.toLowerCase().includes(q);
+          });
+
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:20px;">${state.lang === "en" ? "No SKUs saved yet. Save a SKU from Tab 1 or click 'Load 5 Sample SKUs'." : "Chưa có SKU nào. Hãy lưu từ Tab 1 hoặc bấm 'Nạp 5 SKU mẫu'."}</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(({ calc, origIdx }) => {
+          const i = calc.input;
+          const m = calc.marginOnNetRevPct === null ? 0 : calc.marginOnNetRevPct;
+          const cls = calc.expectedProfit <= 0 ? "pill-danger" : m < 10 ? "pill-warn" : "pill-ok";
+          return `
+            <tr>
+              <td><strong>${escapeHtml(i.skuCode)}</strong></td>
+              <td>${escapeHtml(i.skuName)}</td>
+              <td>${escapeHtml(i.platform)}</td>
+              <td class="num">${fmtVnd(i.price)}</td>
+              <td class="num"><strong class="${calc.expectedProfit <= 0 ? "text-danger" : "text-ok"}">${fmtVnd(calc.expectedProfit)}</strong></td>
+              <td class="num"><span class="pill ${cls}">${m.toFixed(1)}%</span></td>
+              <td class="num">${escapeHtml(calc.breakEvenRoasDisplay)}</td>
+              <td class="num">${i.monthlyOrders}</td>
+              <td class="num">${fmtVnd(calc.expectedMonthlyProfit)}</td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn btn-sm" data-edit-sku="${origIdx}">${escapeHtml(dict.btnEdit)}</button>
+                <button type="button" class="btn btn-sm btn-danger" data-del-sku="${origIdx}">${escapeHtml(dict.btnDelete)}</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderTaxLive() {
+        const dict = C.I18N[state.lang];
+        const hkd = C.calculateHkdTax2026({
+          shopee: parseFloat($("revShopee").value) || 0,
+          tiktok: parseFloat($("revTiktok").value) || 0,
+          fbZalo: parseFloat($("revFbZalo").value) || 0,
+          offline: parseFloat($("revOffline").value) || 0,
+          sector: $("hkdSector").value,
+          accountingMethod: $("hkdMethod").value
+        });
+
+        $("hkdTotalRev").textContent = fmtVnd(hkd.totalRevenue);
+        const exBadge = $("hkdExemptBadge");
+        exBadge.textContent = hkd.isExempt ? dict.badgeExempt : dict.badgeTaxable;
+        exBadge.className = "pill " + (hkd.isExempt ? "pill-ok" : "pill-warn");
+        $("hkdBookBadge").textContent = `${state.lang === "en" ? "Book" : "Sổ"}: ${hkd.mandatoryBook}`;
+
+        const pct1B = Math.min(100, (hkd.totalRevenue / 1000000000) * 100);
+        $("hkdProgressFill").style.width = `${pct1B.toFixed(1)}%`;
+        $("hkdThresholdNote").textContent = hkd.isExempt
+          ? (state.lang === "en"
+            ? `${pct1B.toFixed(1)}% of 1B VND exempt threshold (${fmtVnd(hkd.thresholdRemaining)} remaining).`
+            : `Đạt ${pct1B.toFixed(1)}% ngưỡng miễn thuế 1 tỷ VNĐ (còn dư ${fmtVnd(hkd.thresholdRemaining)}).`)
+          : (state.lang === "en"
+            ? (hkd.pitReduction30Eligible ? "Above 1B VND and <= 10B VND: eligible for 30% Business PIT reduction (Res 43/2026)." : "Above 10B VND: 30% PIT reduction not applicable.")
+            : (hkd.pitReduction30Eligible ? "Trên 1 tỷ và ≤ 10 tỷ VNĐ: đủ điều kiện giảm 30% thuế TNCN KD (NQ 43/2026 & NĐ 398/2026)." : "Trên 10 tỷ VNĐ: không áp dụng giảm 30% TNCN."));
+
+        $("hkdPlatWithheld").textContent = fmtVnd(hkd.platformWithheldTax);
+        $("hkdEstVat").textContent = fmtVnd(hkd.estimatedVat);
+        $("hkdEstPitCut").textContent = hkd.pitReductionAmount > 0 ? `-${fmtVnd(hkd.pitReductionAmount)}` : fmtVnd(0);
+        $("hkdEstTotalTax").textContent = fmtVnd(hkd.estimatedTotalTax);
+        $("hkdRefundable").textContent = fmtVnd(hkd.estimatedRefundableTax);
+        $("hkdPayable").textContent = fmtVnd(hkd.remainingTaxPayable);
+
+        // 5-Bracket PIT
+        const pit = C.calculatePit2026({
+          grossMonthly: parseFloat($("pitGross").value) || 0,
+          dependents: parseInt($("pitDeps").value, 10) || 0,
+          mandatoryInsurance: parseFloat($("pitIns").value) || 0
+        });
+        $("pitMonthlyTax").textContent = fmtVnd(pit.monthlyTax);
+        $("pitNetMonthly").textContent = fmtVnd(pit.netMonthly);
+        $("pitSummarySub").textContent = state.lang === "en"
+          ? `Taxable income: ${fmtVnd(pit.taxableIncome)} · Annual PIT: ${fmtVnd(pit.annualTax)} · Effective rate: ${pit.effectiveRatePct.toFixed(1)}%`
+          : `Thu nhập tính thuế (TNTT): ${fmtVnd(pit.taxableIncome)} · Thuế TNCN năm: ${fmtVnd(pit.annualTax)} · Thuế suất thực tế: ${pit.effectiveRatePct.toFixed(1)}%`;
+
+        $("pitBreakdownBody").innerHTML = pit.breakdown.map((b) => `
+          <tr>
+            <td>${escapeHtml(state.lang === "en" ? b.labelEn : b.labelVi)}</td>
+            <td class="num">${(b.rate * 100).toFixed(0)}%</td>
+            <td class="num">${fmtVnd(b.slice)}</td>
+            <td class="num"><strong>${fmtVnd(b.tax)}</strong></td>
+          </tr>
+        `).join("");
+
+        renderPrintReport();
+      }
+
+      function renderPrintReport() {
+        const isEn = state.lang === "en";
+        const sku = C.calculateSku(readSkuForm());
+        const summary = C.summarizeCatalog(loadSkus());
+        const hkd = C.calculateHkdTax2026({
+          shopee: parseFloat($("revShopee").value) || 0,
+          tiktok: parseFloat($("revTiktok").value) || 0,
+          fbZalo: parseFloat($("revFbZalo").value) || 0,
+          offline: parseFloat($("revOffline").value) || 0,
+          sector: $("hkdSector").value,
+          accountingMethod: $("hkdMethod").value
+        });
+        const pit = C.calculatePit2026({
+          grossMonthly: parseFloat($("pitGross").value) || 0,
+          dependents: parseInt($("pitDeps").value, 10) || 0,
+          mandatoryInsurance: parseFloat($("pitIns").value) || 0
+        });
+
+        $("printReport").innerHTML = `
+          <h1 style="margin:0 0 4px; color:var(--accent); font-size:20px;">${isEn ? "ShopMargin &amp; HKD Tax Pro 2026 — A4 Summary Report" : "ShopMargin &amp; Thuế HKD Pro 2026 — Báo cáo Tổng hợp A4"}</h1>
+          <div style="font-size:11px; color:#64748b; margin-bottom:12px;">${isEn ? "Generated" : "Ngày xuất"}: ${new Date().toISOString().slice(0, 10)}</div>
+
+          <div class="print-section">
+            <h2 style="font-size:14px; margin:8px 0 4px;">${isEn ? "1. Active SKU Analysis" : "1. Phân tích SKU Hiện tại"} (${escapeHtml(sku.input.skuCode)} — ${escapeHtml(sku.input.skuName)})</h2>
+            <table>
+              <tr>
+                <th>${isEn ? "Selling Price" : "Giá bán"}</th>
+                <th>${isEn ? "Net Rev" : "Doanh thu ròng"}</th>
+                <th>${isEn ? "Fees+Tax 1.5%" : "Phí+Thuế 1.5%"}</th>
+                <th>${isEn ? "Delivered Profit" : "Lãi giao thành công"}</th>
+                <th>${isEn ? "Return Loss" : "Lỗ hoàn hàng"}</th>
+                <th>${isEn ? "Expected Profit" : "Lãi kỳ vọng"}</th>
+                <th>${isEn ? "BE ROAS" : "ROAS hòa vốn"}</th>
+              </tr>
+              <tr>
+                <td>${fmtVnd(sku.input.price)}</td><td>${fmtVnd(sku.netRev)}</td><td>${fmtVnd(sku.feesAndTax)}</td>
+                <td>${fmtVnd(sku.profitIfDelivered)}</td><td>${fmtVnd(sku.profitIfReturned)}</td>
+                <td><strong>${fmtVnd(sku.expectedProfit)}</strong></td><td>${escapeHtml(sku.breakEvenRoasDisplay)}</td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="print-section">
+            <h2 style="font-size:14px; margin:8px 0 4px;">${isEn ? `2. Multi-SKU Catalog (${summary.count} SKUs · Monthly Profit: ${fmtVnd(summary.totalMonthlyProfit)})` : `2. Danh mục Đa SKU (${summary.count} SKU · Lãi/Tháng: ${fmtVnd(summary.totalMonthlyProfit)})`}</h2>
+            <table>
+              <tr>
+                <th>SKU</th>
+                <th>${isEn ? "Name" : "Tên sản phẩm"}</th>
+                <th>${isEn ? "Channel" : "Kênh"}</th>
+                <th>${isEn ? "Price" : "Giá bán"}</th>
+                <th>${isEn ? "Profit/Order" : "Lãi/Đơn"}</th>
+                <th>${isEn ? "BE ROAS" : "ROAS HV"}</th>
+                <th>${isEn ? "Orders/Mo" : "Đơn/Tháng"}</th>
+                <th>${isEn ? "Profit/Mo" : "Lãi/Tháng"}</th>
+              </tr>
+              ${summary.items.map(({ calc }) => `
+                <tr>
+                  <td>${escapeHtml(calc.input.skuCode)}</td><td>${escapeHtml(calc.input.skuName)}</td><td>${escapeHtml(calc.input.platform)}</td>
+                  <td>${fmtVnd(calc.input.price)}</td><td>${fmtVnd(calc.expectedProfit)}</td><td>${escapeHtml(calc.breakEvenRoasDisplay)}</td>
+                  <td>${calc.input.monthlyOrders}</td><td>${fmtVnd(calc.expectedMonthlyProfit)}</td>
+                </tr>
+              `).join("") || `<tr><td colspan="8">${isEn ? "No SKUs saved in catalog." : "Chưa có SKU nào trong danh mục."}</td></tr>`}
+            </table>
+          </div>
+
+          <div class="print-section">
+            <h2 style="font-size:14px; margin:8px 0 4px;">${isEn ? "3. 2026 VN HKD Tax &amp; 5-Bracket PIT Estimate" : "3. Ước tính Thuế HKD 2026 &amp; TNCN 5 Bậc"}</h2>
+            <table>
+              <tr>
+                <th>${isEn ? "2026 Total Revenue" : "Tổng doanh thu 2026"}</th>
+                <th>${isEn ? "Status" : "Trạng thái"}</th>
+                <th>${isEn ? "Mandatory Book" : "Sổ bắt buộc"}</th>
+                <th>${isEn ? "1.5% Withheld" : "Thuế sàn giữ 1.5%"}</th>
+                <th>${isEn ? "Est. Total Tax" : "Ước tính tổng thuế"}</th>
+                <th>${isEn ? "Est. Refund / Payable" : "Hoàn thuế / Nộp thêm"}</th>
+                <th>${isEn ? "Monthly PIT (5-Bracket)" : "TNCN tháng (5 bậc)"}</th>
+              </tr>
+              <tr>
+                <td>${fmtVnd(hkd.totalRevenue)}</td>
+                <td>${hkd.isExempt ? (isEn ? "Exempt (<= 1B)" : "Miễn thuế (<= 1 tỷ)") : (isEn ? "Taxable (> 1B)" : "Chịu thuế (> 1 tỷ)")}</td>
+                <td>${escapeHtml(hkd.mandatoryBook)}</td>
+                <td>${fmtVnd(hkd.platformWithheldTax)}</td>
+                <td>${fmtVnd(hkd.estimatedTotalTax)}</td>
+                <td>${isEn ? "Refund" : "Hoàn"}: ${fmtVnd(hkd.estimatedRefundableTax)} / ${isEn ? "Payable" : "Nộp thêm"}: ${fmtVnd(hkd.remainingTaxPayable)}</td>
+                <td>${fmtVnd(pit.monthlyTax)}</td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="disclaimer-banner">
+            <strong>Lưu ý pháp lý (VI):</strong> Công cụ ước tính tham khảo theo quy định năm 2026 — không thay thế tư vấn pháp lý hoặc thuế chính thức. Vui lòng xác nhận tại thuedientu.gdt.gov.vn hoặc eTax Mobile.<br />
+            <strong>Legal Disclaimer (EN):</strong> Reference estimation tool — not legal/tax advice; confirm official filings on thuedientu.gdt.gov.vn / eTax Mobile.
+          </div>
+        `;
+      }
+
+      const DEFAULT_SKU_NAME_VI = "Áo thun Cotton Oversize 2026";
+      const DEFAULT_SKU_NAME_EN = "Oversized Cotton T-Shirt 2026";
+
+      function applyLanguage(lang, persist = true) {
+        state.lang = lang === "en" ? "en" : "vi";
+        const dict = C.I18N[state.lang];
+        document.documentElement.lang = state.lang;
+        document.title = dict.pageTitle;
+        $("langSelect").value = state.lang;
+        $("subtitle").textContent = dict.subtitle;
+        const skuNameInput = $("skuName");
+        if (skuNameInput) {
+          const curVal = skuNameInput.value.trim();
+          if (curVal === DEFAULT_SKU_NAME_VI || curVal === DEFAULT_SKU_NAME_EN) {
+            skuNameInput.value = state.lang === "en" ? DEFAULT_SKU_NAME_EN : DEFAULT_SKU_NAME_VI;
+          }
+        }
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const k = el.getAttribute("data-i18n");
+          if (k && C.hasOwn(dict, k) && typeof dict[k] === "string") el.textContent = dict[k];
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+          const k = el.getAttribute("data-i18n-placeholder");
+          if (k && C.hasOwn(dict, k) && typeof dict[k] === "string") el.setAttribute("placeholder", dict[k]);
+        });
+        if (persist) savePrefs();
+        renderPresetSelect();
+        renderSkuLive();
+        renderCatalog();
+        renderTaxLive();
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-tab") === tabName));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${tabName}`));
+      }
+
+      function init() {
+        const prefs = loadPrefs();
+        state.lang = prefs.lang;
+        state.theme = prefs.theme;
+        document.body.setAttribute("data-theme", state.theme);
+        $("themeSelect").value = state.theme;
+
+        renderPresetSelect();
+        applyLanguage(state.lang, false);
+
+        // Tabs
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+        });
+
+        // Preset selector
+        $("presetSelect").addEventListener("change", (e) => applyPreset(e.target.value));
+
+        // Tab 1 live recalculation
+        [
+          "skuCode", "skuName", "skuPlatform", "price", "voucherShop", "cogs",
+          "commissionPct", "paymentFeePct", "serviceFeePct", "affiliatePct",
+          "taxWithholdPct", "fixedOrderFee", "packCost", "adsPerOrder",
+          "monthlyOrders", "returnRatePct", "reverseShipCost", "damagedReturnPct",
+          "targetMarginPct", "solverBasis"
+        ].forEach((id) => {
+          const el = $(id);
+          el.addEventListener(el.tagName === "SELECT" ? "change" : "input", renderSkuLive);
+        });
+
+        $("btnApplySolvedPrice").addEventListener("click", () => {
+          if (state.lastSolvedRoundedPrice !== null) {
+            $("price").value = state.lastSolvedRoundedPrice;
+            renderSkuLive();
+            showToast(C.I18N[state.lang].toastAppliedPrice);
+          }
+        });
+
+        $("btnSaveSku").addEventListener("click", () => {
+          const sku = readSkuForm();
+          const skus = loadSkus();
+          const res = C.mergeSkus(skus, [sku], "merge");
+          saveSkus(res.skus);
+          showToast(C.I18N[state.lang].toastSavedSku);
+        });
+
+        // Tab 2 Catalog controls
+        $("skuSearch").addEventListener("input", renderCatalog);
+        $("filterLossOnly").addEventListener("change", renderCatalog);
+        $("btnLoadSamples").addEventListener("click", () => {
+          const res = C.mergeSkus(loadSkus(), SAMPLE_SKUS, "merge");
+          saveSkus(res.skus);
+          showToast(C.I18N[state.lang].toastLoadedSamples);
+        });
+
+        $("catalogBody").addEventListener("click", (e) => {
+          const skus = loadSkus();
+          const dict = C.I18N[state.lang];
+          const editIdx = e.target.getAttribute("data-edit-sku");
+          const delIdx = e.target.getAttribute("data-del-sku");
+          if (editIdx !== null) {
+            const idx = Number(editIdx);
+            if (Number.isInteger(idx) && idx >= 0 && idx < skus.length) {
+              fillSkuForm(skus[idx]);
+              switchTab("sku");
+            }
+          } else if (delIdx !== null) {
+            const idx = Number(delIdx);
+            if (!Number.isInteger(idx) || idx < 0 || idx >= skus.length) return;
+            const target = skus[idx];
+            openModal({
+              title: dict.modalDelTitle,
+              body: dict.modalDelBody
+                .replace("{code}", () => C.safeStr(target.skuCode, ""))
+                .replace("{name}", () => C.safeStr(target.skuName, "")),
+              actions: [
+                { label: dict.btnCancel, cls: "" },
+                {
+                  label: dict.btnDelete,
+                  cls: "btn-danger",
+                  onClick: () => {
+                    const fresh = loadSkus();
+                    if (idx >= 0 && idx < fresh.length) {
+                      fresh.splice(idx, 1);
+                      saveSkus(fresh);
+                    }
+                    showToast(C.I18N[state.lang].toastDeletedSku);
+                  }
+                }
+              ]
+            });
+          }
+        });
+
+        // CSV Export & Import
+        $("btnExportCsv").addEventListener("click", () => {
+          const skus = loadSkus();
+          const list = skus.length ? skus : [readSkuForm()];
+          const csv = C.exportSkusToCsv(list);
+          downloadBlob(csv, "shopmargin-2026-skus.csv", "text/csv;charset=utf-8;");
+          showToast(C.I18N[state.lang].toastExportCsv);
+        });
+
+        $("importCsvInput").addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = "";
+          if (!file) return;
+          const dict = C.I18N[state.lang];
+          const reader = new FileReader();
+          reader.onload = () => {
+            const imported = C.importSkusFromCsv(C.safeStr(reader.result, ""));
+            if (!imported.length) {
+              showToast(dict.toastImportCsvErr);
+              return;
+            }
+            const res = C.mergeSkus(loadSkus(), imported, "merge");
+            saveSkus(res.skus);
+            showToast(dict.toastImportCsvOk.replace("{count}", String(res.added + res.updated)));
+          };
+          reader.readAsText(file);
+        });
+
+        // JSON Backup & Restore
+        $("btnBackupJson").addEventListener("click", () => {
+          const payload = { version: 2, exportedAt: new Date().toISOString(), skus: loadSkus() };
+          downloadBlob(JSON.stringify(payload, null, 2), "shopmargin-2026-backup.json", "application/json;charset=utf-8;");
+          showToast(C.I18N[state.lang].toastBackupJson);
+        });
+
+        $("importJsonInput").addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = "";
+          if (!file) return;
+          const dict = C.I18N[state.lang];
+          const mode = $("importJsonMode").value;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const checked = C.validateBackupPayload(C.safeStr(reader.result, ""));
+            if (!checked.ok || checked.skus.length === 0) {
+              showToast(checked.error === "empty_skus" ? dict.toastRestoreEmpty : dict.toastRestoreErr);
+              return;
+            }
+            const existing = loadSkus();
+            if (mode === "replace" && existing.length > 0) {
+              openModal({
+                title: dict.modalRepTitle,
+                body: dict.modalRepBody
+                  .replace("{existing}", String(existing.length))
+                  .replace("{incoming}", String(checked.skus.length)),
+                actions: [
+                  { label: dict.btnCancel, cls: "" },
+                  {
+                    label: dict.btnConfirm,
+                    cls: "btn-danger",
+                    onClick: () => {
+                      const res = C.mergeSkus(loadSkus(), checked.skus, "replace");
+                      saveSkus(res.skus);
+                      showToast(C.I18N[state.lang].toastRestoreReplace.replace("{count}", String(res.skus.length)));
+                    }
+                  }
+                ]
+              });
+            } else {
+              const res = C.mergeSkus(existing, checked.skus, mode);
+              saveSkus(res.skus);
+              showToast(mode === "replace"
+                ? dict.toastRestoreReplace.replace("{count}", String(res.skus.length))
+                : dict.toastRestoreOk.replace("{added}", String(res.added)).replace("{updated}", String(res.updated)));
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Tab 3 Tax controls
+        ["revShopee", "revTiktok", "revFbZalo", "revOffline", "hkdSector", "hkdMethod", "pitGross", "pitDeps", "pitIns"].forEach((id) => {
+          const el = $(id);
+          el.addEventListener(el.tagName === "SELECT" ? "change" : "input", renderTaxLive);
+        });
+
+        $("btnProjectFromCatalog").addEventListener("click", () => {
+          const summary = C.summarizeCatalog(loadSkus());
+          let shopee = 0, tiktok = 0, direct = 0;
+          summary.items.forEach(({ calc }) => {
+            const annualDelivered = calc.netRev * calc.input.monthlyOrders * 12 * calc.d;
+            if (calc.input.platform === "Shopee") shopee += annualDelivered;
+            else if (calc.input.platform === "TikTok") tiktok += annualDelivered;
+            else direct += annualDelivered;
+          });
+          $("revShopee").value = Math.round(shopee);
+          $("revTiktok").value = Math.round(tiktok);
+          $("revFbZalo").value = Math.round(direct);
+          renderTaxLive();
+          showToast(C.I18N[state.lang].toastProjected);
+        });
+
+        $("confirmModal").addEventListener("click", (e) => { if (e.target === $("confirmModal")) closeModal(); });
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+        $("btnPrint").addEventListener("click", () => { renderPrintReport(); window.print(); });
+        $("langSelect").addEventListener("change", (e) => applyLanguage(e.target.value, true));
+        $("themeSelect").addEventListener("change", (e) => {
+          state.theme = e.target.value;
+          document.body.setAttribute("data-theme", state.theme);
+          savePrefs();
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

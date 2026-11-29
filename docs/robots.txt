@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://baviet0501-cyber.github.io/agent-income-studio/sitemap.xml

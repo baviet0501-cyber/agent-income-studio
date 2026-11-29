@@ -1,0 +1,2951 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freelance Scope Shield Pro — Hợp đồng, Phạm vi &amp; Chống Scope Creep (Offline)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-dark: #3730a3;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --radius: 12px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="emerald"] {
+      --accent: #047857;
+      --accent-soft: #ecfdf5;
+      --accent-dark: #065f46;
+    }
+    [data-theme="mono"] {
+      --accent: #18181b;
+      --accent-soft: #f4f4f5;
+      --accent-dark: #09090b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .brand small {
+      display: block;
+      font-weight: 400;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    .btn-danger { color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover { background: #fef2f2; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .container {
+      max-width: 1360px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 1fr 530px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 18px; font-weight: 700; margin-top: 2px; word-break: break-word; }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .text-ok { color: var(--success); }
+    .text-warn { color: var(--warning); }
+    .text-danger { color: var(--danger); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .inline-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin: 0;
+      cursor: pointer;
+    }
+    .inline-check input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table.edit-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      min-width: 520px;
+    }
+    table.edit-table th {
+      text-align: left;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.edit-table td {
+      padding: 6px 4px;
+      vertical-align: top;
+    }
+    .alert-bar {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .alert-ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .alert-err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+    .cr-summary {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      font-size: 12px;
+    }
+    .cr-metric strong { display: block; font-size: 15px; color: var(--accent); margin-top: 2px; }
+    .addendum-pre {
+      margin: 10px 0 0;
+      padding: 12px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-draft { background: #e2e8f0; color: #334155; }
+    .pill-sent { background: #fef3c7; color: #92400e; }
+    .pill-signed { background: #dcfce7; color: #166534; }
+    .pill-completed { background: var(--accent-soft); color: var(--accent-dark); }
+
+    /* Live A4 Agreement Paper */
+    .paper-wrap { position: sticky; top: 76px; }
+    .paper {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      color: #0f172a;
+      font-size: 13px;
+    }
+    .paper-header {
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .paper-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+    .paper-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .paper-section {
+      margin-bottom: 14px;
+    }
+    .paper-section h3 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 3px;
+    }
+    .parties-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    table.paper-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    table.paper-table th {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      text-align: left;
+      padding: 7px 8px;
+    }
+    table.paper-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    .num { text-align: right !important; white-space: nowrap; }
+    .clause-list {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+    .clause-list li { margin-bottom: 4px; }
+    .paper-signatures {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .sig-box { min-height: 82px; display: flex; flex-direction: column; justify-content: space-between; }
+    .sig-line { border-top: 1px solid #cbd5e1; padding-top: 5px; font-weight: 700; margin-top: 38px; }
+    .disclaimer-box {
+      margin-top: 14px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 11px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 60;
+      max-width: 360px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+    }
+    .toast.show { opacity: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .modal-card h3 { margin: 0 0 8px; font-size: 16px; }
+    .modal-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); white-space: pre-line; }
+    .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+    @media (max-width: 640px) {
+      .grid-2, .grid-3, .stats-bar, .cr-summary, .parties-grid, .paper-signatures {
+        grid-template-columns: 1fr;
+      }
+      .history-item { flex-direction: column; align-items: flex-start; }
+      .paper { padding: 18px; }
+      .topbar { padding: 10px 12px; }
+    }
+
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+    @media print {
+      html, body {
+        background: #fff !important;
+        color: #0f172a !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      * {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .topbar, .editor-col, .no-print, .toast, .modal-backdrop {
+        display: none !important;
+      }
+      .container {
+        display: block;
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+      }
+      .paper-wrap { position: static; }
+      .paper {
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 0;
+        width: 100%;
+      }
+      table.paper-table thead { display: table-header-group; }
+      .paper-header, .parties-grid, .paper-signatures, .disclaimer-box, table.paper-table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body data-theme="indigo">
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="brand-badge">SS</div>
+      <div>
+        Freelance Scope Shield Pro
+        <small id="subtitle">Tạo Hợp đồng, Phạm vi Công việc &amp; Chống Scope Creep — 100% Offline</small>
+      </div>
+    </div>
+    <div class="toolbar">
+      <select id="langSelect" aria-label="UI Language">
+        <option value="vi">Tiếng Việt</option>
+        <option value="en">English</option>
+      </select>
+      <select id="contractLangMode" aria-label="Contract Output Language">
+        <option value="vi" data-i18n="optDocVi">HĐ: Tiếng Việt</option>
+        <option value="en" data-i18n="optDocEn">HĐ: English</option>
+        <option value="bilingual" data-i18n="optDocBi">HĐ: Song ngữ VI+EN</option>
+      </select>
+      <select id="themeSelect" aria-label="Theme">
+        <option value="indigo" data-i18n="themeIndigo">Indigo Pro</option>
+        <option value="emerald" data-i18n="themeEmerald">Emerald Shield</option>
+        <option value="mono" data-i18n="themeMono">Minimal Mono</option>
+      </select>
+      <button type="button" class="btn" id="btnNew" data-i18n="btnNew">+ Dự án mới</button>
+      <button type="button" class="btn" id="btnSave" data-i18n="btnSave">Lưu dự án</button>
+      <button type="button" class="btn" id="btnCopy" data-i18n="btnCopy">Sao chép hợp đồng</button>
+      <button type="button" class="btn" id="btnExportMd" data-i18n="btnExportMd">Xuất .MD</button>
+      <button type="button" class="btn" id="btnBackup" data-i18n="btnBackup">Sao lưu JSON</button>
+      <button type="button" class="btn btn-primary" id="btnPrint" data-i18n="btnPrint">In / Lưu PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="editor-col no-print">
+      <div class="stats-bar">
+        <div class="stat-box">
+          <div class="stat-label" data-i18n="statRevisedValue">Tổng giá trị sau điều chỉnh</div>
+          <div class="stat-value" id="statRevisedValue">0 ₫</div>
+          <div class="stat-sub" id="statRevisedSub"></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" data-i18n="statMilestone">Tiến độ thanh toán (100%)</div>
+          <div class="stat-value" id="statMilestone">100%</div>
+          <div class="stat-sub" id="statMilestoneSub"></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" data-i18n="statProtection">Điểm bảo vệ phạm vi</div>
+          <div class="stat-value" id="statProtection">6/6</div>
+          <div class="stat-sub" id="statProtectionSub"></div>
+        </div>
+      </div>
+
+      <!-- Card 1: Project & Parties -->
+      <div class="card">
+        <h2 data-i18n="sec1">1. Thông tin Dự án &amp; Các bên</h2>
+        <div class="preset-strip">
+          <span style="font-size:12px; font-weight:600; color:var(--muted);" data-i18n="lblPresets">Mẫu nhanh:</span>
+          <button type="button" class="btn btn-sm" data-preset="web" data-i18n="presetWeb">Web / Landing Page</button>
+          <button type="button" class="btn btn-sm" data-preset="uiux" data-i18n="presetUiUx">UI/UX Design</button>
+          <button type="button" class="btn btn-sm" data-preset="sheets" data-i18n="presetSheets">Google Sheets / Automation</button>
+          <button type="button" class="btn btn-sm" data-preset="content" data-i18n="presetContent">Content / Marketing</button>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label for="projectId" data-i18n="lblProjectId">Mã hợp đồng (SOW)</label>
+            <input type="text" id="projectId" />
+          </div>
+          <div>
+            <label for="currency" data-i18n="lblCurrency">Tiền tệ</label>
+            <select id="currency">
+              <option value="VND">VND (₫)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+            </select>
+          </div>
+          <div>
+            <label for="status" data-i18n="lblStatus">Trạng thái</label>
+            <select id="status">
+              <option value="draft" data-i18n="stDraft">Bản nháp</option>
+              <option value="sent" data-i18n="stSent">Đã gửi khách</option>
+              <option value="signed" data-i18n="stSigned">Đã ký duyệt</option>
+              <option value="completed" data-i18n="stCompleted">Hoàn thành</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top:10px">
+          <div style="grid-column: span 1;">
+            <label for="projectTitle" data-i18n="lblProjectTitle">Tên dự án</label>
+            <input type="text" id="projectTitle" data-i18n-placeholder="phProjectTitle" placeholder="VD: Thiết kế & Xây dựng Website Bán Hàng" />
+          </div>
+          <div>
+            <label for="startDate" data-i18n="lblStartDate">Ngày bắt đầu</label>
+            <input type="date" id="startDate" />
+          </div>
+          <div>
+            <label for="endDate" data-i18n="lblEndDate">Hạn bàn giao dự kiến</label>
+            <input type="date" id="endDate" />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:10px">
+          <div>
+            <label for="providerName" data-i18n="lblProviderName">Bên cung cấp (Freelancer / Studio)</label>
+            <input type="text" id="providerName" data-i18n-placeholder="phProviderName" placeholder="VD: Nguyễn Văn A Studio" />
+            <label for="providerContact" style="margin-top:8px" data-i18n="lblProviderContact">Liên hệ Freelancer</label>
+            <textarea id="providerContact" rows="2" data-i18n-placeholder="phProviderContact" placeholder="email@domain.com | SĐT | Địa chỉ"></textarea>
+          </div>
+          <div>
+            <label for="clientName" data-i18n="lblClientName">Khách hàng / Công ty (Bên A)</label>
+            <input type="text" id="clientName" data-i18n-placeholder="phClientName" placeholder="VD: Công ty TNHH ABC" />
+            <label for="clientContact" style="margin-top:8px" data-i18n="lblClientContact">Liên hệ Khách hàng</label>
+            <textarea id="clientContact" rows="2" data-i18n-placeholder="phClientContact" placeholder="client@company.com | MST | Địa chỉ"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Deliverables & Acceptance Criteria -->
+      <div class="card">
+        <h2>
+          <span data-i18n="sec2">2. Hạng mục Bàn giao &amp; Tiêu chí Nghiệm thu</span>
+          <button type="button" class="btn btn-sm btn-primary" id="btnAddDeliverable" data-i18n="btnAddDeliverable">+ Thêm hạng mục</button>
+        </h2>
+        <div class="table-wrap">
+          <table class="edit-table">
+            <thead>
+              <tr>
+                <th style="width:28%" data-i18n="thDelTitle">Hạng mục</th>
+                <th style="width:32%" data-i18n="thDelDesc">Mô tả chi tiết</th>
+                <th style="width:32%" data-i18n="thDelAcc">Tiêu chí nghiệm thu</th>
+                <th style="width:8%"></th>
+              </tr>
+            </thead>
+            <tbody id="deliverablesBody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px">
+          <label for="exclusions" data-i18n="lblExclusions">Các hạng mục NGOÀI PHẠM VI (Out-of-Scope Exclusions)</label>
+          <textarea id="exclusions" rows="2" data-i18n-placeholder="phExclusions" placeholder="VD: Không bao gồm chi phí domain/hosting, viết nội dung chuẩn SEO ngoài 5 trang, quay dựng video..."></textarea>
+        </div>
+        <div class="grid-2" style="margin-top:10px">
+          <div>
+            <label for="signoffDays" data-i18n="lblSignoffDays">Thời hạn phản hồi nghiệm thu tự động (ngày làm việc)</label>
+            <input type="number" id="signoffDays" min="1" max="30" value="5" />
+          </div>
+          <div>
+            <label for="warrantyDays" data-i18n="lblWarrantyDays">Bảo hành sửa lỗi sau bàn giao (ngày)</label>
+            <input type="number" id="warrantyDays" min="0" max="90" value="14" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Multi-Milestone Payment Schedule -->
+      <div class="card">
+        <h2>
+          <span data-i18n="sec3">3. Tiến độ Thanh toán nhiều đợt (Tổng = 100%)</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-sm" id="btnAutoBalance" data-i18n="btnAutoBalance">Tự cân bằng đợt cuối</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnAddMilestone" data-i18n="btnAddMilestone">+ Thêm đợt</button>
+          </div>
+        </h2>
+        <div class="grid-2">
+          <div>
+            <label for="baseBudget" data-i18n="lblBaseBudget">Ngân sách cơ bản (Base Budget)</label>
+            <input type="number" id="baseBudget" min="0" step="10000" value="10000000" />
+          </div>
+          <div>
+            <label for="paymentInstructions" data-i18n="lblPaymentInstructions">Hướng dẫn thanh toán (tùy chọn — nhập STK của bạn)</label>
+            <input type="text" id="paymentInstructions" data-i18n-placeholder="phPaymentInstructions" placeholder="Ngân hàng / STK / PayPal / Wise của bạn" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="edit-table">
+            <thead>
+              <tr>
+                <th style="width:24%" data-i18n="thMsName">Tên đợt</th>
+                <th style="width:30%" data-i18n="thMsTrigger">Điều kiện thanh toán</th>
+                <th style="width:12%" data-i18n="thMsPct">%</th>
+                <th style="width:12%" data-i18n="thMsDue">Hạn (ngày)</th>
+                <th style="width:16%" class="num" data-i18n="thMsAmt">Số tiền</th>
+                <th style="width:6%"></th>
+              </tr>
+            </thead>
+            <tbody id="milestonesBody"></tbody>
+          </table>
+        </div>
+        <div id="milestoneAlert" class="alert-bar alert-ok"></div>
+      </div>
+
+      <!-- Card 4: Protective Clauses -->
+      <div class="card">
+        <h2 data-i18n="sec4">4. Điều khoản Bảo vệ (Sửa đổi, Trễ hạn, Kill-Fee, Bản quyền IP)</h2>
+        <div class="grid-3">
+          <div>
+            <label for="revisionCap" data-i18n="lblRevisionCap">Số vòng chỉnh sửa miễn phí</label>
+            <input type="number" id="revisionCap" min="0" max="20" value="2" />
+          </div>
+          <div>
+            <label for="extraRevisionFee" data-i18n="lblExtraRevisionFee">Phí mỗi vòng chỉnh sửa thêm</label>
+            <input type="number" id="extraRevisionFee" min="0" step="10000" value="800000" />
+          </div>
+          <div>
+            <label for="hourlyRate" data-i18n="lblHourlyRate">Đơn giá phát sinh ngoài phạm vi (/giờ)</label>
+            <input type="number" id="hourlyRate" min="0" step="10000" value="400000" />
+          </div>
+          <div>
+            <label for="minChangeBlockHours" data-i18n="lblMinBlock">Gói phát sinh tối thiểu (giờ)</label>
+            <input type="number" id="minChangeBlockHours" min="0" step="0.5" value="1" />
+          </div>
+          <div>
+            <label for="lateFeePctPerWeek" data-i18n="lblLateFee">Phí chậm thanh toán (%/tuần)</label>
+            <input type="number" id="lateFeePctPerWeek" min="0" max="20" step="0.5" value="2" />
+          </div>
+          <div>
+            <label for="lateGraceDays" data-i18n="lblLateGrace">Ân hạn thanh toán (ngày)</label>
+            <input type="number" id="lateGraceDays" min="0" max="30" value="5" />
+          </div>
+          <div>
+            <label for="killFeePct" data-i18n="lblKillFee">Phí hủy dự án giữa chừng — Kill-Fee (%)</label>
+            <input type="number" id="killFeePct" min="0" max="100" value="25" />
+          </div>
+          <div style="grid-column: span 2;">
+            <label for="ipTransferMode" data-i18n="lblIpMode">Chuyển giao Bản quyền &amp; File gốc (IP Transfer)</label>
+            <select id="ipTransferMode">
+              <option value="strict_full_payment" data-i18n="optIpStrict">Chỉ chuyển giao toàn bộ bản quyền &amp; file gốc sau khi thanh toán 100%</option>
+              <option value="milestone_partial" data-i18n="optIpPartial">Chuyển giao theo từng đợt đã thanh toán hoàn tất</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:16px; margin-top:12px;">
+          <label class="inline-check">
+            <input type="checkbox" id="pauseOnOverdue" checked />
+            <span data-i18n="lblPauseOverdue">Quyền tạm dừng công việc nếu quá hạn thanh toán</span>
+          </label>
+          <label class="inline-check">
+            <input type="checkbox" id="confidentialityEnabled" checked />
+            <span data-i18n="lblNda">Bao gồm điều khoản Bảo mật thông tin (Mutual NDA cơ bản)</span>
+          </label>
+          <label class="inline-check">
+            <input type="checkbox" id="portfolioRight" checked />
+            <span data-i18n="lblPortfolio">Quyền trưng bày sản phẩm trong Portfolio sau khi ra mắt</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Card 5: Scope Creep / Change Request Calculator -->
+      <div class="card">
+        <h2>
+          <span data-i18n="sec5">5. Máy tính Scope Creep &amp; Phụ lục Phát sinh (Change Order)</span>
+          <button type="button" class="btn btn-sm btn-primary" id="btnAddCr" data-i18n="btnAddCr">+ Thêm yêu cầu phát sinh</button>
+        </h2>
+        <div class="table-wrap">
+          <table class="edit-table">
+            <thead>
+              <tr>
+                <th style="width:26%" data-i18n="thCrTitle">Yêu cầu phát sinh</th>
+                <th style="width:14%" data-i18n="thCrType">Cách tính</th>
+                <th style="width:16%" data-i18n="thCrQty">Giờ / Số tiền</th>
+                <th style="width:12%" data-i18n="thCrDays">+Ngày</th>
+                <th style="width:16%" data-i18n="thCrStatus">Trạng thái</th>
+                <th style="width:12%" class="num" data-i18n="thCrCost">Chi phí</th>
+                <th style="width:4%"></th>
+              </tr>
+            </thead>
+            <tbody id="crBody"></tbody>
+          </table>
+        </div>
+        <div class="cr-summary">
+          <div class="cr-metric">
+            <span data-i18n="crTotalCost">Tổng phát sinh (CR)</span>
+            <strong id="crTotalCostVal">0 ₫</strong>
+            <span id="crSplitDetail" style="color:var(--muted);"></span>
+          </div>
+          <div class="cr-metric">
+            <span data-i18n="crIncrease">Tăng chi phí / Tổng mới</span>
+            <strong id="crRevisedTotalVal">0 ₫</strong>
+            <span id="crIncreasePctVal" style="color:var(--muted);"></span>
+          </div>
+          <div class="cr-metric">
+            <span data-i18n="crTimeline">Cộng thêm / Hạn mới</span>
+            <strong id="crRevisedDateVal">—</strong>
+            <span id="crAddedDaysVal" style="color:var(--muted);"></span>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-top:10px;">
+          <label class="inline-check">
+            <input type="checkbox" id="includeChangeOrder" checked />
+            <span data-i18n="lblIncludeCr">Gộp Phụ lục Phát sinh vào bản Hợp đồng PDF / Markdown</span>
+          </label>
+          <button type="button" class="btn btn-sm" id="btnCopyAddendum" data-i18n="btnCopyAddendum">Sao chép Phụ lục phát sinh</button>
+        </div>
+        <pre class="addendum-pre" id="addendumPreview"></pre>
+      </div>
+
+      <!-- Card 6: Project History & Backup -->
+      <div class="card">
+        <h2>
+          <span data-i18n="sec6">6. Lịch sử Dự án (Lưu cục bộ)</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="importMode" aria-label="Import Mode" style="width:auto; padding:5px 8px; font-size:12px;">
+              <option value="merge" data-i18n="optMerge">Khôi phục: Gộp (Merge)</option>
+              <option value="replace" data-i18n="optReplace">Khôi phục: Thay thế toàn bộ</option>
+            </select>
+            <label class="btn btn-sm" style="margin:0; cursor:pointer;">
+              <span data-i18n="btnRestore">Khôi phục JSON</span>
+              <input type="file" id="importJsonInput" accept="application/json" style="display:none" />
+            </label>
+          </div>
+        </h2>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live A4 Printable Agreement -->
+    <aside class="paper-wrap">
+      <div class="paper" id="agreementPaper"></div>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop no-print" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle"></h3>
+      <p id="modalBody"></p>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <div class="toast no-print" id="toast"></div>
+
+  <script id="scopeshield-core">
+    const I18N = {
+      vi: {
+        pageTitle: "Freelance Scope Shield Pro — Hợp đồng, Phạm vi & Chống Scope Creep (Offline)",
+        subtitle: "Tạo Hợp đồng, Phạm vi Công việc & Chống Scope Creep — 100% Offline",
+        optDocVi: "HĐ: Tiếng Việt",
+        optDocEn: "HĐ: English",
+        optDocBi: "HĐ: Song ngữ VI+EN",
+        themeIndigo: "Indigo Pro",
+        themeEmerald: "Emerald Shield",
+        themeMono: "Minimal Mono",
+        btnNew: "+ Dự án mới",
+        btnSave: "Lưu dự án",
+        btnCopy: "Sao chép hợp đồng",
+        btnExportMd: "Xuất .MD",
+        btnBackup: "Sao lưu JSON",
+        btnPrint: "In / Lưu PDF",
+        statRevisedValue: "Tổng giá trị sau điều chỉnh",
+        statMilestone: "Tiến độ thanh toán (100%)",
+        statProtection: "Điểm bảo vệ phạm vi",
+        sec1: "1. Thông tin Dự án & Các bên",
+        lblPresets: "Mẫu nhanh:",
+        presetWeb: "Web / Landing Page",
+        presetUiUx: "UI/UX Design",
+        presetSheets: "Google Sheets / Automation",
+        presetContent: "Content / Marketing",
+        lblProjectId: "Mã hợp đồng (SOW)",
+        lblCurrency: "Tiền tệ",
+        lblStatus: "Trạng thái",
+        stDraft: "Bản nháp",
+        stSent: "Đã gửi khách",
+        stSigned: "Đã ký duyệt",
+        stCompleted: "Hoàn thành",
+        lblProjectTitle: "Tên dự án",
+        phProjectTitle: "VD: Thiết kế & Xây dựng Website Bán Hàng",
+        lblStartDate: "Ngày bắt đầu",
+        lblEndDate: "Hạn bàn giao dự kiến",
+        lblProviderName: "Bên cung cấp (Freelancer / Studio)",
+        phProviderName: "VD: Nguyễn Văn A Studio",
+        lblProviderContact: "Liên hệ Freelancer",
+        phProviderContact: "email@domain.com | SĐT | Địa chỉ",
+        lblClientName: "Khách hàng / Công ty (Bên A)",
+        phClientName: "VD: Công ty TNHH ABC",
+        lblClientContact: "Liên hệ Khách hàng",
+        phClientContact: "client@company.com | MST | Địa chỉ",
+        sec2: "2. Hạng mục Bàn giao & Tiêu chí Nghiệm thu",
+        btnAddDeliverable: "+ Thêm hạng mục",
+        thDelTitle: "Hạng mục",
+        thDelDesc: "Mô tả chi tiết",
+        thDelAcc: "Tiêu chí nghiệm thu",
+        lblExclusions: "Các hạng mục NGOÀI PHẠM VI (Out-of-Scope Exclusions)",
+        phExclusions: "VD: Không bao gồm chi phí domain/hosting, viết nội dung ngoài 5 trang, quay dựng video...",
+        lblSignoffDays: "Thời hạn phản hồi nghiệm thu tự động (ngày làm việc)",
+        lblWarrantyDays: "Bảo hành sửa lỗi sau bàn giao (ngày)",
+        sec3: "3. Tiến độ Thanh toán nhiều đợt (Tổng = 100%)",
+        btnAutoBalance: "Tự cân bằng đợt cuối",
+        btnAddMilestone: "+ Thêm đợt",
+        lblBaseBudget: "Ngân sách cơ bản (Base Budget)",
+        lblPaymentInstructions: "Hướng dẫn thanh toán (tùy chọn — nhập STK của bạn)",
+        phPaymentInstructions: "Ngân hàng / STK / PayPal / Wise của bạn",
+        thMsName: "Tên đợt",
+        thMsTrigger: "Điều kiện thanh toán",
+        thMsPct: "%",
+        thMsDue: "Hạn (ngày)",
+        thMsAmt: "Số tiền",
+        sec4: "4. Điều khoản Bảo vệ (Sửa đổi, Trễ hạn, Kill-Fee, Bản quyền IP)",
+        lblRevisionCap: "Số vòng chỉnh sửa miễn phí",
+        lblExtraRevisionFee: "Phí mỗi vòng chỉnh sửa thêm",
+        lblHourlyRate: "Đơn giá phát sinh ngoài phạm vi (/giờ)",
+        lblMinBlock: "Gói phát sinh tối thiểu (giờ)",
+        lblLateFee: "Phí chậm thanh toán (%/tuần)",
+        lblLateGrace: "Ân hạn thanh toán (ngày)",
+        lblKillFee: "Phí hủy dự án giữa chừng — Kill-Fee (%)",
+        lblIpMode: "Chuyển giao Bản quyền & File gốc (IP Transfer)",
+        optIpStrict: "Chỉ chuyển giao toàn bộ bản quyền & file gốc sau khi thanh toán 100%",
+        optIpPartial: "Chuyển giao theo từng đợt đã thanh toán hoàn tất",
+        lblPauseOverdue: "Quyền tạm dừng công việc nếu quá hạn thanh toán",
+        lblNda: "Bao gồm điều khoản Bảo mật thông tin (Mutual NDA cơ bản)",
+        lblPortfolio: "Quyền trưng bày sản phẩm trong Portfolio sau khi ra mắt",
+        sec5: "5. Máy tính Scope Creep & Phụ lục Phát sinh (Change Order)",
+        btnAddCr: "+ Thêm yêu cầu phát sinh",
+        thCrTitle: "Yêu cầu phát sinh",
+        thCrType: "Cách tính",
+        thCrQty: "Giờ / Số tiền",
+        thCrDays: "+Ngày",
+        thCrStatus: "Trạng thái",
+        thCrCost: "Chi phí",
+        optCrHourly: "Theo giờ",
+        optCrFixed: "Trọn gói",
+        optCrProposed: "Đề xuất",
+        optCrApproved: "Đã duyệt",
+        crTotalCost: "Tổng phát sinh (CR)",
+        crIncrease: "Tăng chi phí / Tổng mới",
+        crTimeline: "Cộng thêm / Hạn mới",
+        lblIncludeCr: "Gộp Phụ lục Phát sinh vào bản Hợp đồng PDF / Markdown",
+        btnCopyAddendum: "Sao chép Phụ lục phát sinh",
+        sec6: "6. Lịch sử Dự án (Lưu cục bộ)",
+        optMerge: "Khôi phục: Gộp (Merge)",
+        optReplace: "Khôi phục: Thay thế toàn bộ",
+        btnRestore: "Khôi phục JSON",
+        btnOpen: "Mở",
+        btnDuplicate: "Nhân bản",
+        btnDelete: "Xóa",
+        btnCancel: "Hủy",
+        btnConfirm: "Xác nhận",
+        msValid: "Tổng tỷ lệ thanh toán hợp lệ: 100% — Tổng các đợt khớp tuyệt đối Ngân sách cơ bản.",
+        msInvalidUnder: "Tổng tỷ lệ đang là {total}% (còn thiếu {delta}%). Hãy điều chỉnh hoặc bấm 'Tự cân bằng đợt cuối'.",
+        msInvalidOver: "Tổng tỷ lệ đang là {total}% (vượt quá +{delta}%). Hãy điều chỉnh hoặc bấm 'Tự cân bằng đợt cuối'.",
+        msInvalidRange: "Mỗi đợt thanh toán phải có tỷ lệ hợp lệ từ 0% đến 100% (không âm, không vượt quá 100%).",
+        msStatusOk: "Hợp lệ",
+        msStatusErr: "Cần chỉnh 100%",
+        protSub: "điều khoản bảo vệ đang bật",
+        emptyHistory: "Chưa có dự án nào được lưu. Bấm 'Lưu dự án' để quản lý nhiều hợp đồng.",
+        toastSaved: "Đã lưu dự án vào lịch sử cục bộ!",
+        toastNew: "Đã tạo dự án mới",
+        toastPreset: "Đã áp dụng mẫu dự án!",
+        toastLoaded: "Đã tải dự án",
+        toastDuplicated: "Đã nhân bản sang mã dự án mới",
+        toastDeleted: "Đã xóa dự án",
+        toastBalanced: "Đã tự cân bằng đợt thanh toán cuối về đúng 100%",
+        toastCopied: "Đã sao chép nội dung vào khay nhớ tạm!",
+        toastCopyFailed: "Không thể sao chép tự động — hãy chọn và sao chép thủ công",
+        toastExportMd: "Đã tải file hợp đồng Markdown (.md)",
+        toastBackup: "Đã tải bản sao lưu JSON",
+        toastRestoreOk: "Khôi phục thành công ({added} thêm mới, {updated} cập nhật)!",
+        toastRestoreReplace: "Đã khôi phục (thay thế toàn bộ {count} dự án)!",
+        toastRestoreErr: "File JSON không hợp lệ hoặc thiếu danh sách dự án",
+        modalDeleteTitle: "Xác nhận xóa dự án?",
+        modalDeleteBody: "Bạn có chắc muốn xóa dự án {id} ({title}) khỏi lịch sử cục bộ?",
+        modalReplaceTitle: "Thay thế toàn bộ lịch sử?",
+        modalReplaceBody: "Thao tác này sẽ ghi đè toàn bộ {existing} dự án hiện có bằng {incoming} dự án trong file sao lưu.",
+        disclaimerText: "Lưu ý tham khảo: Tài liệu này là mẫu thỏa thuận phạm vi & dịch vụ giúp minh bạch công việc, không thay thế tư vấn pháp lý chuyên môn.",
+        crApprovedLbl: "Đã duyệt",
+        crProposedLbl: "Đề xuất",
+        daysUnit: "ngày"
+      },
+      en: {
+        pageTitle: "Freelance Scope Shield Pro — Offline Contract, SOW & Scope-Creep Shield",
+        subtitle: "Offline Freelance Contract, Scope of Work & Change-Order Studio",
+        optDocVi: "Contract: Vietnamese",
+        optDocEn: "Contract: English",
+        optDocBi: "Contract: Bilingual VI+EN",
+        themeIndigo: "Indigo Pro",
+        themeEmerald: "Emerald Shield",
+        themeMono: "Minimal Mono",
+        btnNew: "+ New Project",
+        btnSave: "Save Project",
+        btnCopy: "Copy Agreement",
+        btnExportMd: "Export .MD",
+        btnBackup: "Backup JSON",
+        btnPrint: "Print / Save PDF",
+        statRevisedValue: "Revised Contract Value",
+        statMilestone: "Milestone Split (100%)",
+        statProtection: "Scope Protection Score",
+        sec1: "1. Project & Parties",
+        lblPresets: "Quick Presets:",
+        presetWeb: "Web / Landing Page",
+        presetUiUx: "UI/UX Design",
+        presetSheets: "Google Sheets / Automation",
+        presetContent: "Content / Marketing",
+        lblProjectId: "Agreement ID (SOW)",
+        lblCurrency: "Currency",
+        lblStatus: "Status",
+        stDraft: "Draft",
+        stSent: "Sent",
+        stSigned: "Signed",
+        stCompleted: "Completed",
+        lblProjectTitle: "Project Title",
+        phProjectTitle: "e.g., E-Commerce Landing Page & Funnel Build",
+        lblStartDate: "Start Date",
+        lblEndDate: "Target Delivery Date",
+        lblProviderName: "Service Provider (Freelancer / Studio)",
+        phProviderName: "e.g., Alex Morgan Studio",
+        lblProviderContact: "Provider Contact Details",
+        phProviderContact: "email@domain.com | Phone | Address",
+        lblClientName: "Client / Company Name",
+        phClientName: "e.g., Acme Corp LLC",
+        lblClientContact: "Client Contact Details",
+        phClientContact: "client@company.com | Tax ID | Address",
+        sec2: "2. Deliverables & Acceptance Criteria",
+        btnAddDeliverable: "+ Add Deliverable",
+        thDelTitle: "Deliverable",
+        thDelDesc: "Detailed Scope",
+        thDelAcc: "Acceptance Criteria",
+        lblExclusions: "Explicit Out-of-Scope Exclusions",
+        phExclusions: "e.g., Excludes third-party hosting/domain fees, paid stock media, extra pages beyond scope...",
+        lblSignoffDays: "Deemed Acceptance Window (business days)",
+        lblWarrantyDays: "Post-Handover Bug-Fix Warranty (days)",
+        sec3: "3. Multi-Milestone Payment Schedule (Sum = 100%)",
+        btnAutoBalance: "Auto-Balance Last Split",
+        btnAddMilestone: "+ Add Milestone",
+        lblBaseBudget: "Base Project Budget",
+        lblPaymentInstructions: "Payment Instructions (optional — enter your own details)",
+        phPaymentInstructions: "Your Bank / Wire / PayPal / Wise details",
+        thMsName: "Milestone",
+        thMsTrigger: "Trigger / Deliverable",
+        thMsPct: "%",
+        thMsDue: "Due (days)",
+        thMsAmt: "Amount",
+        sec4: "4. Protective Clauses (Revisions, Late Fee, Kill-Fee, IP)",
+        lblRevisionCap: "Included Revision Rounds",
+        lblExtraRevisionFee: "Extra Revision Fee (per round)",
+        lblHourlyRate: "Out-of-Scope Rate (/hour)",
+        lblMinBlock: "Min Change Block (hours)",
+        lblLateFee: "Late Payment Penalty (%/week)",
+        lblLateGrace: "Payment Grace Period (days)",
+        lblKillFee: "Cancellation Kill-Fee (%)",
+        lblIpMode: "Intellectual Property & Source File Transfer",
+        optIpStrict: "Strict transfer of IP & editable source files ONLY upon 100% full payment",
+        optIpPartial: "Milestone transfer upon completed payment per phase",
+        lblPauseOverdue: "Right to pause work if any invoice is overdue",
+        lblNda: "Include basic Mutual Confidentiality (NDA) clause",
+        lblPortfolio: "Portfolio showcase right after public launch",
+        sec5: "5. Scope Creep / Change Request Calculator & Addendum",
+        btnAddCr: "+ Add Change Request",
+        thCrTitle: "Change Request Item",
+        thCrType: "Billing",
+        thCrQty: "Hours / Fixed Amt",
+        thCrDays: "+Days",
+        thCrStatus: "Status",
+        thCrCost: "Cost",
+        optCrHourly: "Hourly",
+        optCrFixed: "Fixed",
+        optCrProposed: "Proposed",
+        optCrApproved: "Approved",
+        crTotalCost: "Total CR Cost",
+        crIncrease: "Cost Delta / Revised Total",
+        crTimeline: "Added Days / Revised Deadline",
+        lblIncludeCr: "Include Change Order Addendum in PDF / Markdown Export",
+        btnCopyAddendum: "Copy Change Order",
+        sec6: "6. Local Project History",
+        optMerge: "Restore Mode: Merge",
+        optReplace: "Restore Mode: Replace All",
+        btnRestore: "Restore JSON",
+        btnOpen: "Open",
+        btnDuplicate: "Duplicate",
+        btnDelete: "Delete",
+        btnCancel: "Cancel",
+        btnConfirm: "Confirm",
+        msValid: "Milestone split valid: 100% — Exact monetary total matches Base Budget.",
+        msInvalidUnder: "Milestones currently sum to {total}% (short by {delta}%). Adjust or click 'Auto-Balance Last Split'.",
+        msInvalidOver: "Milestones currently sum to {total}% (over by +{delta}%). Adjust or click 'Auto-Balance Last Split'.",
+        msInvalidRange: "Each milestone percentage must be a finite number between 0% and 100%.",
+        msStatusOk: "Valid 100%",
+        msStatusErr: "Must equal 100%",
+        protSub: "protective clauses active",
+        emptyHistory: "No saved projects yet. Click 'Save Project' to track multiple agreements.",
+        toastSaved: "Project saved to local history!",
+        toastNew: "Created new project",
+        toastPreset: "Applied project preset!",
+        toastLoaded: "Loaded project",
+        toastDuplicated: "Duplicated to a fresh Agreement ID",
+        toastDeleted: "Deleted project",
+        toastBalanced: "Auto-balanced last milestone to 100%",
+        toastCopied: "Copied text to clipboard!",
+        toastCopyFailed: "Automatic copy blocked — please copy manually",
+        toastExportMd: "Exported Markdown agreement (.md)",
+        toastBackup: "Downloaded JSON backup",
+        toastRestoreOk: "Restored backup ({added} added, {updated} updated)!",
+        toastRestoreReplace: "Replaced all local history ({count} projects)!",
+        toastRestoreErr: "Invalid JSON file or missing 'projects' array",
+        modalDeleteTitle: "Confirm Project Deletion?",
+        modalDeleteBody: "Delete project {id} ({title}) from local history? This cannot be undone.",
+        modalReplaceTitle: "Replace All Local Projects?",
+        modalReplaceBody: "This will overwrite all {existing} existing project(s) with {incoming} project(s) from the backup.",
+        disclaimerText: "Reference template notice: This document helps structure freelance project scope and terms; it is not formal legal advice.",
+        crApprovedLbl: "Approved",
+        crProposedLbl: "Proposed",
+        daysUnit: "days"
+      }
+    };
+
+    const PRESETS = {
+      web: {
+        vi: {
+          projectTitle: "Thiết kế & Xây dựng Website Landing Page Chuyển đổi",
+          baseBudget: 12000000,
+          hourlyRate: 450000,
+          extraRevisionFee: 800000,
+          deliverables: [
+            { title: "Wireframe & UI Responsive (Desktop + Mobile)", description: "Thiết kế 1 trang chính gồm 7 section chuẩn UX/UI", acceptanceCriteria: "Khách hàng duyệt file Figma cuối trước khi lập trình", included: true },
+            { title: "Lập trình Frontend HTML/CSS/JS tối ưu tốc độ", description: "Code sạch, chuẩn SEO cơ bản, form liên hệ/đặt hàng", acceptanceCriteria: "Hiển thị chuẩn trên Chrome/Safari/Mobile, Lighthouse >= 85", included: true },
+            { title: "Bàn giao mã nguồn & Hướng dẫn vận hành", description: "File mã nguồn đóng gói + tài liệu chỉnh sửa nội dung", acceptanceCriteria: "Deploy chạy ổn định trên hosting khách hàng", included: true }
+          ],
+          exclusions: "Không bao gồm chi phí mua tên miền/hosting, viết bài PR/blog mở rộng, mua ảnh/font bản quyền bên thứ ba hoặc tích hợp ERP."
+        },
+        en: {
+          projectTitle: "High-Conversion Marketing Landing Page Design & Build",
+          baseBudget: 1500,
+          hourlyRate: 60,
+          extraRevisionFee: 120,
+          deliverables: [
+            { title: "Responsive UI/UX Design (Desktop + Mobile)", description: "7-section conversion layout in Figma", acceptanceCriteria: "Written client sign-off on Figma prototype prior to build", included: true },
+            { title: "Production Frontend Implementation", description: "Clean responsive build, SEO metadata, lead capture form", acceptanceCriteria: "Cross-browser tested on Chrome/Safari/Mobile", included: true },
+            { title: "Source Handover & Deployment Guide", description: "Packaged source repository and editing SOP", acceptanceCriteria: "Live deployment verified on client hosting", included: true }
+          ],
+          exclusions: "Excludes domain/hosting fees, paid stock licenses, ongoing content writing, and custom backend/CRM integrations."
+        }
+      },
+      uiux: {
+        vi: {
+          projectTitle: "Thiết kế Giao diện UI/UX Ứng dụng Mobile (12 Màn hình)",
+          baseBudget: 15000000,
+          hourlyRate: 500000,
+          extraRevisionFee: 1000000,
+          deliverables: [
+            { title: "User Flow & Wireframe Low-Fidelity", description: "Sơ đồ luồng người dùng cho 12 màn hình cốt lõi", acceptanceCriteria: "Khách hàng xác nhận luồng trước khi thiết kế màu", included: true },
+            { title: "UI System & Prototype tương tác Figma", description: "Style guide (màu, chữ, nút) + 12 màn hình Hi-Fi", acceptanceCriteria: "Link prototype bấm được đầy đủ các trạng thái chính", included: true }
+          ],
+          exclusions: "Không bao gồm lập trình iOS/Android, vẽ minh họa 3D/mascot độc quyền hoặc nghiên cứu phỏng vấn người dùng thực địa."
+        },
+        en: {
+          projectTitle: "Mobile App UI/UX Design System (12 Core Screens)",
+          baseBudget: 2000,
+          hourlyRate: 75,
+          extraRevisionFee: 150,
+          deliverables: [
+            { title: "User Flow & Low-Fidelity Wireframes", description: "Complete flow map covering 12 core user screens", acceptanceCriteria: "Client approval of wireframes prior to visual design", included: true },
+            { title: "Figma Component Kit & Interactive Prototype", description: "Design tokens, reusable components, 12 Hi-Fi screens", acceptanceCriteria: "Clickable Figma prototype ready for developer handoff", included: true }
+          ],
+          exclusions: "Excludes native iOS/Android coding, bespoke 3D illustrations, and paid usability testing recruitment."
+        }
+      },
+      sheets: {
+        vi: {
+          projectTitle: "Thiết kế Hệ thống Google Sheets + Apps Script Tự động hóa",
+          baseBudget: 6000000,
+          hourlyRate: 400000,
+          extraRevisionFee: 500000,
+          deliverables: [
+            { title: "Bảng tính quản trị công thức động (3–5 tab)", description: "Nhập liệu chuẩn hóa, dashboard tổng hợp tự động", acceptanceCriteria: "Công thức chạy chính xác trên dữ liệu mẫu khách hàng", included: true },
+            { title: "Google Apps Script xuất PDF / Drive / Gmail Draft", description: "Menu tùy chỉnh xuất báo cáo 1 bấm và lưu thư mục Drive", acceptanceCriteria: "Chạy thử thành công trên tài khoản Google của khách hàng", included: true }
+          ],
+          exclusions: "Không bao gồm nhập liệu thủ công chứng từ lịch sử quá 50 dòng hoặc bảo trì API bên thứ ba thay đổi chính sách."
+        },
+        en: {
+          projectTitle: "Custom Google Sheets Dashboard & Apps Script Automation",
+          baseBudget: 800,
+          hourlyRate: 55,
+          extraRevisionFee: 90,
+          deliverables: [
+            { title: "Formula-Driven Workbook Architecture (3–5 Tabs)", description: "Validated data tabs and automated KPI summary dashboard", acceptanceCriteria: "Verified against client sample dataset with zero formula errors", included: true },
+            { title: "Apps Script PDF Export & Drive/Gmail Workflow", description: "Custom menu automation with safe draft creation", acceptanceCriteria: "End-to-end test executed in client Google Workspace", included: true }
+          ],
+          exclusions: "Excludes manual historical data migration over 50 rows and third-party SaaS API subscription fees."
+        }
+      },
+      content: {
+        vi: {
+          projectTitle: "Gói Sáng tạo Nội dung & Kịch bản Bán hàng (12 Bài + 4 Video)",
+          baseBudget: 8000000,
+          hourlyRate: 350000,
+          extraRevisionFee: 500000,
+          deliverables: [
+            { title: "Kế hoạch nội dung tháng & 12 bài viết chuẩn thương hiệu", description: "12 bài Facebook/Zalo/Website kèm định hướng hình ảnh", acceptanceCriteria: "Đúng giọng điệu thương hiệu, không trùng lặp nội dung", included: true },
+            { title: "4 kịch bản video ngắn (Reels/TikTok 45–60s)", description: "Hook, lời thoại, gợi ý cảnh quay và CTA rõ ràng", acceptanceCriteria: "Bàn giao file Google Docs đúng lịch từng tuần", included: true }
+          ],
+          exclusions: "Không bao gồm ngân sách chạy quảng cáo, thuê KOL/diễn viên, quay phim hiện trường hoặc trực fanpage ngoài giờ."
+        },
+        en: {
+          projectTitle: "Monthly Brand Content & Short-Form Script Pack",
+          baseBudget: 1000,
+          hourlyRate: 50,
+          extraRevisionFee: 80,
+          deliverables: [
+            { title: "Editorial Calendar & 12 Brand Posts", description: "12 conversion-focused social/blog posts with visual briefs", acceptanceCriteria: "Original copy aligned to approved brand voice", included: true },
+            { title: "4 Short-Form Video Scripts (45–60s)", description: "Hooks, spoken script, shot list, and CTA", acceptanceCriteria: "Delivered on agreed weekly schedule", included: true }
+          ],
+          exclusions: "Excludes paid media ad spend, on-site filming, talent fees, and 24/7 community moderation."
+        }
+      }
+    };
+
+    const hasOwn = (obj, key) =>
+      obj !== null && obj !== undefined &&
+      (typeof key === "string" || typeof key === "number" || typeof key === "symbol") &&
+      Object.prototype.hasOwnProperty.call(obj, key);
+
+    const MAX_SAFE_SEQ = 999999999;
+    const VALID_CURRENCIES = ["VND", "USD", "EUR", "GBP"];
+    const VALID_IP_MODES = ["strict_full_payment", "milestone_partial"];
+    const UNSAFE_PROTO_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+    const CURRENCY_SYMBOLS = Object.assign(Object.create(null), { USD: "$", EUR: "€", GBP: "£", JPY: "¥" });
+    const PROJECT_STRING_FIELDS = [
+      "projectTitle", "startDate", "endDate",
+      "providerName", "providerContact",
+      "clientName", "clientContact",
+      "exclusions", "paymentInstructions", "savedAt"
+    ];
+
+    function safeStr(val, fallback = "") {
+      if (typeof val === "string") return val;
+      if (typeof val === "number" || typeof val === "boolean") return String(val);
+      return fallback;
+    }
+
+    function safeNonNegNum(val, fallback = 0) {
+      if (val === null || val === undefined || typeof val === "boolean") return fallback;
+      if (typeof val === "string" && val.trim() === "") return fallback;
+      if (typeof val !== "number" && typeof val !== "string") return fallback;
+      const n = Number(val);
+      return Number.isFinite(n) && n >= 0 ? (n === 0 ? 0 : n) : fallback;
+    }
+
+    function parseOptionalPosRate(val) {
+      if (typeof val !== "number" && (typeof val !== "string" || val.trim() === "")) return undefined;
+      const r = Number(val);
+      return Number.isFinite(r) && r > 0 ? r : undefined;
+    }
+
+    function parseStrictPct(m) {
+      if (!m || typeof m !== "object" || Array.isArray(m)) {
+        return { valid: false, pct: 0 };
+      }
+      const v = m.pct;
+      if (typeof v === "number") {
+        if (!Number.isFinite(v) || v < 0 || v > 100) {
+          return { valid: false, pct: Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0 };
+        }
+        return { valid: true, pct: v === 0 ? 0 : v };
+      }
+      if (typeof v === "string" && v.trim() !== "") {
+        const n = Number(v);
+        if (!Number.isFinite(n) || n < 0 || n > 100) {
+          return { valid: false, pct: Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0 };
+        }
+        return { valid: true, pct: n === 0 ? 0 : n };
+      }
+      return { valid: false, pct: 0 };
+    }
+
+    function mdCell(val) {
+      return safeStr(val, "")
+        .replace(/\|/g, "\\|")
+        .replace(/\r?\n/g, " ");
+    }
+
+    function sanitizeDeliverable(d) {
+      if (!d || typeof d !== "object" || Array.isArray(d)) {
+        return { title: "", description: "", acceptanceCriteria: "", included: true };
+      }
+      return {
+        title: safeStr(d.title, ""),
+        description: safeStr(d.description, ""),
+        acceptanceCriteria: safeStr(d.acceptanceCriteria, ""),
+        included: d.included !== false
+      };
+    }
+
+    function sanitizeMilestone(m) {
+      if (!m || typeof m !== "object" || Array.isArray(m)) {
+        return { name: "", trigger: "", pct: 0, dueDays: 0 };
+      }
+      const parsed = parseStrictPct(m);
+      return {
+        name: safeStr(m.name, ""),
+        trigger: safeStr(m.trigger, ""),
+        pct: parsed.pct,
+        dueDays: Math.round(safeNonNegNum(m.dueDays, 0))
+      };
+    }
+
+    function sanitizeChangeRequest(cr) {
+      if (!cr || typeof cr !== "object" || Array.isArray(cr)) {
+        return { title: "", type: "hourly", hours: 0, fixedAmount: 0, extraDays: 0, status: "proposed" };
+      }
+      const out = {
+        title: safeStr(cr.title, ""),
+        type: cr.type === "fixed" ? "fixed" : "hourly",
+        hours: safeNonNegNum(cr.hours, 0),
+        fixedAmount: safeNonNegNum(cr.fixedAmount, 0),
+        extraDays: Math.round(safeNonNegNum(cr.extraDays, 0)),
+        status: cr.status === "approved" ? "approved" : "proposed"
+      };
+      const optRate = parseOptionalPosRate(cr.rate);
+      if (optRate !== undefined) out.rate = optRate;
+      return out;
+    }
+
+    function sanitizeProject(p) {
+      const src = p && typeof p === "object" && !Array.isArray(p) ? p : {};
+      const copy = {};
+      for (const k of Object.keys(src)) {
+        if (!UNSAFE_PROTO_KEYS.has(k)) copy[k] = src[k];
+      }
+      copy.projectId = safeStr(src.projectId, "").trim();
+      for (const field of PROJECT_STRING_FIELDS) {
+        if (hasOwn(src, field)) copy[field] = safeStr(src[field], "");
+      }
+      copy.status = ["draft", "sent", "signed", "completed"].includes(src.status) ? src.status : "draft";
+      copy.currency = VALID_CURRENCIES.includes(src.currency) ? src.currency : "VND";
+      copy.ipTransferMode = VALID_IP_MODES.includes(src.ipTransferMode) ? src.ipTransferMode : "strict_full_payment";
+      if (src.deliverables !== undefined) {
+        copy.deliverables = Array.isArray(src.deliverables) ? src.deliverables.map(sanitizeDeliverable) : [];
+      }
+      if (src.milestones !== undefined) {
+        copy.milestones = Array.isArray(src.milestones) ? src.milestones.map(sanitizeMilestone) : [];
+      }
+      if (src.changeRequests !== undefined) {
+        copy.changeRequests = Array.isArray(src.changeRequests) ? src.changeRequests.map(sanitizeChangeRequest) : [];
+      }
+      if (src.baseBudget !== undefined) copy.baseBudget = safeNonNegNum(src.baseBudget, 0);
+      if (src.hourlyRate !== undefined) copy.hourlyRate = safeNonNegNum(src.hourlyRate, 0);
+      if (src.extraRevisionFee !== undefined) copy.extraRevisionFee = safeNonNegNum(src.extraRevisionFee, 0);
+      if (src.signoffDays !== undefined) copy.signoffDays = Math.round(safeNonNegNum(src.signoffDays, 5));
+      if (src.warrantyDays !== undefined) copy.warrantyDays = Math.round(safeNonNegNum(src.warrantyDays, 0));
+      if (src.revisionCap !== undefined) copy.revisionCap = Math.round(safeNonNegNum(src.revisionCap, 0));
+      if (src.minChangeBlockHours !== undefined) copy.minChangeBlockHours = safeNonNegNum(src.minChangeBlockHours, 0);
+      if (src.lateFeePctPerWeek !== undefined) copy.lateFeePctPerWeek = safeNonNegNum(src.lateFeePctPerWeek, 0);
+      if (src.lateGraceDays !== undefined) copy.lateGraceDays = Math.round(safeNonNegNum(src.lateGraceDays, 0));
+      if (src.killFeePct !== undefined) copy.killFeePct = Math.min(100, safeNonNegNum(src.killFeePct, 0));
+      return copy;
+    }
+
+    function getCurrencyScale(currency) {
+      return (currency === "VND" || currency === "JPY") ? 1 : 100;
+    }
+
+    function roundMoney(amount, currency) {
+      const raw = (amount === null || amount === undefined || typeof amount === "boolean" || typeof amount === "object" || typeof amount === "symbol")
+        ? 0
+        : Number(amount);
+      const n = Number.isFinite(raw) ? raw : 0;
+      const scale = getCurrencyScale(currency);
+      if (scale === 1) {
+        const r = Math.round(n);
+        return r === 0 ? 0 : r;
+      }
+      const scaled = n * scale;
+      if (!Number.isFinite(scaled)) return n === 0 ? 0 : n;
+      const r = Math.round(scaled) / scale;
+      return r === 0 ? 0 : r;
+    }
+
+    function formatMoney(amount, currency) {
+      const cur = (typeof currency === "string" && currency.trim()) ? currency.trim() : "VND";
+      const n = roundMoney(amount, cur);
+      if (cur === "VND") return n.toLocaleString("vi-VN") + " ₫";
+      const sym = hasOwn(CURRENCY_SYMBOLS, cur) ? CURRENCY_SYMBOLS[cur] : "";
+      if (cur === "JPY") return sym + n.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      return sym + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function validateMilestones(milestones, baseBudget, currency = "VND") {
+      const list = Array.isArray(milestones) ? milestones : [];
+      const budget = safeNonNegNum(baseBudget, 0);
+      const scale = getCurrencyScale(currency);
+
+      let hasInvalidPct = false;
+      const sanitizedPcts = list.map((m) => {
+        const parsed = parseStrictPct(m);
+        if (!parsed.valid) hasInvalidPct = true;
+        return parsed.pct;
+      });
+
+      const totalPctRaw = sanitizedPcts.reduce((acc, p) => acc + p, 0);
+      const totalPct = Math.round(totalPctRaw * 1e6) / 1e6;
+      const deltaPct = Math.round((totalPctRaw - 100) * 1e6) / 1e6;
+      const isValid = !hasInvalidPct && list.length > 0 && Math.abs(totalPctRaw - 100) < 1e-6;
+
+      let amounts;
+      const totalUnits = Math.round(budget * scale);
+
+      if (isValid && Number.isSafeInteger(totalUnits)) {
+        // Exact integer minor-unit Hamilton (Largest Remainder) allocation
+        // Zero-pct milestones ALWAYS receive 0 units; remainder ties break toward the last positive index.
+        const units = new Array(list.length).fill(0);
+        const posEntries = [];
+        let sumFloor = 0;
+
+        for (let i = 0; i < list.length; i++) {
+          const pct = sanitizedPcts[i];
+          if (pct <= 0) {
+            units[i] = 0;
+            continue;
+          }
+          const q = (totalUnits * pct) / totalPctRaw;
+          const fl = Math.floor(q);
+          units[i] = fl;
+          sumFloor += fl;
+          posEntries.push({ idx: i, rem: q - fl });
+        }
+
+        let leftover = totalUnits - sumFloor;
+        posEntries.sort((a, b) => {
+          if (Math.abs(b.rem - a.rem) > 1e-12) return b.rem - a.rem;
+          return b.idx - a.idx;
+        });
+
+        if (leftover > 0 && posEntries.length > 0) {
+          const pass = Math.min(leftover, posEntries.length);
+          for (let k = 0; k < pass; k++) {
+            units[posEntries[k].idx] += 1;
+          }
+          leftover -= pass;
+          if (leftover > 0) units[posEntries[0].idx] += leftover;
+        } else if (leftover < 0 && posEntries.length > 0) {
+          for (let k = posEntries.length - 1; k >= 0 && leftover < 0; k--) {
+            const idx = posEntries[k].idx;
+            const take = Math.min(units[idx], -leftover);
+            units[idx] -= take;
+            leftover += take;
+          }
+        }
+
+        amounts = units.map((u) => (scale === 1 ? u : u / scale));
+      } else if (isValid) {
+        let lastPosIdx = -1;
+        for (let i = list.length - 1; i >= 0; i--) {
+          if (sanitizedPcts[i] > 0) { lastPosIdx = i; break; }
+        }
+        let running = 0;
+        const roundedBudget = roundMoney(budget, currency);
+        amounts = sanitizedPcts.map((pct, idx) => {
+          if (pct <= 0) return 0;
+          if (idx === lastPosIdx) return Math.max(0, roundMoney(roundedBudget - running, currency));
+          const remaining = Math.max(0, roundMoney(roundedBudget - running, currency));
+          const amt = Math.min(remaining, Math.max(0, roundMoney(roundedBudget * (pct / totalPctRaw), currency)));
+          running = roundMoney(running + amt, currency);
+          return amt;
+        });
+      } else {
+        amounts = sanitizedPcts.map((pct) => {
+          if (pct <= 0) return 0;
+          return Math.max(0, roundMoney(budget * (pct / 100), currency));
+        });
+      }
+
+      const items = list.map((m, idx) => ({
+        name: safeStr(m && typeof m === "object" ? m.name : "", ""),
+        trigger: safeStr(m && typeof m === "object" ? m.trigger : "", ""),
+        pct: sanitizedPcts[idx],
+        dueDays: Math.round(safeNonNegNum(m && typeof m === "object" ? m.dueDays : 0, 0)),
+        amount: amounts[idx]
+      }));
+
+      const sumAmounts = (isValid && Number.isSafeInteger(totalUnits))
+        ? (scale === 1 ? totalUnits : totalUnits / scale)
+        : roundMoney(items.reduce((s, it) => s + it.amount, 0), currency);
+
+      return {
+        totalPct,
+        deltaPct,
+        hasInvalidPct,
+        isValid,
+        items,
+        amounts: items.map((it) => it.amount),
+        sumAmounts
+      };
+    }
+
+    function addCalendarDaysIso(isoDate, extraDays) {
+      if (!isoDate || typeof isoDate !== "string") return "";
+      const m = isoDate.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return "";
+      const y = parseInt(m[1], 10);
+      const mo = parseInt(m[2], 10) - 1;
+      const d = parseInt(m[3], 10);
+      const base = new Date(Date.UTC(y, mo, d));
+      if (
+        Number.isNaN(base.getTime()) ||
+        base.getUTCFullYear() !== y ||
+        base.getUTCMonth() !== mo ||
+        base.getUTCDate() !== d
+      ) {
+        return "";
+      }
+      const addNum = (typeof extraDays === "number" || (typeof extraDays === "string" && extraDays.trim() !== ""))
+        ? Number(extraDays)
+        : 0;
+      const add = Number.isFinite(addNum) ? Math.round(addNum) : 0;
+      const dt = new Date(Date.UTC(y, mo, d + add));
+      if (Number.isNaN(dt.getTime())) return "";
+      const yy = dt.getUTCFullYear();
+      if (yy < 0 || yy > 9999) return "";
+      const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+      const dd = String(dt.getUTCDate()).padStart(2, "0");
+      return `${String(yy).padStart(4, "0")}-${mm}-${dd}`;
+    }
+
+    function calculateChangeRequests(baseBudget, endDateIso, changeItems, defaultHourlyRate = 0, currency = "VND") {
+      const base = safeNonNegNum(baseBudget, 0);
+      const defRate = safeNonNegNum(defaultHourlyRate, 0);
+      const rawList = Array.isArray(changeItems) ? changeItems : [];
+
+      let totalCrCost = 0;
+      let approvedCrCost = 0;
+      let proposedCrCost = 0;
+      let totalCrDays = 0;
+
+      const items = rawList.map((cr) => {
+        const obj = cr && typeof cr === "object" && !Array.isArray(cr) ? cr : {};
+        const type = obj.type === "fixed" ? "fixed" : "hourly";
+        const hours = safeNonNegNum(obj.hours, 0);
+        const optRate = parseOptionalPosRate(obj.rate);
+        const rate = optRate !== undefined ? optRate : defRate;
+        const fixedAmount = safeNonNegNum(obj.fixedAmount, 0);
+        const extraDays = Math.round(safeNonNegNum(obj.extraDays, 0));
+        const status = obj.status === "approved" ? "approved" : "proposed";
+        const cost = roundMoney(type === "fixed" ? fixedAmount : hours * rate, currency);
+
+        totalCrCost = roundMoney(totalCrCost + cost, currency);
+        if (status === "approved") approvedCrCost = roundMoney(approvedCrCost + cost, currency);
+        else proposedCrCost = roundMoney(proposedCrCost + cost, currency);
+        totalCrDays += extraDays;
+
+        return {
+          title: safeStr(obj.title, ""),
+          type,
+          hours,
+          rate,
+          fixedAmount,
+          extraDays,
+          status,
+          cost
+        };
+      });
+
+      const revisedTotal = roundMoney(base + totalCrCost, currency);
+      const rawInc = base > 0 ? (totalCrCost / base) * 100 : 0;
+      const costIncreasePct = Number.isFinite(rawInc) ? Math.round(rawInc * 100) / 100 : 0;
+      const revisedDeadlineIso = endDateIso ? addCalendarDaysIso(endDateIso, totalCrDays) : "";
+
+      return {
+        items,
+        totalCrCost,
+        approvedCrCost,
+        proposedCrCost,
+        totalCrDays,
+        revisedTotal,
+        costIncreasePct,
+        revisedDeadlineIso
+      };
+    }
+
+    function nextProjectId(existingProjects, year, highWaterSeq = 0) {
+      const yr = (Number.isInteger(year) && year >= 1970 && year <= 9999) ? year : new Date().getFullYear();
+      const re = new RegExp(`^SOW-${yr}-(\\d+)$`);
+      const hwNum = (typeof highWaterSeq === "number" || (typeof highWaterSeq === "string" && highWaterSeq.trim() !== ""))
+        ? Number(highWaterSeq)
+        : 0;
+      let maxSeq = (Number.isFinite(hwNum) && hwNum > 0 && hwNum < MAX_SAFE_SEQ) ? Math.floor(hwNum) : 0;
+      const used = new Set();
+      const list = Array.isArray(existingProjects) ? existingProjects : [];
+      for (const p of list) {
+        if (!p || typeof p !== "object" || Array.isArray(p) || typeof p.projectId !== "string") continue;
+        const id = p.projectId.trim();
+        if (!id) continue;
+        used.add(id);
+        const m = id.match(re);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (Number.isSafeInteger(n) && n > maxSeq && n < MAX_SAFE_SEQ) maxSeq = n;
+        }
+      }
+      let nextSeq = maxSeq + 1;
+      let projectId = `SOW-${yr}-${String(nextSeq).padStart(3, "0")}`;
+      while (used.has(projectId)) {
+        nextSeq += 1;
+        projectId = `SOW-${yr}-${String(nextSeq).padStart(3, "0")}`;
+      }
+      return { projectId, nextSeq };
+    }
+
+    function computeProtectionScore(project) {
+      const p = (project && typeof project === "object") ? project : {};
+      const ms = validateMilestones(p.milestones || [], p.baseBudget || 0, p.currency || "VND");
+      const firstPct = ms.items.length ? ms.items[0].pct : 0;
+      const checks = {
+        milestonesBalanced: ms.isValid,
+        depositHealthy: !ms.hasInvalidPct && firstPct >= 30,
+        revisionCapSet: safeNonNegNum(p.revisionCap, 0) >= 1,
+        outOfScopeRateSet: safeNonNegNum(p.hourlyRate, 0) > 0,
+        lateAndKillFeeSet: safeNonNegNum(p.lateFeePctPerWeek, 0) > 0 && safeNonNegNum(p.killFeePct, 0) > 0,
+        strictIpProtection: p.ipTransferMode === "strict_full_payment"
+      };
+      const score = Object.values(checks).filter(Boolean).length;
+      return { score, maxScore: 6, checks };
+    }
+
+    function generateChangeOrderMarkdown(project, lang = "vi") {
+      const p = (project && typeof project === "object") ? project : {};
+      const cur = (typeof p.currency === "string" && p.currency.trim()) ? p.currency.trim() : "VND";
+      const projectId = safeStr(p.projectId, "").trim();
+      const projectTitle = safeStr(p.projectTitle, "");
+      const clientName = safeStr(p.clientName, "");
+      const providerName = safeStr(p.providerName, "");
+      const endDate = safeStr(p.endDate, "");
+      const cr = calculateChangeRequests(p.baseBudget, endDate, p.changeRequests, p.hourlyRate, cur);
+      const isEn = lang === "en";
+      const lines = [];
+      if (isEn) {
+        lines.push(`## APPENDIX A — CHANGE ORDER ADDENDUM (${projectId || "SOW"})`);
+        lines.push(`- **Project:** ${projectTitle || "Untitled Project"}`);
+        lines.push(`- **Client:** ${clientName || "[Client Name]"} | **Provider:** ${providerName || "[Provider Name]"}`);
+        lines.push("");
+        lines.push("| # | Change Request Item | Billing | Added Days | Status | Cost |");
+        lines.push("|---|---|---|---:|---|---:|");
+        if (!cr.items.length) {
+          lines.push("| 1 | *(No change requests recorded)* | — | 0 | — | 0 |");
+        } else {
+          cr.items.forEach((it, i) => {
+            const bill = it.type === "fixed" ? "Fixed" : `${it.hours}h × ${formatMoney(it.rate, cur)}`;
+            lines.push(`| ${i + 1} | ${mdCell(it.title || "Extra scope")} | ${mdCell(bill)} | +${it.extraDays}d | ${mdCell(it.status)} | ${formatMoney(it.cost, cur)} |`);
+          });
+        }
+        lines.push("");
+        lines.push(`- **Base Budget:** ${formatMoney(p.baseBudget, cur)}`);
+        lines.push(`- **Total Change Order Cost:** +${formatMoney(cr.totalCrCost, cur)} (+${cr.costIncreasePct}%)`);
+        lines.push(`- **Revised Total Contract Value:** **${formatMoney(cr.revisedTotal, cur)}**`);
+        lines.push(`- **Timeline Extension:** +${cr.totalCrDays} calendar day(s) → **Revised Deadline:** ${cr.revisedDeadlineIso || endDate || "TBD"}`);
+        lines.push("- **Execution Rule:** Work on out-of-scope items begins only after written approval of this Change Order.");
+      } else {
+        lines.push(`## PHỤ LỤC A — PHỤ LỤC PHÁT SINH PHẠM VI (CHANGE ORDER · ${projectId || "SOW"})`);
+        lines.push(`- **Dự án:** ${projectTitle || "Chưa đặt tên"}`);
+        lines.push(`- **Bên A (Khách hàng):** ${clientName || "[Tên khách hàng]"} | **Bên B (Freelancer):** ${providerName || "[Tên Freelancer]"}`);
+        lines.push("");
+        lines.push("| STT | Yêu cầu phát sinh | Cách tính | +Ngày | Trạng thái | Chi phí |");
+        lines.push("|---|---|---|---:|---|---:|");
+        if (!cr.items.length) {
+          lines.push("| 1 | *(Chưa có yêu cầu phát sinh)* | — | 0 | — | 0 |");
+        } else {
+          cr.items.forEach((it, i) => {
+            const bill = it.type === "fixed" ? "Trọn gói" : `${it.hours}g × ${formatMoney(it.rate, cur)}`;
+            const st = it.status === "approved" ? "Đã duyệt" : "Đề xuất";
+            lines.push(`| ${i + 1} | ${mdCell(it.title || "Hạng mục phát sinh")} | ${mdCell(bill)} | +${it.extraDays} ngày | ${mdCell(st)} | ${formatMoney(it.cost, cur)} |`);
+          });
+        }
+        lines.push("");
+        lines.push(`- **Ngân sách cơ bản:** ${formatMoney(p.baseBudget, cur)}`);
+        lines.push(`- **Tổng chi phí phát sinh:** +${formatMoney(cr.totalCrCost, cur)} (+${cr.costIncreasePct}%)`);
+        lines.push(`- **Tổng giá trị hợp đồng sau điều chỉnh:** **${formatMoney(cr.revisedTotal, cur)}**`);
+        lines.push(`- **Thời gian cộng thêm:** +${cr.totalCrDays} ngày → **Hạn bàn giao mới:** ${cr.revisedDeadlineIso || endDate || "Theo thỏa thuận"}`);
+        lines.push("- **Nguyên tắc triển khai:** Các hạng mục phát sinh chỉ bắt đầu sau khi hai bên xác nhận Phụ lục này bằng văn bản/email.");
+      }
+      return lines.join("\n");
+    }
+
+    function generateSingleLangMarkdown(project, lang, includeChangeOrder) {
+      const p = (project && typeof project === "object") ? project : {};
+      const cur = (typeof p.currency === "string" && p.currency.trim()) ? p.currency.trim() : "VND";
+      const projectId = safeStr(p.projectId, "").trim();
+      const projectTitle = safeStr(p.projectTitle, "");
+      const startDate = safeStr(p.startDate, "");
+      const endDate = safeStr(p.endDate, "");
+      const clientName = safeStr(p.clientName, "");
+      const clientContact = safeStr(p.clientContact, "");
+      const providerName = safeStr(p.providerName, "");
+      const providerContact = safeStr(p.providerContact, "");
+      const exclusions = safeStr(p.exclusions, "");
+      const paymentInstructions = safeStr(p.paymentInstructions, "");
+      const ms = validateMilestones(p.milestones || [], p.baseBudget || 0, cur);
+      const cr = calculateChangeRequests(p.baseBudget, endDate, p.changeRequests, p.hourlyRate, cur);
+      const deliverables = (Array.isArray(p.deliverables) ? p.deliverables : []).filter((d) => d && typeof d === "object" && d.included !== false);
+      const signoffDays = Math.round(safeNonNegNum(p.signoffDays, 5));
+      const warrantyDays = Math.round(safeNonNegNum(p.warrantyDays, 14));
+      const revisionCap = Math.round(safeNonNegNum(p.revisionCap, 2));
+      const minChangeBlockHours = safeNonNegNum(p.minChangeBlockHours, 1);
+      const lateGraceDays = Math.round(safeNonNegNum(p.lateGraceDays, 5));
+      const lateFeePctPerWeek = safeNonNegNum(p.lateFeePctPerWeek, 2);
+      const killFeePct = Math.min(100, safeNonNegNum(p.killFeePct, 25));
+      const isEn = lang === "en";
+      const out = [];
+
+      if (isEn) {
+        out.push(`# FREELANCE SERVICE & SCOPE OF WORK AGREEMENT (${projectId || "SOW"})`);
+        out.push(`> *Reference template notice: Structured scope & service agreement template — not formal legal advice.*`);
+        out.push("");
+        out.push(`- **Project:** ${projectTitle || "Untitled Project"}`);
+        out.push(`- **Schedule:** ${startDate || "TBD"} → ${endDate || "TBD"} (Revised: ${cr.revisedDeadlineIso || endDate || "TBD"})`);
+        out.push(`- **Client (Party A):** ${clientName || "[Client Name]"} ${clientContact ? "— " + clientContact : ""}`);
+        out.push(`- **Provider (Party B):** ${providerName || "[Provider Name]"} ${providerContact ? "— " + providerContact : ""}`);
+        out.push("");
+        out.push("## 1. Scope of Work & Deliverables");
+        out.push("| # | Deliverable | Description | Acceptance Criteria |");
+        out.push("|---|---|---|---|");
+        deliverables.forEach((d, i) => {
+          out.push(`| ${i + 1} | ${mdCell(safeStr(d.title, "") || "—")} | ${mdCell(safeStr(d.description, "") || "—")} | ${mdCell(safeStr(d.acceptanceCriteria, "") || "—")} |`);
+        });
+        out.push("");
+        out.push(`**Explicit Out-of-Scope Exclusions:** ${exclusions || "Any features, pages, or integrations not listed in Section 1."}`);
+        out.push("");
+        out.push("## 2. Acceptance Window & Warranty");
+        out.push(`- Client shall review each deliverable within **${signoffDays} business days**. If no written feedback is received within this period, the deliverable is deemed accepted.`);
+        out.push(`- Post-handover bug-fix warranty: **${warrantyDays} calendar days** for defects strictly within agreed scope.`);
+        out.push("");
+        out.push("## 3. Fees & Multi-Milestone Payment Schedule");
+        out.push(`- **Base Budget:** ${formatMoney(p.baseBudget, cur)} (Split Total: ${ms.totalPct}%)`);
+        out.push("");
+        out.push("| Milestone | Trigger | Split % | Due (Days) | Amount |");
+        out.push("|---|---|---:|---:|---:|");
+        ms.items.forEach((m) => {
+          out.push(`| ${mdCell(m.name)} | ${mdCell(m.trigger)} | ${m.pct}% | ${m.dueDays} | ${formatMoney(m.amount, cur)} |`);
+        });
+        if (paymentInstructions) out.push(`\n**Payment Instructions:** ${paymentInstructions}`);
+        out.push("");
+        out.push("## 4. Revisions, Change Requests & Protective Clauses");
+        out.push(`- **Revision Cap:** Includes up to **${revisionCap} revision round(s)**. Additional rounds are billed at **${formatMoney(p.extraRevisionFee || 0, cur)}/round**.`);
+        out.push(`- **Out-of-Scope Work:** Billed at **${formatMoney(p.hourlyRate || 0, cur)}/hour** (min block ${minChangeBlockHours}h) or fixed Change Order approved in writing before execution.`);
+        out.push(`- **Late Payment:** Invoices overdue beyond **${lateGraceDays} days** incur **${lateFeePctPerWeek}%/week** late fee.${p.pauseOnOverdue !== false ? " Provider reserves the right to suspend work until overdue balances are cleared." : ""}`);
+        out.push(`- **Cancellation / Kill-Fee:** If Client cancels mid-project, all completed milestones/deposits remain non-refundable plus a **${killFeePct}% kill-fee** on the remaining unbilled fee.`);
+        out.push(`- **Intellectual Property (IP):** ${p.ipTransferMode === "strict_full_payment" ? "Full IP rights and editable source files transfer to Client strictly upon 100% full payment of total fees and approved Change Orders." : "IP transfers proportionally per fully paid milestone."}`);
+        if (p.confidentialityEnabled !== false) out.push("- **Confidentiality:** Both parties agree to protect non-public business and technical information shared during the project.");
+        if (p.portfolioRight !== false) out.push("- **Portfolio Right:** Provider may showcase completed work in portfolio after public launch.");
+        if (includeChangeOrder && cr.items.length) {
+          out.push("");
+          out.push(generateChangeOrderMarkdown(p, "en"));
+        }
+        out.push("");
+        out.push("## 5. Signatures");
+        out.push(`- **Client (Party A):** ${clientName || "__________________"} — Signature & Date: __________________`);
+        out.push(`- **Provider (Party B):** ${providerName || "__________________"} — Signature & Date: __________________`);
+      } else {
+        out.push(`# THỎA THUẬN PHẠM VI CÔNG VIỆC & DỊCH VỤ FREELANCE (${projectId || "SOW"})`);
+        out.push(`> *Lưu ý tham khảo: Mẫu thỏa thuận giúp minh bạch phạm vi & điều khoản công việc — không thay thế tư vấn pháp lý chuyên môn.*`);
+        out.push("");
+        out.push(`- **Dự án:** ${projectTitle || "Chưa đặt tên"}`);
+        out.push(`- **Tiến độ:** ${startDate || "Theo thỏa thuận"} → ${endDate || "Theo thỏa thuận"} (Sau điều chỉnh: ${cr.revisedDeadlineIso || endDate || "Theo thỏa thuận"})`);
+        out.push(`- **Bên A (Khách hàng):** ${clientName || "[Tên khách hàng]"} ${clientContact ? "— " + clientContact : ""}`);
+        out.push(`- **Bên B (Freelancer / Studio):** ${providerName || "[Tên Freelancer]"} ${providerContact ? "— " + providerContact : ""}`);
+        out.push("");
+        out.push("## 1. Phạm vi Công việc & Hạng mục Bàn giao");
+        out.push("| STT | Hạng mục | Mô tả chi tiết | Tiêu chí nghiệm thu |");
+        out.push("|---|---|---|---|");
+        deliverables.forEach((d, i) => {
+          out.push(`| ${i + 1} | ${mdCell(safeStr(d.title, "") || "—")} | ${mdCell(safeStr(d.description, "") || "—")} | ${mdCell(safeStr(d.acceptanceCriteria, "") || "—")} |`);
+        });
+        out.push("");
+        out.push(`**Hạng mục NGOÀI PHẠM VI (Exclusions):** ${exclusions || "Mọi tính năng, trang hoặc tích hợp không liệt kê tại Mục 1."}`);
+        out.push("");
+        out.push("## 2. Nghiệm thu & Bảo hành");
+        out.push(`- Bên A phản hồi/nghiệm thu từng đợt trong vòng **${signoffDays} ngày làm việc**. Quá thời hạn trên mà không có phản hồi bằng văn bản, hạng mục được xem là đã nghiệm thu (Deemed Acceptance).`);
+        out.push(`- Bảo hành sửa lỗi kỹ thuật trong phạm vi đã duyệt: **${warrantyDays} ngày** kể từ ngày bàn giao.`);
+        out.push("");
+        out.push("## 3. Phí dịch vụ & Tiến độ Thanh toán");
+        out.push(`- **Ngân sách cơ bản:** ${formatMoney(p.baseBudget, cur)} (Tổng tỷ lệ các đợt: ${ms.totalPct}%)`);
+        out.push("");
+        out.push("| Đợt thanh toán | Điều kiện | Tỷ lệ | Hạn (ngày) | Số tiền |");
+        out.push("|---|---|---:|---:|---:|");
+        ms.items.forEach((m) => {
+          out.push(`| ${mdCell(m.name)} | ${mdCell(m.trigger)} | ${m.pct}% | ${m.dueDays} | ${formatMoney(m.amount, cur)} |`);
+        });
+        if (paymentInstructions) out.push(`\n**Thông tin thanh toán:** ${paymentInstructions}`);
+        out.push("");
+        out.push("## 4. Chỉnh sửa, Phát sinh & Điều khoản Bảo vệ");
+        out.push(`- **Giới hạn chỉnh sửa:** Bao gồm tối đa **${revisionCap} vòng chỉnh sửa**. Các vòng phát sinh thêm tính phí **${formatMoney(p.extraRevisionFee || 0, cur)}/vòng**.`);
+        out.push(`- **Công việc ngoài phạm vi:** Tính theo đơn giá **${formatMoney(p.hourlyRate || 0, cur)}/giờ** (tối thiểu ${minChangeBlockHours} giờ) hoặc báo giá trọn gói qua Phụ lục phát sinh có xác nhận trước khi làm.`);
+        out.push(`- **Chậm thanh toán:** Hóa đơn quá hạn sau **${lateGraceDays} ngày** ân hạn áp dụng phí chậm **${lateFeePctPerWeek}%/tuần**.${p.pauseOnOverdue !== false ? " Bên B có quyền tạm dừng tiến độ cho đến khi khoản quá hạn được thanh toán đủ." : ""}`);
+        out.push(`- **Hủy dự án giữa chừng (Kill-Fee):** Nếu Bên A đơn phương dừng dự án, khoản đặt cọc và các đợt đã hoàn thành không hoàn lại, kèm phí hủy **${killFeePct}%** trên phần giá trị còn lại.`);
+        out.push(`- **Bản quyền & File gốc (IP):** ${p.ipTransferMode === "strict_full_payment" ? "Toàn bộ quyền sở hữu sản phẩm và file gốc chỉnh sửa chỉ được chuyển giao cho Bên A sau khi thanh toán đầy đủ 100% giá trị hợp đồng và các Phụ lục phát sinh đã duyệt." : "Chuyển giao quyền sử dụng tương ứng theo từng đợt thanh toán đã hoàn tất."}`);
+        if (p.confidentialityEnabled !== false) out.push("- **Bảo mật (NDA):** Hai bên cam kết bảo mật thông tin nội bộ, tài khoản và dữ liệu kinh doanh trao đổi trong quá trình hợp tác.");
+        if (p.portfolioRight !== false) out.push("- **Quyền Portfolio:** Bên B được phép trưng bày sản phẩm đã công bố trong hồ sơ năng lực (Portfolio).");
+        if (includeChangeOrder && cr.items.length) {
+          out.push("");
+          out.push(generateChangeOrderMarkdown(p, "vi"));
+        }
+        out.push("");
+        out.push("## 5. Ký xác nhận");
+        out.push(`- **Đại diện Bên A (Khách hàng):** ${clientName || "__________________"} — Ký & ngày: __________________`);
+        out.push(`- **Đại diện Bên B (Freelancer):** ${providerName || "__________________"} — Ký & ngày: __________________`);
+      }
+      return out.join("\n");
+    }
+
+    function generateMarkdownAgreement(project, lang = "vi", includeChangeOrder = true) {
+      if (lang === "bilingual") {
+        return generateSingleLangMarkdown(project, "vi", includeChangeOrder) +
+          "\n\n---\n\n" +
+          generateSingleLangMarkdown(project, "en", includeChangeOrder);
+      }
+      return generateSingleLangMarkdown(project, lang === "en" ? "en" : "vi", includeChangeOrder);
+    }
+
+    function validateBackupPayload(rawInput) {
+      try {
+        const parsed = typeof rawInput === "string" ? JSON.parse(rawInput) : rawInput;
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          return { ok: false, projects: [], error: "invalid_root" };
+        }
+        if (!Array.isArray(parsed.projects)) {
+          return { ok: false, projects: [], error: "missing_projects" };
+        }
+        const cleanProjects = [];
+        const idxById = new Map();
+        for (const p of parsed.projects) {
+          if (!p || typeof p !== "object" || Array.isArray(p) || typeof p.projectId !== "string" || !p.projectId.trim()) {
+            return { ok: false, projects: [], error: "invalid_project_item" };
+          }
+          const clean = sanitizeProject(p);
+          if (idxById.has(clean.projectId)) {
+            cleanProjects[idxById.get(clean.projectId)] = clean;
+          } else {
+            idxById.set(clean.projectId, cleanProjects.length);
+            cleanProjects.push(clean);
+          }
+        }
+        return { ok: true, projects: cleanProjects, error: null };
+      } catch (_) {
+        return { ok: false, projects: [], error: "parse_error" };
+      }
+    }
+
+    function mergeProjects(existing, incoming, mode = "merge") {
+      const incomingRaw = Array.isArray(incoming) ? incoming : [];
+      const dedupedIncoming = [];
+      const incIdxById = new Map();
+      for (const raw of incomingRaw) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw) || typeof raw.projectId !== "string") continue;
+        const pid = raw.projectId.trim();
+        if (!pid) continue;
+        const clean = sanitizeProject({ ...raw, projectId: pid });
+        if (incIdxById.has(pid)) {
+          dedupedIncoming[incIdxById.get(pid)] = clean;
+        } else {
+          incIdxById.set(pid, dedupedIncoming.length);
+          dedupedIncoming.push(clean);
+        }
+      }
+      if (mode === "replace") {
+        return { projects: dedupedIncoming, added: dedupedIncoming.length, updated: 0 };
+      }
+      const existingRaw = Array.isArray(existing) ? existing : [];
+      const cur = [];
+      const curIdxById = new Map();
+      for (const raw of existingRaw) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw) || typeof raw.projectId !== "string") continue;
+        const pid = raw.projectId.trim();
+        if (!pid) continue;
+        const clean = sanitizeProject({ ...raw, projectId: pid });
+        if (curIdxById.has(pid)) {
+          cur[curIdxById.get(pid)] = clean;
+        } else {
+          curIdxById.set(pid, cur.length);
+          cur.push(clean);
+        }
+      }
+      let added = 0;
+      let updated = 0;
+      const toPrepend = [];
+      for (const item of dedupedIncoming) {
+        if (curIdxById.has(item.projectId)) {
+          cur[curIdxById.get(item.projectId)] = item;
+          updated += 1;
+        } else {
+          toPrepend.push(item);
+          added += 1;
+        }
+      }
+      return { projects: [...toPrepend, ...cur], added, updated };
+    }
+
+    const ScopeShieldCore = {
+      I18N,
+      PRESETS,
+      VALID_CURRENCIES,
+      VALID_IP_MODES,
+      MAX_SAFE_SEQ,
+      hasOwn,
+      safeStr,
+      safeNonNegNum,
+      parseOptionalPosRate,
+      parseStrictPct,
+      getCurrencyScale,
+      roundMoney,
+      formatMoney,
+      validateMilestones,
+      calcMilestoneAmounts: validateMilestones,
+      addCalendarDaysIso,
+      calculateChangeRequests,
+      calcChangeRequest: calculateChangeRequests,
+      nextProjectId,
+      computeProtectionScore,
+      generateMarkdownAgreement,
+      renderAgreementText: generateMarkdownAgreement,
+      generateChangeOrderMarkdown,
+      validateBackupPayload,
+      mergeProjects
+    };
+
+    if (typeof globalThis !== "undefined") {
+      globalThis.ScopeShieldCore = ScopeShieldCore;
+      globalThis.__SCOPESHIELD_CORE__ = ScopeShieldCore;
+    }
+    if (typeof module !== "undefined" && module.exports) {
+      module.exports = ScopeShieldCore;
+    }
+  </script>
+
+  <script id="scopeshield-app">
+    (() => {
+      const C = ScopeShieldCore;
+      const PROJECTS_KEY = "scopeshield_pro_v2_projects";
+      const DRAFT_KEY = "scopeshield_pro_v2_draft";
+      const PREFS_KEY = "scopeshield_pro_v2_prefs";
+      const SEQ_PREFIX = "scopeshield_pro_v2_seq_";
+
+      const SAMPLE_DELIVERABLES = {
+        vi: [
+          { title: "Thiết kế giao diện & Wireframe (Desktop + Mobile)", description: "Thiết kế chuẩn UX/UI trên Figma cho toàn bộ trang chính", acceptanceCriteria: "Khách hàng duyệt prototype trước khi lập trình", included: true },
+          { title: "Lập trình & Bàn giao mã nguồn", description: "Hoàn thiện giao diện, tốc độ tải nhanh và form liên hệ", acceptanceCriteria: "Kiểm thử ổn định trên Chrome, Safari và Mobile", included: true }
+        ],
+        en: [
+          { title: "UI/UX Design & Wireframes (Desktop + Mobile)", description: "Figma UX/UI layout covering all core pages", acceptanceCriteria: "Client approves prototype prior to implementation", included: true },
+          { title: "Development & Source Code Handover", description: "Production build, fast load times, and lead/contact form", acceptanceCriteria: "Verified cleanly on Chrome, Safari, and Mobile", included: true }
+        ]
+      };
+
+      const SAMPLE_MILESTONES = {
+        vi: [
+          { name: "Đợt 1 — Đặt cọc khởi động", trigger: "Ngay khi ký thỏa thuận", pct: 40, dueDays: 2 },
+          { name: "Đợt 2 — Nghiệm thu bản Beta", trigger: "Khi duyệt giao diện / bản thử nghiệm", pct: 30, dueDays: 3 },
+          { name: "Đợt 3 — Bàn giao & Chuyển giao IP", trigger: "Hoàn thiện toàn bộ hạng mục", pct: 30, dueDays: 5 }
+        ],
+        en: [
+          { name: "Milestone 1 — Kickoff Deposit", trigger: "Upon agreement signing", pct: 40, dueDays: 2 },
+          { name: "Milestone 2 — Beta Sign-off", trigger: "Upon design / staging approval", pct: 30, dueDays: 3 },
+          { name: "Milestone 3 — Final Handover & IP Transfer", trigger: "Upon completion of all deliverables", pct: 30, dueDays: 5 }
+        ]
+      };
+
+      const SAMPLE_CR_TITLES = {
+        vi: "Thêm trang Bảng giá tương tác + Form báo giá",
+        en: "Add Interactive Pricing Page + Quote Form"
+      };
+
+      const state = {
+        lang: "vi",
+        contractLangMode: "vi",
+        theme: "indigo",
+        deliverables: SAMPLE_DELIVERABLES.vi.map((d) => ({ ...d })),
+        milestones: SAMPLE_MILESTONES.vi.map((m) => ({ ...m })),
+        changeRequests: [
+          { title: SAMPLE_CR_TITLES.vi, type: "hourly", hours: 5, fixedAmount: 0, extraDays: 3, status: "proposed" }
+        ]
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function storageGet(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          return v === null ? fallback : v;
+        } catch (_) { return fallback; }
+      }
+
+      function storageSet(key, value) {
+        try { localStorage.setItem(key, value); return true; }
+        catch (_) { return false; }
+      }
+
+      function escapeHtml(str) {
+        return C.safeStr(str, "").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = $("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+      }
+
+      async function copyTextReliable(text) {
+        const value = C.safeStr(text, "");
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(value);
+            return true;
+          } catch (_) {}
+        }
+        const ta = document.createElement("textarea");
+        ta.value = value;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.left = "-9999px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, value.length);
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function downloadBlob(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function loadPrefs() {
+        try {
+          const p = JSON.parse(storageGet(PREFS_KEY, "{}"));
+          return {
+            lang: p.lang === "en" ? "en" : "vi",
+            contractLangMode: ["vi", "en", "bilingual"].includes(p.contractLangMode) ? p.contractLangMode : (p.lang === "en" ? "en" : "vi"),
+            theme: ["indigo", "emerald", "mono"].includes(p.theme) ? p.theme : "indigo"
+          };
+        } catch (_) {
+          return { lang: "vi", contractLangMode: "vi", theme: "indigo" };
+        }
+      }
+
+      function savePrefs() {
+        storageSet(PREFS_KEY, JSON.stringify({
+          lang: state.lang,
+          contractLangMode: state.contractLangMode,
+          theme: state.theme
+        }));
+      }
+
+      function loadProjects() {
+        try {
+          const arr = JSON.parse(storageGet(PROJECTS_KEY, "[]"));
+          return Array.isArray(arr)
+            ? arr.filter((p) => p && typeof p === "object" && !Array.isArray(p))
+            : [];
+        } catch (_) { return []; }
+      }
+
+      function getHighWater(year) {
+        const n = Number(storageGet(SEQ_PREFIX + year, "0"));
+        return Number.isFinite(n) && n > 0 && n < C.MAX_SAFE_SEQ ? Math.floor(n) : 0;
+      }
+
+      function updateHighWaterFromProjects(projects) {
+        if (!Array.isArray(projects)) return;
+        const re = /^SOW-(\d{4})-(\d+)$/;
+        for (const p of projects) {
+          if (!p || typeof p !== "object" || typeof p.projectId !== "string") continue;
+          const m = p.projectId.trim().match(re);
+          if (m) {
+            const yr = Number(m[1]);
+            const seq = parseInt(m[2], 10);
+            if (Number.isSafeInteger(seq) && seq > getHighWater(yr) && seq < C.MAX_SAFE_SEQ) {
+              storageSet(SEQ_PREFIX + yr, String(seq));
+            }
+          }
+        }
+      }
+
+      function saveProjects(projects) {
+        storageSet(PROJECTS_KEY, JSON.stringify(projects));
+        updateHighWaterFromProjects(projects);
+        renderHistory();
+      }
+
+      function closeModal() { $("confirmModal").classList.remove("open"); }
+      function openModal({ title, body, actions }) {
+        $("modalTitle").textContent = title;
+        $("modalBody").textContent = body;
+        const wrap = $("modalActions");
+        wrap.innerHTML = "";
+        actions.forEach((act) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn " + (act.cls || "");
+          btn.textContent = act.label;
+          btn.addEventListener("click", () => {
+            closeModal();
+            if (typeof act.onClick === "function") act.onClick();
+          });
+          wrap.appendChild(btn);
+        });
+        $("confirmModal").classList.add("open");
+      }
+
+      function safeNonNeg(val, fallback = 0) {
+        return C.safeNonNegNum(val, fallback);
+      }
+
+      function safeStatusKey(status) {
+        return ["draft", "sent", "signed", "completed"].includes(status) ? status : "draft";
+      }
+
+      function getStatusLabel(status, lang) {
+        const dict = C.I18N[lang === "en" ? "en" : "vi"];
+        const map = Object.assign(Object.create(null), {
+          draft: dict.stDraft,
+          sent: dict.stSent,
+          signed: dict.stSigned,
+          completed: dict.stCompleted
+        });
+        return map[safeStatusKey(status)] || dict.stDraft;
+      }
+
+      function getFormData() {
+        const yr = new Date().getFullYear();
+        const fallbackId = C.nextProjectId(loadProjects(), yr, getHighWater(yr)).projectId;
+        const rawCur = $("currency").value;
+        const rawIp = $("ipTransferMode").value;
+        return {
+          projectId: $("projectId").value.trim() || fallbackId,
+          projectTitle: $("projectTitle").value.trim(),
+          currency: C.VALID_CURRENCIES.includes(rawCur) ? rawCur : "VND",
+          status: safeStatusKey($("status").value),
+          startDate: $("startDate").value,
+          endDate: $("endDate").value,
+          providerName: $("providerName").value.trim(),
+          providerContact: $("providerContact").value.trim(),
+          clientName: $("clientName").value.trim(),
+          clientContact: $("clientContact").value.trim(),
+          exclusions: $("exclusions").value.trim(),
+          signoffDays: Math.round(safeNonNeg($("signoffDays").value, 5)),
+          warrantyDays: Math.round(safeNonNeg($("warrantyDays").value, 0)),
+          baseBudget: safeNonNeg($("baseBudget").value, 0),
+          paymentInstructions: $("paymentInstructions").value.trim(),
+          revisionCap: Math.round(safeNonNeg($("revisionCap").value, 0)),
+          extraRevisionFee: safeNonNeg($("extraRevisionFee").value, 0),
+          hourlyRate: safeNonNeg($("hourlyRate").value, 0),
+          minChangeBlockHours: safeNonNeg($("minChangeBlockHours").value, 0),
+          lateFeePctPerWeek: safeNonNeg($("lateFeePctPerWeek").value, 0),
+          lateGraceDays: Math.round(safeNonNeg($("lateGraceDays").value, 0)),
+          killFeePct: Math.min(100, safeNonNeg($("killFeePct").value, 0)),
+          ipTransferMode: C.VALID_IP_MODES.includes(rawIp) ? rawIp : "strict_full_payment",
+          pauseOnOverdue: $("pauseOnOverdue").checked,
+          confidentialityEnabled: $("confidentialityEnabled").checked,
+          portfolioRight: $("portfolioRight").checked,
+          includeChangeOrder: $("includeChangeOrder").checked,
+          deliverables: state.deliverables.map((d) => ({ ...d })),
+          milestones: state.milestones.map((m) => ({ ...m })),
+          changeRequests: state.changeRequests.map((c) => ({ ...c }))
+        };
+      }
+
+      function renderDeliverablesTable() {
+        const tbody = $("deliverablesBody");
+        tbody.innerHTML = state.deliverables.map((d, idx) => `
+          <tr>
+            <td><input type="text" data-del-idx="${idx}" data-field="title" value="${escapeHtml(d.title)}" /></td>
+            <td><input type="text" data-del-idx="${idx}" data-field="description" value="${escapeHtml(d.description)}" /></td>
+            <td><input type="text" data-del-idx="${idx}" data-field="acceptanceCriteria" value="${escapeHtml(d.acceptanceCriteria)}" /></td>
+            <td><button type="button" class="btn btn-sm btn-danger" data-rm-del="${idx}">×</button></td>
+          </tr>
+        `).join("");
+      }
+
+      function renderMilestonesTable() {
+        const cur = $("currency").value;
+        const budget = parseFloat($("baseBudget").value) || 0;
+        const ms = C.validateMilestones(state.milestones, budget, cur);
+        const tbody = $("milestonesBody");
+        tbody.innerHTML = state.milestones.map((m, idx) => {
+          const safePct = safeNonNeg(m && m.pct, 0);
+          const safeDue = Math.round(safeNonNeg(m && m.dueDays, 0));
+          return `
+          <tr>
+            <td><input type="text" data-ms-idx="${idx}" data-field="name" value="${escapeHtml(m && m.name)}" /></td>
+            <td><input type="text" data-ms-idx="${idx}" data-field="trigger" value="${escapeHtml(m && m.trigger)}" /></td>
+            <td><input type="number" min="0" max="100" step="0.5" data-ms-idx="${idx}" data-field="pct" value="${safePct}" /></td>
+            <td><input type="number" min="0" max="90" data-ms-idx="${idx}" data-field="dueDays" value="${safeDue}" /></td>
+            <td class="num" style="padding-top:11px; font-weight:600;" data-ms-amt="${idx}">${C.formatMoney(ms.items[idx] ? ms.items[idx].amount : 0, cur)}</td>
+            <td><button type="button" class="btn btn-sm btn-danger" data-rm-ms="${idx}">×</button></td>
+          </tr>
+        `;
+        }).join("");
+      }
+
+      function renderCrTable() {
+        const dict = C.I18N[state.lang];
+        const cur = $("currency").value;
+        const rate = parseFloat($("hourlyRate").value) || 0;
+        const crRes = C.calculateChangeRequests(parseFloat($("baseBudget").value) || 0, $("endDate").value, state.changeRequests, rate, cur);
+        const tbody = $("crBody");
+        tbody.innerHTML = state.changeRequests.map((cr, idx) => {
+          const isFixed = cr && cr.type === "fixed";
+          const safeQtyVal = isFixed ? safeNonNeg(cr && cr.fixedAmount, 0) : safeNonNeg(cr && cr.hours, 0);
+          const safeExtraDays = Math.round(safeNonNeg(cr && cr.extraDays, 0));
+          return `
+            <tr>
+              <td><input type="text" data-cr-idx="${idx}" data-field="title" value="${escapeHtml(cr && cr.title)}" /></td>
+              <td>
+                <select data-cr-idx="${idx}" data-field="type">
+                  <option value="hourly" ${!isFixed ? "selected" : ""}>${escapeHtml(dict.optCrHourly)}</option>
+                  <option value="fixed" ${isFixed ? "selected" : ""}>${escapeHtml(dict.optCrFixed)}</option>
+                </select>
+              </td>
+              <td><input type="number" min="0" step="any" data-cr-idx="${idx}" data-field="${isFixed ? "fixedAmount" : "hours"}" value="${safeQtyVal}" /></td>
+              <td><input type="number" min="0" max="180" data-cr-idx="${idx}" data-field="extraDays" value="${safeExtraDays}" /></td>
+              <td>
+                <select data-cr-idx="${idx}" data-field="status">
+                  <option value="proposed" ${!cr || cr.status !== "approved" ? "selected" : ""}>${escapeHtml(dict.optCrProposed)}</option>
+                  <option value="approved" ${cr && cr.status === "approved" ? "selected" : ""}>${escapeHtml(dict.optCrApproved)}</option>
+                </select>
+              </td>
+              <td class="num" style="padding-top:11px; font-weight:600;" data-cr-cost="${idx}">${C.formatMoney(crRes.items[idx] ? crRes.items[idx].cost : 0, cur)}</td>
+              <td><button type="button" class="btn btn-sm btn-danger" data-rm-cr="${idx}">×</button></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderAgreementHtml(p, ms, cr, lang) {
+        const cur = p.currency || "VND";
+        const safeLang = lang === "en" ? "en" : "vi";
+        const isEn = safeLang === "en";
+        const visibleDeliverables = (Array.isArray(p.deliverables) ? p.deliverables : [])
+          .filter((d) => d && typeof d === "object" && d.included !== false);
+        const delRows = visibleDeliverables.map((d, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${escapeHtml(d.title || "—")}</strong></td>
+            <td>${escapeHtml(d.description || "—")}</td>
+            <td>${escapeHtml(d.acceptanceCriteria || "—")}</td>
+          </tr>
+        `).join("");
+        const msRows = ms.items.map((m) => `
+          <tr>
+            <td>${escapeHtml(m.name)}</td>
+            <td>${escapeHtml(m.trigger)}</td>
+            <td class="num">${m.pct}%</td>
+            <td class="num">${m.dueDays}d</td>
+            <td class="num"><strong>${C.formatMoney(m.amount, cur)}</strong></td>
+          </tr>
+        `).join("");
+
+        const crSection = (p.includeChangeOrder && cr.items.length) ? `
+          <div class="paper-section">
+            <h3>${isEn ? "Appendix A — Change Order Addendum" : "Phụ lục A — Phụ lục Phát sinh Phạm vi (Change Order)"}</h3>
+            <table class="paper-table">
+              <thead>
+                <tr>
+                  <th>${isEn ? "Item" : "Hạng mục phát sinh"}</th>
+                  <th>${isEn ? "Billing" : "Cách tính"}</th>
+                  <th class="num">${isEn ? "+Days" : "+Ngày"}</th>
+                  <th class="num">${isEn ? "Cost" : "Chi phí"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${cr.items.map((it) => `
+                  <tr>
+                    <td>${escapeHtml(it.title)}</td>
+                    <td>${it.type === "fixed" ? (isEn ? "Fixed" : "Trọn gói") : `${it.hours}h × ${C.formatMoney(it.rate, cur)}`}</td>
+                    <td class="num">+${it.extraDays}</td>
+                    <td class="num">${C.formatMoney(it.cost, cur)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+            <p style="margin:6px 0 0; font-size:12px;">
+              <strong>${isEn ? "Revised Total:" : "Tổng sau điều chỉnh:"}</strong> ${C.formatMoney(cr.revisedTotal, cur)} (+${cr.costIncreasePct}%) ·
+              <strong>${isEn ? "Revised Deadline:" : "Hạn mới:"}</strong> ${escapeHtml(cr.revisedDeadlineIso || p.endDate || "—")}
+            </p>
+          </div>
+        ` : "";
+
+        return `
+          <div class="paper-header">
+            <div>
+              <div class="paper-title">${isEn ? "FREELANCE SERVICE & SCOPE AGREEMENT" : "THỎA THUẬN PHẠM VI & DỊCH VỤ FREELANCE"}</div>
+              <div class="paper-sub">
+                <strong>${escapeHtml(p.projectId)}</strong> · ${escapeHtml(p.projectTitle || (isEn ? "Untitled Project" : "Dự án chưa đặt tên"))}<br />
+                ${isEn ? "Timeline" : "Tiến độ"}: ${escapeHtml(p.startDate || "—")} → ${escapeHtml(p.endDate || "—")}
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <span class="pill pill-${safeStatusKey(p.status)}">${escapeHtml(getStatusLabel(p.status, lang))}</span>
+              <div style="font-size:15px; font-weight:800; color:var(--accent); margin-top:4px;">${C.formatMoney(cr.revisedTotal, cur)}</div>
+            </div>
+          </div>
+
+          <div class="paper-section">
+            <div class="parties-grid">
+              <div>
+                <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">${isEn ? "Client (Party A)" : "Bên A — Khách hàng"}</div>
+                <strong>${escapeHtml(p.clientName || (isEn ? "[Client Name]" : "[Tên Khách hàng]"))}</strong>
+                <div style="font-size:12px; color:var(--muted); white-space:pre-line;">${escapeHtml(p.clientContact)}</div>
+              </div>
+              <div>
+                <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">${isEn ? "Provider (Party B)" : "Bên B — Freelancer / Studio"}</div>
+                <strong>${escapeHtml(p.providerName || (isEn ? "[Provider Name]" : "[Tên Freelancer]"))}</strong>
+                <div style="font-size:12px; color:var(--muted); white-space:pre-line;">${escapeHtml(p.providerContact)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="paper-section">
+            <h3>${isEn ? "1. Scope of Work & Deliverables" : "1. Phạm vi Công việc & Hạng mục Bàn giao"}</h3>
+            <table class="paper-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>${isEn ? "Deliverable" : "Hạng mục"}</th>
+                  <th>${isEn ? "Details" : "Mô tả"}</th>
+                  <th>${isEn ? "Acceptance Criteria" : "Tiêu chí nghiệm thu"}</th>
+                </tr>
+              </thead>
+              <tbody>${delRows}</tbody>
+            </table>
+            <p style="margin:8px 0 0; font-size:12px;">
+              <strong>${isEn ? "Out-of-Scope Exclusions:" : "Ngoài phạm vi (Exclusions):"}</strong>
+              ${escapeHtml(p.exclusions || (isEn ? "Any work not explicitly listed above." : "Mọi công việc không liệt kê trong bảng trên."))}
+            </p>
+          </div>
+
+          <div class="paper-section">
+            <h3>${isEn ? "2. Payment Schedule" : "2. Tiến độ Thanh toán"} (${ms.totalPct}%)</h3>
+            <table class="paper-table">
+              <thead>
+                <tr>
+                  <th>${isEn ? "Milestone" : "Đợt"}</th>
+                  <th>${isEn ? "Trigger" : "Điều kiện"}</th>
+                  <th class="num">%</th>
+                  <th class="num">${isEn ? "Due" : "Hạn"}</th>
+                  <th class="num">${isEn ? "Amount" : "Số tiền"}</th>
+                </tr>
+              </thead>
+              <tbody>${msRows}</tbody>
+            </table>
+            ${p.paymentInstructions ? `<p style="margin:6px 0 0; font-size:12px;"><strong>${isEn ? "Payment Info:" : "Thanh toán:"}</strong> ${escapeHtml(p.paymentInstructions)}</p>` : ""}
+          </div>
+
+          <div class="paper-section">
+            <h3>${isEn ? "3. Protective Terms & Intellectual Property" : "3. Điều khoản Bảo vệ & Bản quyền (IP)"}</h3>
+            <ul class="clause-list">
+              <li><strong>${isEn ? "Deemed Acceptance & Warranty:" : "Nghiệm thu & Bảo hành:"}</strong> ${isEn
+                ? `${p.signoffDays} business days review window; ${p.warrantyDays} days bug-fix warranty.`
+                : `Phản hồi nghiệm thu trong ${p.signoffDays} ngày làm việc (tự động nghiệm thu nếu quá hạn); bảo hành sửa lỗi ${p.warrantyDays} ngày.`}</li>
+              <li><strong>${isEn ? "Revisions & Out-of-Scope:" : "Chỉnh sửa & Phát sinh:"}</strong> ${isEn
+                ? `${p.revisionCap} round(s) included; extra round ${C.formatMoney(p.extraRevisionFee, cur)}; out-of-scope ${C.formatMoney(p.hourlyRate, cur)}/hr (min ${p.minChangeBlockHours}h).`
+                : `Tối đa ${p.revisionCap} vòng chỉnh sửa; thêm vòng tính ${C.formatMoney(p.extraRevisionFee, cur)}/vòng; ngoài phạm vi tính ${C.formatMoney(p.hourlyRate, cur)}/giờ (tối thiểu ${p.minChangeBlockHours} giờ).`}</li>
+              <li><strong>${isEn ? "Late Fee & Kill-Fee:" : "Chậm thanh toán & Hủy dự án:"}</strong> ${isEn
+                ? `${p.lateFeePctPerWeek}%/week after ${p.lateGraceDays} grace days${p.pauseOnOverdue ? " (right to pause work)" : ""}; ${p.killFeePct}% kill-fee on remaining balance.`
+                : `Phí trễ ${p.lateFeePctPerWeek}%/tuần sau ${p.lateGraceDays} ngày ân hạn${p.pauseOnOverdue ? " (có quyền tạm dừng công việc)" : ""}; phí hủy dự án (Kill-Fee) ${p.killFeePct}% giá trị còn lại.`}</li>
+              <li><strong>${isEn ? "Intellectual Property (IP):" : "Chuyển giao Bản quyền (IP):"}</strong> ${p.ipTransferMode === "strict_full_payment"
+                ? (isEn ? "Full IP & editable source files transfer strictly upon 100% full payment." : "Toàn bộ bản quyền & file gốc chỉ chuyển giao sau khi thanh toán đầy đủ 100%.")
+                : (isEn ? "Proportional IP transfer per fully paid milestone." : "Chuyển giao quyền sử dụng theo từng đợt đã thanh toán hoàn tất.")}</li>
+              ${p.confidentialityEnabled ? `<li><strong>${isEn ? "Confidentiality:" : "Bảo mật (NDA):"}</strong> ${isEn ? "Both parties protect non-public project data." : "Hai bên bảo mật toàn bộ tài liệu và dữ liệu nội bộ dự án."}</li>` : ""}
+              ${p.portfolioRight ? `<li><strong>${isEn ? "Portfolio:" : "Portfolio:"}</strong> ${isEn ? "Provider may feature finished work post-launch." : "Bên B được trưng bày sản phẩm trong Portfolio sau khi công bố."}</li>` : ""}
+            </ul>
+          </div>
+
+          ${crSection}
+
+          <div class="paper-signatures">
+            <div class="sig-box">
+              <div><strong>${isEn ? "CLIENT (PARTY A)" : "ĐẠI DIỆN BÊN A (KHÁCH HÀNG)"}</strong></div>
+              <div class="sig-line">${escapeHtml(p.clientName || "—")}</div>
+            </div>
+            <div class="sig-box">
+              <div><strong>${isEn ? "PROVIDER (PARTY B)" : "ĐẠI DIỆN BÊN B (FREELANCER)"}</strong></div>
+              <div class="sig-line">${escapeHtml(p.providerName || "—")}</div>
+            </div>
+          </div>
+
+          <div class="disclaimer-box">${escapeHtml(C.I18N[safeLang].disclaimerText)}</div>
+        `;
+      }
+
+      function renderLive() {
+        const p = getFormData();
+        const dict = C.I18N[state.lang];
+        const cur = p.currency;
+        const ms = C.validateMilestones(p.milestones, p.baseBudget, cur);
+        const cr = C.calculateChangeRequests(p.baseBudget, p.endDate, p.changeRequests, p.hourlyRate, cur);
+        const prot = C.computeProtectionScore(p);
+
+        // Update inline monetary columns cleanly without re-creating focused inputs
+        ms.items.forEach((it, idx) => {
+          const cell = document.querySelector(`[data-ms-amt="${idx}"]`);
+          if (cell) cell.textContent = C.formatMoney(it.amount, cur);
+        });
+        cr.items.forEach((it, idx) => {
+          const cell = document.querySelector(`[data-cr-cost="${idx}"]`);
+          if (cell) cell.textContent = C.formatMoney(it.cost, cur);
+        });
+
+        // KPI strip
+        $("statRevisedValue").textContent = C.formatMoney(cr.revisedTotal, cur);
+        $("statRevisedSub").textContent = cr.totalCrCost > 0
+          ? `+${C.formatMoney(cr.totalCrCost, cur)} (+${cr.costIncreasePct}%)`
+          : C.formatMoney(p.baseBudget, cur);
+
+        const msEl = $("statMilestone");
+        msEl.textContent = `${ms.totalPct}%`;
+        msEl.className = "stat-value " + (ms.isValid ? "text-ok" : "text-danger");
+        $("statMilestoneSub").textContent = ms.isValid ? dict.msStatusOk : dict.msStatusErr;
+
+        const protEl = $("statProtection");
+        protEl.textContent = `${prot.score}/${prot.maxScore}`;
+        protEl.className = "stat-value " + (prot.score >= 5 ? "text-ok" : prot.score >= 3 ? "text-warn" : "text-danger");
+        $("statProtectionSub").textContent = `${prot.score}/${prot.maxScore} ${dict.protSub}`;
+
+        // Milestone validation banner
+        const alertBox = $("milestoneAlert");
+        if (ms.isValid) {
+          alertBox.className = "alert-bar alert-ok";
+          alertBox.textContent = dict.msValid;
+        } else if (ms.hasInvalidPct) {
+          alertBox.className = "alert-bar alert-err";
+          alertBox.textContent = dict.msInvalidRange;
+        } else {
+          alertBox.className = "alert-bar alert-err";
+          const tpl = ms.deltaPct < 0 ? dict.msInvalidUnder : dict.msInvalidOver;
+          alertBox.textContent = tpl
+            .replace("{total}", String(ms.totalPct))
+            .replace("{delta}", String(Math.abs(ms.deltaPct)));
+        }
+
+        // CR Summary & Addendum
+        $("crTotalCostVal").textContent = C.formatMoney(cr.totalCrCost, cur);
+        $("crSplitDetail").textContent = `${dict.crApprovedLbl}: ${C.formatMoney(cr.approvedCrCost, cur)} · ${dict.crProposedLbl}: ${C.formatMoney(cr.proposedCrCost, cur)}`;
+        $("crRevisedTotalVal").textContent = C.formatMoney(cr.revisedTotal, cur);
+        $("crIncreasePctVal").textContent = `+${cr.costIncreasePct}%`;
+        $("crRevisedDateVal").textContent = cr.revisedDeadlineIso || p.endDate || "—";
+        $("crAddedDaysVal").textContent = `+${cr.totalCrDays} ${dict.daysUnit}`;
+
+        const docLang = state.contractLangMode === "en" ? "en" : "vi";
+        $("addendumPreview").textContent = C.generateChangeOrderMarkdown(p, docLang);
+
+        // Live A4 Paper
+        const paper = $("agreementPaper");
+        if (state.contractLangMode === "bilingual") {
+          paper.innerHTML = renderAgreementHtml(p, ms, cr, "vi") +
+            `<hr style="margin:24px 0; border:0; border-top:2px dashed var(--border);" />` +
+            renderAgreementHtml(p, ms, cr, "en");
+        } else {
+          paper.innerHTML = renderAgreementHtml(p, ms, cr, docLang);
+        }
+
+        storageSet(DRAFT_KEY, JSON.stringify(p));
+      }
+
+      function renderHistory() {
+        const projects = loadProjects();
+        const dict = C.I18N[state.lang];
+        const list = $("historyList");
+        if (!projects.length) {
+          list.innerHTML = `<div style="color:var(--muted); font-size:13px;">${escapeHtml(dict.emptyHistory)}</div>`;
+          return;
+        }
+        list.innerHTML = projects.map((p, idx) => {
+          const cr = C.calculateChangeRequests(p.baseBudget, p.endDate, p.changeRequests, p.hourlyRate, p.currency);
+          const stKey = safeStatusKey(p.status);
+          const stLabel = getStatusLabel(stKey, state.lang);
+          return `
+            <div class="history-item">
+              <div>
+                <strong>${escapeHtml(C.safeStr(p.projectId, ""))}</strong> · ${escapeHtml(C.safeStr(p.projectTitle, "") || "—")}<br />
+                <span style="color:var(--muted); font-size:12px;">${escapeHtml(C.safeStr(p.clientName, "") || "—")} · ${C.formatMoney(cr.revisedTotal, p.currency)}</span>
+                <span class="pill pill-${stKey}">${escapeHtml(stLabel)}</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" data-open="${idx}">${escapeHtml(dict.btnOpen)}</button>
+                <button type="button" class="btn btn-sm" data-dup="${idx}">${escapeHtml(dict.btnDuplicate)}</button>
+                <button type="button" class="btn btn-sm btn-danger" data-del="${idx}">${escapeHtml(dict.btnDelete)}</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function applyProjectData(p) {
+        if (!p || typeof p !== "object" || Array.isArray(p)) return;
+        $("projectId").value = C.safeStr(p.projectId, "").trim();
+        $("projectTitle").value = C.safeStr(p.projectTitle, "");
+        $("currency").value = C.VALID_CURRENCIES.includes(p.currency) ? p.currency : "VND";
+        $("status").value = safeStatusKey(p.status);
+        $("startDate").value = C.safeStr(p.startDate, "");
+        $("endDate").value = C.safeStr(p.endDate, "");
+        $("providerName").value = C.safeStr(p.providerName, "");
+        $("providerContact").value = C.safeStr(p.providerContact, "");
+        $("clientName").value = C.safeStr(p.clientName, "");
+        $("clientContact").value = C.safeStr(p.clientContact, "");
+        $("exclusions").value = C.safeStr(p.exclusions, "");
+        $("signoffDays").value = Math.round(safeNonNeg(p.signoffDays, 5));
+        $("warrantyDays").value = Math.round(safeNonNeg(p.warrantyDays, 14));
+        $("baseBudget").value = safeNonNeg(p.baseBudget, 10000000);
+        $("paymentInstructions").value = C.safeStr(p.paymentInstructions, "");
+        $("revisionCap").value = Math.round(safeNonNeg(p.revisionCap, 2));
+        $("extraRevisionFee").value = safeNonNeg(p.extraRevisionFee, 800000);
+        $("hourlyRate").value = safeNonNeg(p.hourlyRate, 400000);
+        $("minChangeBlockHours").value = safeNonNeg(p.minChangeBlockHours, 1);
+        $("lateFeePctPerWeek").value = safeNonNeg(p.lateFeePctPerWeek, 2);
+        $("lateGraceDays").value = Math.round(safeNonNeg(p.lateGraceDays, 5));
+        $("killFeePct").value = Math.min(100, safeNonNeg(p.killFeePct, 25));
+        $("ipTransferMode").value = C.VALID_IP_MODES.includes(p.ipTransferMode) ? p.ipTransferMode : "strict_full_payment";
+        $("pauseOnOverdue").checked = p.pauseOnOverdue !== false;
+        $("confidentialityEnabled").checked = p.confidentialityEnabled !== false;
+        $("portfolioRight").checked = p.portfolioRight !== false;
+        $("includeChangeOrder").checked = p.includeChangeOrder !== false;
+        const fallbackMs = state.lang === "en"
+          ? [{ name: "Deposit", trigger: "On signing", pct: 50, dueDays: 2 }, { name: "Final", trigger: "On handover", pct: 50, dueDays: 5 }]
+          : [{ name: "Đợt 1 — Đặt cọc", trigger: "Khi ký thỏa thuận", pct: 50, dueDays: 2 }, { name: "Đợt 2 — Bàn giao", trigger: "Khi nghiệm thu cuối", pct: 50, dueDays: 5 }];
+        state.deliverables = Array.isArray(p.deliverables) && p.deliverables.length
+          ? p.deliverables.map((d) => ({
+              title: C.safeStr(d && typeof d === "object" ? d.title : "", ""),
+              description: C.safeStr(d && typeof d === "object" ? d.description : "", ""),
+              acceptanceCriteria: C.safeStr(d && typeof d === "object" ? d.acceptanceCriteria : "", ""),
+              included: !d || d.included !== false
+            }))
+          : [{ title: "", description: "", acceptanceCriteria: "", included: true }];
+        state.milestones = Array.isArray(p.milestones) && p.milestones.length
+          ? p.milestones.map((m) => ({
+              name: C.safeStr(m && typeof m === "object" ? m.name : "", ""),
+              trigger: C.safeStr(m && typeof m === "object" ? m.trigger : "", ""),
+              pct: Math.min(100, safeNonNeg(m && m.pct, 0)),
+              dueDays: Math.round(safeNonNeg(m && m.dueDays, 0))
+            }))
+          : fallbackMs;
+        state.changeRequests = Array.isArray(p.changeRequests)
+          ? p.changeRequests.map((c) => {
+              const out = {
+                title: C.safeStr(c && typeof c === "object" ? c.title : "", ""),
+                type: c && c.type === "fixed" ? "fixed" : "hourly",
+                hours: safeNonNeg(c && c.hours, 0),
+                fixedAmount: safeNonNeg(c && c.fixedAmount, 0),
+                extraDays: Math.round(safeNonNeg(c && c.extraDays, 0)),
+                status: c && c.status === "approved" ? "approved" : "proposed"
+              };
+              const optRate = C.parseOptionalPosRate(c && typeof c === "object" ? c.rate : undefined);
+              if (optRate !== undefined) out.rate = optRate;
+              return out;
+            })
+          : [];
+        renderDeliverablesTable();
+        renderMilestonesTable();
+        renderCrTable();
+        renderLive();
+      }
+
+      function syncUntouchedSampleRows(targetLang) {
+        const otherLang = targetLang === "en" ? "vi" : "en";
+        state.deliverables.forEach((d, idx) => {
+          const prev = SAMPLE_DELIVERABLES[otherLang][idx];
+          const next = SAMPLE_DELIVERABLES[targetLang][idx];
+          if (prev && next && d.title === prev.title && d.description === prev.description) {
+            d.title = next.title;
+            d.description = next.description;
+            d.acceptanceCriteria = next.acceptanceCriteria;
+          }
+        });
+        state.milestones.forEach((m, idx) => {
+          const prev = SAMPLE_MILESTONES[otherLang][idx];
+          const next = SAMPLE_MILESTONES[targetLang][idx];
+          if (prev && next && m.name === prev.name && m.trigger === prev.trigger) {
+            m.name = next.name;
+            m.trigger = next.trigger;
+          }
+        });
+        state.changeRequests.forEach((cr) => {
+          if (cr.title === SAMPLE_CR_TITLES[otherLang]) {
+            cr.title = SAMPLE_CR_TITLES[targetLang];
+          }
+        });
+      }
+
+      function applyLanguage(lang, persist = true) {
+        state.lang = lang === "en" ? "en" : "vi";
+        const dict = C.I18N[state.lang];
+        document.documentElement.lang = state.lang;
+        document.title = dict.pageTitle;
+        $("langSelect").value = state.lang;
+        $("subtitle").textContent = dict.subtitle;
+        syncUntouchedSampleRows(state.lang);
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const k = el.getAttribute("data-i18n");
+          if (k && C.hasOwn(dict, k) && typeof dict[k] === "string") el.textContent = dict[k];
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+          const k = el.getAttribute("data-i18n-placeholder");
+          if (k && C.hasOwn(dict, k) && typeof dict[k] === "string") el.setAttribute("placeholder", dict[k]);
+        });
+        if (persist) savePrefs();
+        renderDeliverablesTable();
+        renderMilestonesTable();
+        renderCrTable();
+        renderLive();
+        renderHistory();
+      }
+
+      function init() {
+        const prefs = loadPrefs();
+        state.lang = prefs.lang;
+        state.contractLangMode = prefs.contractLangMode;
+        state.theme = prefs.theme;
+        document.body.setAttribute("data-theme", state.theme);
+        $("themeSelect").value = state.theme;
+        $("contractLangMode").value = state.contractLangMode;
+
+        const today = new Date().toISOString().slice(0, 10);
+        const target = C.addCalendarDaysIso(today, 21);
+        $("startDate").value = today;
+        $("endDate").value = target;
+
+        const projects = loadProjects();
+        updateHighWaterFromProjects(projects);
+
+        try {
+          const draft = JSON.parse(storageGet(DRAFT_KEY, "null"));
+          if (draft && typeof draft === "object" && !Array.isArray(draft)) {
+            applyProjectData(draft);
+          } else {
+            const yr = new Date().getFullYear();
+            $("projectId").value = C.nextProjectId(projects, yr, getHighWater(yr)).projectId;
+            renderDeliverablesTable();
+            renderMilestonesTable();
+            renderCrTable();
+            renderLive();
+          }
+        } catch (_) {
+          const yr = new Date().getFullYear();
+          $("projectId").value = C.nextProjectId(projects, yr, getHighWater(yr)).projectId;
+          renderDeliverablesTable();
+          renderMilestonesTable();
+          renderCrTable();
+          renderLive();
+        }
+
+        applyLanguage(state.lang, false);
+
+        // Bind global form inputs
+        const skipIds = new Set(["langSelect", "contractLangMode", "themeSelect", "importMode", "importJsonInput"]);
+        document.querySelectorAll("input, select, textarea").forEach((el) => {
+          if (skipIds.has(el.id)) return;
+          const evt = (el.tagName === "SELECT" || el.type === "checkbox") ? "change" : "input";
+          el.addEventListener(evt, renderLive);
+        });
+
+        // Presets
+        document.querySelectorAll("[data-preset]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.getAttribute("data-preset");
+            const langKey = state.lang === "en" ? "en" : "vi";
+            const preset = key && C.hasOwn(C.PRESETS, key) && C.hasOwn(C.PRESETS[key], langKey)
+              ? C.PRESETS[key][langKey]
+              : null;
+            if (!preset) return;
+            $("projectTitle").value = preset.projectTitle;
+            $("currency").value = langKey === "en" ? "USD" : "VND";
+            $("baseBudget").value = preset.baseBudget;
+            $("hourlyRate").value = preset.hourlyRate;
+            $("extraRevisionFee").value = preset.extraRevisionFee;
+            $("exclusions").value = preset.exclusions;
+            state.deliverables = preset.deliverables.map((d) => ({ ...d }));
+            // Ensure hourly change requests track the preset's hourly rate dynamically and localize sample rows
+            state.changeRequests.forEach((cr) => {
+              if (cr && cr.type !== "fixed") delete cr.rate;
+            });
+            syncUntouchedSampleRows(langKey);
+            renderDeliverablesTable();
+            renderMilestonesTable();
+            renderCrTable();
+            renderLive();
+            showToast(C.I18N[state.lang].toastPreset);
+          });
+        });
+
+        // Deliverables table events
+        const DEL_FIELDS = new Set(["title", "description", "acceptanceCriteria"]);
+        $("deliverablesBody").addEventListener("input", (e) => {
+          const idx = Number(e.target.getAttribute("data-del-idx"));
+          const field = e.target.getAttribute("data-field");
+          if (Number.isInteger(idx) && idx >= 0 && idx < state.deliverables.length && DEL_FIELDS.has(field)) {
+            state.deliverables[idx][field] = e.target.value;
+            renderLive();
+          }
+        });
+        $("deliverablesBody").addEventListener("click", (e) => {
+          const rm = e.target.getAttribute("data-rm-del");
+          if (rm !== null) {
+            const idx = Number(rm);
+            if (!Number.isInteger(idx) || idx < 0 || idx >= state.deliverables.length) return;
+            state.deliverables.splice(idx, 1);
+            if (!state.deliverables.length) state.deliverables.push({ title: "", description: "", acceptanceCriteria: "", included: true });
+            renderDeliverablesTable();
+            renderLive();
+          }
+        });
+        $("btnAddDeliverable").addEventListener("click", () => {
+          state.deliverables.push({ title: "", description: "", acceptanceCriteria: "", included: true });
+          renderDeliverablesTable();
+          renderLive();
+        });
+
+        // Milestones table events
+        const MS_FIELDS = new Set(["name", "trigger", "pct", "dueDays"]);
+        $("milestonesBody").addEventListener("input", (e) => {
+          const idx = Number(e.target.getAttribute("data-ms-idx"));
+          const field = e.target.getAttribute("data-field");
+          if (Number.isInteger(idx) && idx >= 0 && idx < state.milestones.length && MS_FIELDS.has(field)) {
+            state.milestones[idx][field] = (field === "pct" || field === "dueDays") ? safeNonNeg(e.target.value, 0) : e.target.value;
+            renderLive();
+          }
+        });
+        $("milestonesBody").addEventListener("click", (e) => {
+          const rm = e.target.getAttribute("data-rm-ms");
+          if (rm !== null && state.milestones.length > 1) {
+            const idx = Number(rm);
+            if (!Number.isInteger(idx) || idx < 0 || idx >= state.milestones.length) return;
+            state.milestones.splice(idx, 1);
+            renderMilestonesTable();
+            renderLive();
+          }
+        });
+        $("btnAddMilestone").addEventListener("click", () => {
+          const n = state.milestones.length + 1;
+          const label = state.lang === "en" ? `Milestone ${n}` : `Đợt ${n}`;
+          state.milestones.push({ name: label, trigger: "", pct: 0, dueDays: 5 });
+          renderMilestonesTable();
+          renderLive();
+        });
+        $("btnAutoBalance").addEventListener("click", () => {
+          if (!state.milestones.length) return;
+          const sumPrior = state.milestones.slice(0, -1).reduce((s, m) => s + Math.min(100, safeNonNeg(m && m.pct, 0)), 0);
+          state.milestones[state.milestones.length - 1].pct = Math.max(0, Math.min(100, Math.round((100 - sumPrior) * 100) / 100));
+          renderMilestonesTable();
+          renderLive();
+          showToast(C.I18N[state.lang].toastBalanced);
+        });
+
+        // Change Request table events
+        const CR_FIELDS = new Set(["title", "type", "hours", "fixedAmount", "extraDays", "status"]);
+        const handleCrUpdate = (e) => {
+          const idx = Number(e.target.getAttribute("data-cr-idx"));
+          const field = e.target.getAttribute("data-field");
+          if (Number.isInteger(idx) && idx >= 0 && idx < state.changeRequests.length && CR_FIELDS.has(field)) {
+            if (field === "hours" || field === "fixedAmount" || field === "extraDays") {
+              state.changeRequests[idx][field] = safeNonNeg(e.target.value, 0);
+              renderLive();
+            } else if (field === "type") {
+              state.changeRequests[idx].type = e.target.value === "fixed" ? "fixed" : "hourly";
+              renderCrTable();
+              renderLive();
+            } else if (field === "status") {
+              state.changeRequests[idx].status = e.target.value === "approved" ? "approved" : "proposed";
+              renderLive();
+            } else {
+              state.changeRequests[idx][field] = e.target.value;
+              renderLive();
+            }
+          }
+        };
+        $("crBody").addEventListener("input", handleCrUpdate);
+        $("crBody").addEventListener("change", handleCrUpdate);
+        $("crBody").addEventListener("click", (e) => {
+          const rm = e.target.getAttribute("data-rm-cr");
+          if (rm !== null) {
+            const idx = Number(rm);
+            if (!Number.isInteger(idx) || idx < 0 || idx >= state.changeRequests.length) return;
+            state.changeRequests.splice(idx, 1);
+            renderCrTable();
+            renderLive();
+          }
+        });
+        $("btnAddCr").addEventListener("click", () => {
+          state.changeRequests.push({
+            title: "",
+            type: "hourly",
+            hours: 2,
+            fixedAmount: 0,
+            extraDays: 2,
+            status: "proposed"
+          });
+          renderCrTable();
+          renderLive();
+        });
+
+        // Copy buttons (reliable file:// fallback + visible toast)
+        $("btnCopy").addEventListener("click", async () => {
+          const p = getFormData();
+          const md = C.generateMarkdownAgreement(p, state.contractLangMode, p.includeChangeOrder);
+          const ok = await copyTextReliable(md);
+          showToast(ok ? C.I18N[state.lang].toastCopied : C.I18N[state.lang].toastCopyFailed);
+        });
+        $("btnCopyAddendum").addEventListener("click", async () => {
+          const p = getFormData();
+          const docLang = state.contractLangMode === "en" ? "en" : "vi";
+          const md = C.generateChangeOrderMarkdown(p, docLang);
+          const ok = await copyTextReliable(md);
+          showToast(ok ? C.I18N[state.lang].toastCopied : C.I18N[state.lang].toastCopyFailed);
+        });
+
+        // Exports & Backup
+        $("btnExportMd").addEventListener("click", () => {
+          const p = getFormData();
+          const md = C.generateMarkdownAgreement(p, state.contractLangMode, p.includeChangeOrder);
+          const safeId = (p.projectId || "scope-agreement").replace(/[^A-Za-z0-9_-]/g, "_");
+          downloadBlob(md, `${safeId}.md`, "text/markdown;charset=utf-8;");
+          showToast(C.I18N[state.lang].toastExportMd);
+        });
+        $("btnBackup").addEventListener("click", () => {
+          const payload = { version: 2, exportedAt: new Date().toISOString(), projects: loadProjects() };
+          downloadBlob(JSON.stringify(payload, null, 2), "scopeshield-backup.json", "application/json;charset=utf-8;");
+          showToast(C.I18N[state.lang].toastBackup);
+        });
+        $("importJsonInput").addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = "";
+          if (!file) return;
+          const dict = C.I18N[state.lang];
+          const mode = $("importMode").value;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const check = C.validateBackupPayload(C.safeStr(reader.result, ""));
+            if (!check.ok) {
+              showToast(dict.toastRestoreErr);
+              return;
+            }
+            const existing = loadProjects();
+            if (mode === "replace" && existing.length > 0) {
+              openModal({
+                title: dict.modalReplaceTitle,
+                body: dict.modalReplaceBody
+                  .replace("{existing}", String(existing.length))
+                  .replace("{incoming}", String(check.projects.length)),
+                actions: [
+                  { label: dict.btnCancel, cls: "" },
+                  {
+                    label: dict.btnConfirm,
+                    cls: "btn-danger",
+                    onClick: () => {
+                      const res = C.mergeProjects(existing, check.projects, "replace");
+                      saveProjects(res.projects);
+                      showToast(C.I18N[state.lang].toastRestoreReplace.replace("{count}", String(res.projects.length)));
+                    }
+                  }
+                ]
+              });
+            } else {
+              const res = C.mergeProjects(existing, check.projects, mode);
+              saveProjects(res.projects);
+              showToast(mode === "replace"
+                ? dict.toastRestoreReplace.replace("{count}", String(res.projects.length))
+                : dict.toastRestoreOk.replace("{added}", String(res.added)).replace("{updated}", String(res.updated)));
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // New / Save / History actions
+        $("btnNew").addEventListener("click", () => {
+          const yr = new Date().getFullYear();
+          const gen = C.nextProjectId(loadProjects(), yr, getHighWater(yr));
+          storageSet(SEQ_PREFIX + yr, String(gen.nextSeq));
+          $("projectId").value = gen.projectId;
+          $("projectTitle").value = "";
+          $("clientName").value = "";
+          $("clientContact").value = "";
+          $("status").value = "draft";
+          state.changeRequests = [];
+          renderCrTable();
+          renderLive();
+          showToast(C.I18N[state.lang].toastNew);
+        });
+
+        $("btnSave").addEventListener("click", () => {
+          const p = getFormData();
+          p.savedAt = new Date().toISOString();
+          const projects = loadProjects();
+          const idx = projects.findIndex((item) => item && item.projectId === p.projectId);
+          if (idx >= 0) projects[idx] = p;
+          else projects.unshift(p);
+          saveProjects(projects);
+          showToast(C.I18N[state.lang].toastSaved);
+        });
+
+        $("historyList").addEventListener("click", (e) => {
+          const projects = loadProjects();
+          const dict = C.I18N[state.lang];
+          const openIdx = e.target.getAttribute("data-open");
+          const dupIdx = e.target.getAttribute("data-dup");
+          const delIdx = e.target.getAttribute("data-del");
+          if (openIdx !== null) {
+            const idx = Number(openIdx);
+            if (Number.isInteger(idx) && idx >= 0 && idx < projects.length) {
+              applyProjectData(projects[idx]);
+              showToast(dict.toastLoaded);
+            }
+          } else if (dupIdx !== null) {
+            const idx = Number(dupIdx);
+            if (Number.isInteger(idx) && idx >= 0 && idx < projects.length) {
+              const yr = new Date().getFullYear();
+              const gen = C.nextProjectId(projects, yr, getHighWater(yr));
+              storageSet(SEQ_PREFIX + yr, String(gen.nextSeq));
+              const clone = JSON.parse(JSON.stringify(projects[idx]));
+              clone.projectId = gen.projectId;
+              clone.status = "draft";
+              applyProjectData(clone);
+              showToast(dict.toastDuplicated);
+            }
+          } else if (delIdx !== null) {
+            const idx = Number(delIdx);
+            if (!Number.isInteger(idx) || idx < 0 || idx >= projects.length) return;
+            const target = projects[idx];
+            openModal({
+              title: dict.modalDeleteTitle,
+              body: dict.modalDeleteBody
+                .replace("{id}", () => C.safeStr(target.projectId, ""))
+                .replace("{title}", () => C.safeStr(target.projectTitle, "") || "—"),
+              actions: [
+                { label: dict.btnCancel, cls: "" },
+                {
+                  label: dict.btnDelete,
+                  cls: "btn-danger",
+                  onClick: () => {
+                    const fresh = loadProjects().filter((x) => x && x.projectId !== target.projectId);
+                    saveProjects(fresh);
+                    showToast(C.I18N[state.lang].toastDeleted);
+                  }
+                }
+              ]
+            });
+          }
+        });
+
+        $("confirmModal").addEventListener("click", (e) => { if (e.target === $("confirmModal")) closeModal(); });
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+        $("btnPrint").addEventListener("click", () => window.print());
+        $("langSelect").addEventListener("change", (e) => {
+          state.contractLangMode = e.target.value;
+          $("contractLangMode").value = state.contractLangMode;
+          applyLanguage(e.target.value, true);
+        });
+        $("contractLangMode").addEventListener("change", (e) => {
+          state.contractLangMode = e.target.value;
+          savePrefs();
+          renderLive();
+        });
+        $("themeSelect").addEventListener("change", (e) => {
+          state.theme = e.target.value;
+          document.body.setAttribute("data-theme", state.theme);
+          savePrefs();
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

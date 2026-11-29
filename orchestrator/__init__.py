@@ -1,3 +1,3 @@
-"""Multi-Agent Income Studio - Human-in-the-Loop Digital Product Orchestrator."""
+"""Multi-Agent Income Studio - Human-in-the-Loop Digital Product & Revenue Orchestrator."""
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"

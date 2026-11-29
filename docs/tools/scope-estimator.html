@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dự Toán Scope, Chia Mốc Đặt Cọc &amp; Phí Phát Sinh Freelance — Miễn Phí</title>
+  <meta name="description" content="Công cụ trình duyệt miễn phí cho Freelancer: chia mốc đặt cọc tự kiểm tra tổng 100%, tính phí chỉnh sửa ngoài phạm vi, Rush Fee, Kill Fee và xuất bản tóm tắt song ngữ VI/EN." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#4338ca" />
+  <link rel="canonical" href="https://baviet0501-cyber.github.io/agent-income-studio/tools/scope-estimator.html" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Agent Income Studio" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:title" content="Dự Toán Scope, Chia Mốc Đặt Cọc &amp; Phí Phát Sinh Freelance — Miễn Phí" />
+  <meta property="og:description" content="Công cụ trình duyệt miễn phí cho Freelancer: chia mốc đặt cọc tự kiểm tra tổng 100%, tính phí chỉnh sửa ngoài phạm vi, Rush Fee, Kill Fee và xuất bản tóm tắt song ngữ VI/EN." />
+  <meta property="og:url" content="https://baviet0501-cyber.github.io/agent-income-studio/tools/scope-estimator.html" />
+  <meta property="og:image" content="https://baviet0501-cyber.github.io/agent-income-studio/og-preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Agent Income Studio — Vietnam 2026 E-Commerce Margin, HKD Tax &amp; Offline VietQR Toolkit" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Dự Toán Scope, Chia Mốc Đặt Cọc &amp; Phí Phát Sinh Freelance — Miễn Phí" />
+  <meta name="twitter:description" content="Công cụ trình duyệt miễn phí cho Freelancer: chia mốc đặt cọc tự kiểm tra tổng 100%, tính phí chỉnh sửa ngoài phạm vi, Rush Fee, Kill Fee và xuất bản tóm tắt song ngữ VI/EN." />
+  <meta name="twitter:image" content="https://baviet0501-cyber.github.io/agent-income-studio/og-preview.png" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Freelance Scope, Milestone Deposit \u0026 Change-Request Estimator",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "isAccessibleForFree": true,
+  "url": "https://baviet0501-cyber.github.io/agent-income-studio/tools/scope-estimator.html",
+  "image": "https://baviet0501-cyber.github.io/agent-income-studio/og-preview.png",
+  "inLanguage": [
+    "vi",
+    "en"
+  ],
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "VND",
+    "availability": "https://schema.org/InStock"
+  }
+}
+  </script>
+  <script>
+(function () {
+  "use strict";
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var q = params.get("lang");
+    var lang = "vi";
+    if (q === "en" || q === "vi") {
+      lang = q;
+      try { localStorage.setItem("ais_lang", lang); } catch (_) {}
+    } else {
+      try {
+        var saved = localStorage.getItem("ais_lang");
+        if (saved === "en" || saved === "vi") lang = saved;
+      } catch (_) {}
+    }
+    document.documentElement.dataset.lang = lang;
+    document.documentElement.lang = lang;
+  } catch (_) {
+    document.documentElement.dataset.lang = "vi";
+    document.documentElement.lang = "vi";
+  }
+})();
+  </script>
+  <style>
+
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #4338ca;
+      --primary-hover: #3730a3;
+      --primary-soft: #eef2ff;
+      --hero-bg: #0f172a;
+      --hero-surface: #1e293b;
+      --hero-ink: #f8fafc;
+      --hero-muted: #cbd5e1;
+      --emerald: #047857;
+      --emerald-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --radius-sm: 8px;
+      --radius: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html[data-lang="vi"] .lang-en { display: none !important; }
+    html[data-lang="en"] .lang-vi { display: none !important; }
+    [hidden] { display: none !important; }
+    section[id], article[id] { scroll-margin-top: 76px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .panel, .card, .hero-card, .checkout-card, .quick-calc-card, .checkout-shell, .checkout-details, .tool-card, .guide-card, .offer-card, .trust-card, .paper { min-width: 0; }
+    a { color: var(--primary); }
+    :focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    @media (max-width: 720px) { .site-nav { position: static; } }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 62px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13.5px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .lang-toggle button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 38px;
+      min-width: 44px;
+    }
+    .lang-toggle button[aria-pressed="true"] {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-emerald { background: var(--emerald); color: #ffffff; }
+    .btn-emerald:hover { background: #065f46; }
+    .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.18); }
+    .btn-sm { min-height: 44px; padding: 8px 13px; font-size: 13px; }
+    .disclaimer-box {
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      border-left: 4px solid var(--amber);
+      color: #78350f;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    input, select, textarea { font-family: inherit; font-size: 16px; }
+
+    .page-head { padding: 24px 0 14px; }
+    .page-head h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 30px); }
+    .page-head p { margin: 0; color: var(--muted); }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 32px;
+    }
+    .workspace > * { min-width: 0; }
+    @media (max-width: 920px) { .workspace { grid-template-columns: minmax(0, 1fr); } }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 16.5px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); gap: 10px; margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select { width: 100%; padding: 9px 10px; border: 1px solid var(--border-strong); border-radius: 9px; background: #ffffff; color: var(--ink); }
+    .ms-row { display: grid; grid-template-columns: minmax(0, 1fr) 86px 44px; gap: 8px; margin-bottom: 8px; }
+    .ms-row input { padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 8px; width: 100%; }
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip-btn {
+      min-height: 40px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .valid-pill { display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 800; padding: 6px 10px; border-radius: 8px; }
+    .valid-pill.ok { background: var(--emerald-soft); color: var(--emerald); }
+    .valid-pill.bad { background: var(--danger-soft); color: var(--danger); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .kpi-card .lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .kpi-card .val { font-size: 19px; font-weight: 900; margin-top: 3px; color: var(--primary); }
+    table.sched { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 14px; }
+    table.sched th, table.sched td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.sched thead th { background: var(--surface-alt); font-weight: 800; }
+    pre#scopeSummary {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px;
+      border-radius: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin: 10px 0 14px;
+    }
+    .upgrade-card {
+      margin: 10px 0 40px;
+      background: linear-gradient(135deg, #eef2ff 0%, #ecfdf5 100%);
+      border: 1px solid #c7d2fe;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    @page { size: A4 portrait; margin: 12mm; }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .no-print { display: none !important; }
+      .workspace { display: block; }
+      .table-scroll { overflow: visible; }
+      pre#scopeSummary { background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+<header class="site-nav no-print">
+  <div class="container nav-inner">
+    <a class="brand" href="../index.html">
+      <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="navbg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#312e81"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#navbg)"/><rect x="14" y="34" width="8" height="16" rx="2.5" fill="#a5b4fc"/><rect x="27" y="24" width="8" height="26" rx="2.5" fill="#e0e7ff"/><rect x="40" y="14" width="10" height="36" rx="2.5" fill="#34d399"/></svg>
+      <span>Agent Income Studio</span>
+    </a>
+    <nav class="nav-links" aria-label="Tool Navigation">
+      <a href="../index.html"><span class="lang-vi">Trang chủ</span><span class="lang-en">Storefront</span></a>
+      <a href="shopee-hkd-2026.html"><span class="lang-vi">Shopee &amp; HKD 2026</span><span class="lang-en">Shopee &amp; HKD 2026</span></a>
+      <a href="billcraft-lite.html">BillCraft Lite</a>
+      <a href="scope-estimator.html" class="active"><span class="lang-vi">Dự toán Scope</span><span class="lang-en">Scope Estimator</span></a>
+    </nav>
+    <div class="nav-actions">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" id="btn-lang-vi" aria-pressed="true">VI</button>
+        <button type="button" id="btn-lang-en" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn btn-primary btn-sm" href="../index.html#offer-freelance-scope-shield-kit" data-track="upgrade_cta_click" data-track-meta="nav_scope-estimator">
+        <span class="lang-vi">Combo 249k</span><span class="lang-en">249k Bundle</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+  <main class="container">
+    <div class="page-head">
+      <h1><span class="lang-vi">Dự Toán Scope, Chia Cọc &amp; Phí Phát Sinh Freelance</span><span class="lang-en">Freelance Scope, Milestone Deposit &amp; Change-Request Estimator</span></h1>
+      <p><span class="lang-vi">Thiết lập mốc đặt cọc minh bạch (tự kiểm tra tổng 100%), phí làm gấp, phí hủy ngang &amp; bảng giá sửa ngoài phạm vi để chốt khách nhanh.</span><span class="lang-en">Configure 100%-validated milestone splits, rush fees, kill fees, and out-of-scope change-request rates in seconds.</span></p>
+    </div>
+
+    <div class="workspace">
+      <section id="sc-form" class="panel no-print">
+        <h2><span class="lang-vi">1. Thông tin dự án &amp; Ngân sách</span><span class="lang-en">1. Project &amp; Base Budget</span></h2>
+        <div class="form-grid">
+          <div class="field"><label for="sc-project"><span class="lang-vi">Tên dự án</span><span class="lang-en">Project Name</span></label><input id="sc-project" type="text" value="Thiết kế Landing Page &amp; Bộ nhận diện" /></div>
+          <div class="field"><label for="sc-client"><span class="lang-vi">Khách hàng</span><span class="lang-en">Client Name</span></label><input id="sc-client" type="text" value="Công ty TNHH Minh Khang" /></div>
+          <div class="field"><label for="sc-freelancer"><span class="lang-vi">Freelancer / Studio</span><span class="lang-en">Freelancer / Studio</span></label><input id="sc-freelancer" type="text" value="Studio Freelance" /></div>
+          <div class="field">
+            <label for="sc-currency"><span class="lang-vi">Tiền tệ</span><span class="lang-en">Currency</span></label>
+            <select id="sc-currency"><option value="VND" selected>VND (VNĐ)</option><option value="USD">USD ($)</option></select>
+          </div>
+          <div class="field"><label for="sc-budget"><span class="lang-vi">Ngân sách gốc</span><span class="lang-en">Base Project Budget</span></label><input id="sc-budget" type="number" min="0" step="500000" value="10000000" /></div>
+          <div class="field"><label for="sc-free-revs"><span class="lang-vi">Số vòng sửa miễn phí</span><span class="lang-en">Included Revision Cap</span></label><input id="sc-free-revs" type="number" min="0" max="20" step="1" value="2" /></div>
+        </div>
+
+        <h2><span class="lang-vi">2. Chia mốc thanh toán (Tổng phải bằng 100%)</span><span class="lang-en">2. Milestone Payment Split (Must Total 100%)</span></h2>
+        <div class="chip-row">
+          <button type="button" class="chip-btn" data-ms-preset="50-50">50 / 50</button>
+          <button type="button" class="chip-btn" data-ms-preset="40-30-30">40 / 30 / 30</button>
+          <button type="button" class="chip-btn" data-ms-preset="30-40-30">30 / 40 / 30</button>
+          <button type="button" id="btn-add-ms" class="chip-btn">+ <span class="lang-vi">Thêm mốc</span><span class="lang-en">Add</span></button>
+        </div>
+        <div id="sc-milestones-list"></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 16px;">
+          <span id="sc-ms-validation" class="valid-pill ok">Tổng: 100% ✓ Hợp lệ</span>
+          <button type="button" id="btn-auto-balance" class="btn btn-primary btn-sm" hidden>
+            <span class="lang-vi">Tự cân bằng 100%</span><span class="lang-en">Auto-balance 100%</span>
+          </button>
+        </div>
+
+        <h2><span class="lang-vi">3. Phí làm gấp (Rush Fee) &amp; Phí hủy ngang (Kill Fee)</span><span class="lang-en">3. Rush Fee &amp; Kill Fee Protection</span></h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="sc-rush-pct"><span class="lang-vi">Phí làm gấp Rush Fee (%)</span><span class="lang-en">Rush Fee (%)</span></label>
+            <input id="sc-rush-pct" type="number" min="0" max="200" step="5" value="20" />
+            <div class="chip-row" style="margin-top:6px;">
+              <button type="button" class="chip-btn" data-rush-val="0">0%</button>
+              <button type="button" class="chip-btn" data-rush-val="20">20%</button>
+              <button type="button" class="chip-btn" data-rush-val="35">35%</button>
+              <button type="button" class="chip-btn" data-rush-val="50">50%</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="sc-kill-pct"><span class="lang-vi">Phí hủy dự án Kill Fee (%)</span><span class="lang-en">Kill / Cancellation Fee (%)</span></label>
+            <input id="sc-kill-pct" type="number" min="0" max="100" step="5" value="25" />
+            <div class="chip-row" style="margin-top:6px;">
+              <button type="button" class="chip-btn" data-kill-val="25">25%</button>
+              <button type="button" class="chip-btn" data-kill-val="30">30%</button>
+              <button type="button" class="chip-btn" data-kill-val="50">50%</button>
+            </div>
+          </div>
+        </div>
+
+        <h2><span class="lang-vi">4. Ước tính phí phát sinh ngoài Scope (Change Request)</span><span class="lang-en">4. Out-of-Scope Change-Request Estimator</span></h2>
+        <div class="form-grid">
+          <div class="field"><label for="sc-extra-revs"><span class="lang-vi">Số vòng sửa vượt mức</span><span class="lang-en">Extra Revision Rounds</span></label><input id="sc-extra-revs" type="number" min="0" step="1" value="0" /></div>
+          <div class="field"><label for="sc-fee-rev"><span class="lang-vi">Phí mỗi vòng sửa thêm</span><span class="lang-en">Fee per Extra Revision</span></label><input id="sc-fee-rev" type="number" min="0" step="100000" value="500000" /></div>
+          <div class="field"><label for="sc-extra-hrs"><span class="lang-vi">Giờ phát sinh thêm</span><span class="lang-en">Extra Out-of-Scope Hours</span></label><input id="sc-extra-hrs" type="number" min="0" step="1" value="0" /></div>
+          <div class="field"><label for="sc-hr-rate"><span class="lang-vi">Đơn giá mỗi giờ phát sinh</span><span class="lang-en">Hourly Add-on Rate</span></label><input id="sc-hr-rate" type="number" min="0" step="50000" value="400000" /></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2><span class="lang-vi">Tổng Hợp Tiến Độ &amp; Bản Thỏa Thuận Gửi Khách</span><span class="lang-en">Live Schedule &amp; Client-Ready Scope Summary</span></h2>
+        <div class="kpi-grid tnum">
+          <div class="kpi-card"><div class="lbl"><span class="lang-vi">Tổng dự án (gồm Rush)</span><span class="lang-en">Total Fee (incl. Rush)</span></div><div id="sc-out-total" class="val">--</div></div>
+          <div class="kpi-card"><div class="lbl"><span class="lang-vi">Tiền cọc Đợt 1</span><span class="lang-en">Deposit (Milestone 1)</span></div><div id="sc-out-deposit" class="val" style="color:var(--emerald);">--</div></div>
+          <div class="kpi-card"><div class="lbl"><span class="lang-vi">Phụ phí Change Request</span><span class="lang-en">Change-Request Add-on</span></div><div id="sc-out-change" class="val" style="color:var(--amber);">--</div></div>
+          <div class="kpi-card"><div class="lbl"><span class="lang-vi">Bảo vệ Kill Fee</span><span class="lang-en">Kill Fee Protection</span></div><div id="sc-out-kill" class="val" style="color:var(--ink);">--</div></div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="sched">
+            <thead>
+              <tr>
+                <th><span class="lang-vi">Mốc thanh toán</span><span class="lang-en">Milestone</span></th>
+                <th>%</th>
+                <th><span class="lang-vi">Số tiền</span><span class="lang-en">Amount</span></th>
+              </tr>
+            </thead>
+            <tbody id="sc-schedule-body"></tbody>
+          </table>
+        </div>
+
+        <div class="chip-row no-print">
+          <button type="button" class="chip-btn" data-sum-mode="vi" aria-pressed="true">Tiếng Việt</button>
+          <button type="button" class="chip-btn" data-sum-mode="en" aria-pressed="false">English</button>
+          <button type="button" class="chip-btn" data-sum-mode="both" aria-pressed="false"><span class="lang-vi">Song ngữ VI + EN</span><span class="lang-en">Bilingual VI + EN</span></button>
+        </div>
+
+        <pre id="scopeSummary" class="mono"></pre>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+          <button type="button" id="btn-copy-scope" class="btn btn-primary btn-sm">📋 <span class="lang-vi">Sao chép gửi Zalo/Email</span><span class="lang-en">Copy Scope Summary</span></button>
+          <button type="button" id="btn-print-scope" class="btn btn-outline btn-sm">🖨️ <span class="lang-vi">In / Lưu PDF A4</span><span class="lang-en">Print / PDF</span></button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="upgrade-card no-print">
+      <div>
+        <h3 style="margin:0 0 6px;">
+          <span class="lang-vi">Cần hợp đồng SOW song ngữ đầy đủ điều khoản IP, bảo mật NDA, phí trễ hạn &amp; mẫu .md?</span>
+          <span class="lang-en">Need Full Bilingual SOW Contracts (IP Transfer, NDA, Late Fees, Dual Signatures &amp; .md Templates)?</span>
+        </h3>
+        <p style="margin:0;color:var(--muted);font-size:14px;">
+          <span class="lang-vi">Nâng cấp <strong>Freelance Scope Shield Pro (99.000đ)</strong> hoặc nhận trọn <strong>Combo Tổng Kết 2026 (249.000đ)</strong> kèm BillCraft Pro &amp; ShopMargin Pro.</span>
+          <span class="lang-en">Upgrade to <strong>Freelance Scope Shield Pro (99,000 VND)</strong> or get the complete <strong>249,000 VND Hero Bundle</strong>.</span>
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn btn-primary" href="../index.html#offer-freelance-scope-shield-kit" data-track="upgrade_cta_click" data-track-meta="tool_scope_pro">
+          <span class="lang-vi">Scope Shield Pro (99k) →</span><span class="lang-en">Scope Shield Pro (99k) →</span>
+        </a>
+        <a class="btn btn-outline" href="../index.html#offer-combo-tong-ket-2026" data-track="upgrade_cta_click" data-track-meta="tool_scope_combo">
+          <span class="lang-vi">Combo 249k</span><span class="lang-en">249k Combo</span>
+        </a>
+      </div>
+    </aside>
+  </main>
+
+  <div id="ais-toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script id="ais-scope-engine">
+(function (root) {
+  "use strict";
+
+  var toNum = function (v, fallback) {
+    if (fallback === undefined) fallback = 0;
+    if (v === "" || v === null || v === undefined) return fallback;
+    var n = Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  };
+  var nonNeg = function (v) { return Math.max(0, toNum(v, 0)); };
+  var nonNegInt = function (v) { return Math.max(0, Math.floor(toNum(v, 0))); };
+  var clampPct = function (v, max) {
+    return Math.min(max === undefined ? 100 : max, Math.max(0, toNum(v, 0)));
+  };
+
+  var MILESTONE_PRESETS = {
+    "50-50": [
+      { label_vi: "Đợt 1: Đặt cọc khởi động", label_en: "Milestone 1: Kickoff Deposit", pct: 50 },
+      { label_vi: "Đợt 2: Bàn giao hoàn tất", label_en: "Milestone 2: Final Delivery", pct: 50 }
+    ],
+    "40-30-30": [
+      { label_vi: "Đợt 1: Đặt cọc khởi động", label_en: "Milestone 1: Kickoff Deposit", pct: 40 },
+      { label_vi: "Đợt 2: Duyệt bản Beta/Demo", label_en: "Milestone 2: Beta Sign-off", pct: 30 },
+      { label_vi: "Đợt 3: Nghiệm thu & Bàn giao", label_en: "Milestone 3: Final Handover", pct: 30 }
+    ],
+    "30-40-30": [
+      { label_vi: "Đợt 1: Đặt cọc khởi động", label_en: "Milestone 1: Kickoff Deposit", pct: 30 },
+      { label_vi: "Đợt 2: Hoàn thành hạng mục chính", label_en: "Milestone 2: Core Build Complete", pct: 40 },
+      { label_vi: "Đợt 3: Nghiệm thu & Bàn giao", label_en: "Milestone 3: Final Handover", pct: 30 }
+    ]
+  };
+
+  var MAX_SAFE_BUDGET = 1e13;
+  var MAX_COUNT = 1e6;
+  var MAX_MILESTONE_PCT = 10000;
+
+  function normalizeMilestones(milestones) {
+    var list = Array.isArray(milestones) ? milestones : [];
+    var n = list.length;
+    if (n === 0) return [];
+    var rawWeights = [];
+    var maxW = 0;
+    for (var i = 0; i < n; i++) {
+      var src = list[i] || {};
+      var w = nonNeg(src.pct);
+      rawWeights.push(w);
+      if (w > maxW) maxW = w;
+    }
+    var out = [];
+    if (maxW <= 0) {
+      var base = Math.floor(100 / n);
+      var remZero = 100 - base * n;
+      for (var z = 0; z < n; z++) {
+        var zItem = Object.assign({}, list[z] || {});
+        zItem.pct = base + (z < remZero ? 1 : 0);
+        out.push(zItem);
+      }
+      return out;
+    }
+    var scaled = [];
+    var scaledSum = 0;
+    for (var s = 0; s < n; s++) {
+      var sw = rawWeights[s] / maxW;
+      scaled.push(sw);
+      scaledSum += sw;
+    }
+    var floors = [];
+    var candidates = [];
+    var floorSum = 0;
+    for (var j = 0; j < n; j++) {
+      var exact = (scaled[j] / scaledSum) * 100;
+      var fl = Math.floor(exact);
+      floors.push(fl);
+      floorSum += fl;
+      if (rawWeights[j] > 0) {
+        candidates.push({ idx: j, frac: exact - fl });
+      }
+    }
+    var rem = 100 - floorSum;
+    candidates.sort(function (a, b) {
+      if (Math.abs(b.frac - a.frac) > 1e-12) return b.frac - a.frac;
+      return a.idx - b.idx;
+    });
+    for (var r = 0; r < rem && r < candidates.length; r++) {
+      floors[candidates[r].idx] += 1;
+    }
+    for (var k = 0; k < n; k++) {
+      var item = Object.assign({}, list[k] || {});
+      item.pct = floors[k];
+      out.push(item);
+    }
+    return out;
+  }
+
+  function calcScopeEstimate(input) {
+    var inp = input || {};
+    var baseBudgetRaw = Math.min(MAX_SAFE_BUDGET, nonNeg(inp.baseBudget));
+    var rushFeePct = clampPct(inp.rushFeePct, 200);
+    var killFeePct = clampPct(inp.killFeePct, 100);
+    var extraRevisions = Math.min(MAX_COUNT, nonNegInt(inp.extraRevisions));
+    var feePerRevision = Math.min(MAX_SAFE_BUDGET, nonNeg(inp.feePerRevision));
+    var extraHours = Math.min(MAX_COUNT, nonNeg(inp.extraHours));
+    var hourlyRate = Math.min(MAX_SAFE_BUDGET, nonNeg(inp.hourlyRate));
+    var milestones = Array.isArray(inp.milestones) ? inp.milestones : [];
+
+    var useCents =
+      (typeof inp.currency === "string" && inp.currency.toUpperCase() === "USD") ||
+      Math.abs(baseBudgetRaw - Math.round(baseBudgetRaw)) > 1e-9;
+    var unit = useCents ? 100 : 1;
+
+    var milestoneSumPct = 0;
+    var pcts = [];
+    var allIntPcts = true;
+    for (var i = 0; i < milestones.length; i++) {
+      var mSrc = milestones[i] || {};
+      var p = Math.min(MAX_MILESTONE_PCT, nonNeg(mSrc.pct));
+      pcts.push(p);
+      milestoneSumPct += p;
+      if (Math.abs(p - Math.round(p)) > 1e-12) allIntPcts = false;
+    }
+    var milestonesValid = milestones.length > 0 && Math.abs(milestoneSumPct - 100) < 1e-6;
+
+    var baseUnits = Math.round(baseBudgetRaw * unit);
+    var rushUnits = Math.round((baseUnits * rushFeePct) / 100);
+    var totalUnits = baseUnits + rushUnits;
+    var killUnits = Math.round((totalUnits * killFeePct) / 100);
+
+    var rawChange = extraRevisions * feePerRevision + extraHours * hourlyRate;
+    var clampedChange = Number.isFinite(rawChange)
+      ? Math.min(MAX_SAFE_BUDGET * 3, Math.max(0, rawChange))
+      : MAX_SAFE_BUDGET * 3;
+    var changeUnits = Math.round(clampedChange * unit);
+
+    var baseBudgetOut = baseUnits / unit;
+    var rushFeeAmount = rushUnits / unit;
+    var totalWithRush = totalUnits / unit;
+    var killFeeAmount = killUnits / unit;
+    var changeRequestCost = changeUnits / unit;
+    var grandTotalWithChanges = (totalUnits + changeUnits) / unit;
+
+    var allocUnits = [];
+    if (milestonesValid) {
+      var floorUnitSum = 0;
+      var posItems = [];
+      var useExactIntSplit = allIntPcts && Math.abs(milestoneSumPct - 100) < 1e-12;
+      var q100 = useExactIntSplit ? Math.floor(totalUnits / 100) : 0;
+      var rem100 = useExactIntSplit ? totalUnits - q100 * 100 : 0;
+      for (var m = 0; m < milestones.length; m++) {
+        if (pcts[m] <= 0) {
+          allocUnits.push(0);
+        } else if (useExactIntSplit) {
+          var pInt = Math.round(pcts[m]);
+          var prodRem = rem100 * pInt;
+          var flExact = q100 * pInt + Math.floor(prodRem / 100);
+          var fracExact = (prodRem % 100) / 100;
+          allocUnits.push(flExact);
+          floorUnitSum += flExact;
+          posItems.push({ idx: m, frac: fracExact });
+        } else {
+          var exactU = totalUnits * (pcts[m] / milestoneSumPct);
+          var flU = Math.floor(exactU);
+          allocUnits.push(flU);
+          floorUnitSum += flU;
+          posItems.push({ idx: m, frac: exactU - flU });
+        }
+      }
+      var unitRem = totalUnits - floorUnitSum;
+      posItems.sort(function (a, b) {
+        if (Math.abs(b.frac - a.frac) > 1e-12) return b.frac - a.frac;
+        return a.idx - b.idx;
+      });
+      if (posItems.length > 0) {
+        var rIdx = 0;
+        while (unitRem > 0 && rIdx < posItems.length * 4) {
+          allocUnits[posItems[rIdx % posItems.length].idx] += 1;
+          unitRem -= 1;
+          rIdx += 1;
+        }
+        var dIdx = posItems.length - 1;
+        var guard = 0;
+        while (unitRem < 0 && guard < posItems.length * 4) {
+          var targetIdx = posItems[dIdx].idx;
+          if (allocUnits[targetIdx] > 0) {
+            allocUnits[targetIdx] -= 1;
+            unitRem += 1;
+          }
+          dIdx = dIdx > 0 ? dIdx - 1 : posItems.length - 1;
+          guard += 1;
+        }
+      }
+    } else {
+      for (var u = 0; u < milestones.length; u++) {
+        if (pcts[u] <= 0) {
+          allocUnits.push(0);
+        } else {
+          var rawUnnorm = (totalUnits * pcts[u]) / 100;
+          allocUnits.push(Number.isFinite(rawUnnorm) ? Math.round(rawUnnorm) : 0);
+        }
+      }
+    }
+
+    var milestoneSchedule = [];
+    for (var s = 0; s < milestones.length; s++) {
+      var mObj = milestones[s] || {};
+      milestoneSchedule.push({
+        label: mObj.label || ("Milestone " + (s + 1)),
+        pct: pcts[s],
+        amount: allocUnits[s] / unit
+      });
+    }
+
+    return {
+      baseBudget: baseBudgetOut,
+      rushFeePct: rushFeePct,
+      rushFeeAmount: rushFeeAmount,
+      totalWithRush: totalWithRush,
+      killFeePct: killFeePct,
+      killFeeAmount: killFeeAmount,
+      extraRevisions: extraRevisions,
+      feePerRevision: feePerRevision,
+      extraHours: extraHours,
+      hourlyRate: hourlyRate,
+      changeRequestCost: changeRequestCost,
+      grandTotalWithChanges: grandTotalWithChanges,
+      milestoneSumPct: milestoneSumPct,
+      milestonesValid: milestonesValid,
+      milestoneSchedule: milestoneSchedule
+    };
+  }
+
+  var AISScopeEstimator = {
+    MILESTONE_PRESETS: MILESTONE_PRESETS,
+    normalizeMilestones: normalizeMilestones,
+    calcScopeEstimate: calcScopeEstimate
+  };
+  root.AISScopeEstimator = AISScopeEstimator;
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = AISScopeEstimator;
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);
+  </script>
+  <script id="ais-shared-utils">
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+
+  var LANG_KEY = "ais_lang";
+  var FUNNEL_KEY = "ais_funnel_v1";
+
+  function getLang() {
+    var l = document.documentElement.dataset.lang;
+    return l === "en" ? "en" : "vi";
+  }
+
+  function syncLangButtons(lang) {
+    var btnVi = document.getElementById("btn-lang-vi");
+    var btnEn = document.getElementById("btn-lang-en");
+    if (btnVi) btnVi.setAttribute("aria-pressed", lang === "vi" ? "true" : "false");
+    if (btnEn) btnEn.setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+  }
+
+  function setLang(lang) {
+    var next = lang === "en" ? "en" : "vi";
+    document.documentElement.dataset.lang = next;
+    document.documentElement.lang = next;
+    try { localStorage.setItem(LANG_KEY, next); } catch (_) {}
+    syncLangButtons(next);
+    document.dispatchEvent(new CustomEvent("ais:langchange", { detail: { lang: next } }));
+  }
+
+  function readFunnelStore() {
+    try {
+      var raw = localStorage.getItem(FUNNEL_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && Array.isArray(parsed.events)) {
+          return parsed;
+        }
+      }
+    } catch (_) {}
+    return { utm: {}, counts: {}, events: [] };
+  }
+
+  function saveFunnelStore(store) {
+    try { localStorage.setItem(FUNNEL_KEY, JSON.stringify(store)); } catch (_) {}
+  }
+
+  function captureUtm() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content"];
+      var found = {};
+      var hasAny = false;
+      for (var i = 0; i < keys.length; i++) {
+        var v = params.get(keys[i]);
+        if (v) {
+          found[keys[i]] = v.slice(0, 80);
+          hasAny = true;
+        }
+      }
+      if (hasAny) {
+        var st = readFunnelStore();
+        st.utm = Object.assign({}, st.utm, found);
+        saveFunnelStore(st);
+      }
+    } catch (_) {}
+  }
+
+  function trackEvent(eventName, meta) {
+    try {
+      var st = readFunnelStore();
+      st.counts = st.counts || {};
+      st.counts[eventName] = (st.counts[eventName] || 0) + 1;
+      st.events = st.events || [];
+      st.events.push({
+        ts: new Date().toISOString(),
+        page: window.location.pathname || "/",
+        event: eventName,
+        meta: meta || {}
+      });
+      if (st.events.length > 200) {
+        st.events = st.events.slice(st.events.length - 200);
+      }
+      saveFunnelStore(st);
+    } catch (_) {}
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById("ais-toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove("show");
+    }, 2200);
+  }
+
+  function fallbackCopy(text, onDone) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    if (onDone) onDone();
+  }
+
+  function copyTextSafe(text, toastVi, toastEn) {
+    var done = function () {
+      var msg = getLang() === "en" ? (toastEn || "Copied!") : (toastVi || "Đã sao chép!");
+      showToast(msg);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        fallbackCopy(text, done);
+      });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fmtVnd(amount) {
+    var raw = Number(amount);
+    var n = Number.isFinite(raw) ? Math.round(raw) : 0;
+    if (n === 0) n = 0;
+    var sign = n < 0 ? "-" : "";
+    var absStr = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return sign + absStr + " đ";
+  }
+
+  function fmtNumber(amount) {
+    var raw = Number(amount);
+    var n = Number.isFinite(raw) ? Math.round(raw) : 0;
+    if (n === 0) n = 0;
+    var sign = n < 0 ? "-" : "";
+    return sign + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+
+  function bindGlobalUi() {
+    syncLangButtons(getLang());
+    captureUtm();
+    trackEvent("page_view", { lang: getLang() });
+
+    var btnVi = document.getElementById("btn-lang-vi");
+    var btnEn = document.getElementById("btn-lang-en");
+    if (btnVi) btnVi.addEventListener("click", function () { setLang("vi"); });
+    if (btnEn) btnEn.addEventListener("click", function () { setLang("en"); });
+
+    document.addEventListener("click", function (ev) {
+      var target = ev.target && ev.target.closest ? ev.target.closest("[data-track]") : null;
+      if (target) {
+        var evName = target.getAttribute("data-track");
+        var evMeta = target.getAttribute("data-track-meta") || "";
+        trackEvent(evName, { detail: evMeta });
+      }
+    });
+  }
+
+  window.AISUtils = {
+    getLang: getLang,
+    setLang: setLang,
+    trackEvent: trackEvent,
+    readFunnelStore: readFunnelStore,
+    saveFunnelStore: saveFunnelStore,
+    showToast: showToast,
+    copyTextSafe: copyTextSafe,
+    fmtVnd: fmtVnd,
+    fmtNumber: fmtNumber
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindGlobalUi);
+  } else {
+    bindGlobalUi();
+  }
+})();
+  </script>
+  <script id="ais-scope-app">
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+
+  var ENG = window.AISScopeEstimator;
+  var U = window.AISUtils;
+
+  var milestones = [
+    { label: "Đợt 1: Đặt cọc khởi động / Kickoff Deposit", pct: 40 },
+    { label: "Đợt 2: Duyệt bản Beta / Beta Review", pct: 30 },
+    { label: "Đợt 3: Nghiệm thu & Bàn giao / Final Handover", pct: 30 }
+  ];
+  var summaryMode = "vi";
+
+  function fmtMoney(amount, currency) {
+    var raw = Number(amount);
+    var n = Number.isFinite(raw) ? raw : 0;
+    var sign = n < 0 ? "-" : "";
+    var absVal = Math.abs(n);
+    if (currency === "USD") {
+      var rUsd = Math.round(absVal * 100) / 100;
+      return (rUsd === 0 ? "" : sign) + "$" + rUsd.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    }
+    var rVnd = Math.round(absVal);
+    return (rVnd === 0 ? "" : sign) + U.fmtNumber(rVnd) + " VNĐ";
+  }
+
+  function renderMilestoneEditor() {
+    var wrap = document.getElementById("sc-milestones-list");
+    wrap.innerHTML = "";
+    var lang = U.getLang();
+    for (var i = 0; i < milestones.length; i++) {
+      (function (idx) {
+        var row = document.createElement("div");
+        row.className = "ms-row";
+
+        var lbl = document.createElement("input");
+        lbl.type = "text";
+        lbl.value = milestones[idx].label;
+        lbl.placeholder = lang === "en" ? "Milestone label" : "Tên mốc thanh toán";
+        lbl.setAttribute("aria-label", (lang === "en" ? "Milestone label " : "Tên mốc thanh toán ") + (idx + 1));
+        lbl.addEventListener("input", function () { milestones[idx].label = this.value; renderOutput(); });
+
+        var pct = document.createElement("input");
+        pct.type = "number";
+        pct.min = "0";
+        pct.max = "100";
+        pct.step = "5";
+        pct.value = milestones[idx].pct;
+        pct.placeholder = "%";
+        pct.setAttribute("aria-label", (lang === "en" ? "Milestone percentage " : "Tỷ lệ % mốc ") + (idx + 1));
+        pct.addEventListener("input", function () { milestones[idx].pct = Number(this.value) || 0; renderOutput(); });
+
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn btn-outline btn-sm";
+        del.textContent = "×";
+        del.setAttribute("aria-label", (lang === "en" ? "Remove milestone " : "Xóa mốc ") + (idx + 1));
+        del.disabled = milestones.length <= 2;
+        del.addEventListener("click", function () {
+          if (milestones.length > 2) {
+            milestones.splice(idx, 1);
+            renderMilestoneEditor();
+            renderOutput();
+          }
+        });
+
+        row.appendChild(lbl);
+        row.appendChild(pct);
+        row.appendChild(del);
+        wrap.appendChild(row);
+      })(i);
+    }
+    document.getElementById("btn-add-ms").disabled = milestones.length >= 4;
+  }
+
+  function applyPreset(key) {
+    if (!Object.prototype.hasOwnProperty.call(ENG.MILESTONE_PRESETS, key)) return;
+    var preset = ENG.MILESTONE_PRESETS[key];
+    var lang = U.getLang();
+    milestones = preset.map(function (p) {
+      return { label: lang === "en" ? p.label_en : p.label_vi, pct: p.pct };
+    });
+    renderMilestoneEditor();
+    renderOutput();
+  }
+
+  function renderOutput() {
+    var lang = U.getLang();
+    var currency = document.getElementById("sc-currency").value;
+    var project = document.getElementById("sc-project").value.trim() || "Website Redesign";
+    var client = document.getElementById("sc-client").value.trim() || "Client";
+    var freelancer = document.getElementById("sc-freelancer").value.trim() || "Freelancer / Studio";
+    var rawFree = Number(document.getElementById("sc-free-revs").value);
+    var freeRevs = Number.isFinite(rawFree) && rawFree > 0 ? Math.floor(rawFree) : 0;
+
+    var res = ENG.calcScopeEstimate({
+      currency: currency,
+      baseBudget: document.getElementById("sc-budget").value,
+      milestones: milestones,
+      rushFeePct: document.getElementById("sc-rush-pct").value,
+      killFeePct: document.getElementById("sc-kill-pct").value,
+      extraRevisions: document.getElementById("sc-extra-revs").value,
+      feePerRevision: document.getElementById("sc-fee-rev").value,
+      extraHours: document.getElementById("sc-extra-hrs").value,
+      hourlyRate: document.getElementById("sc-hr-rate").value
+    });
+
+    var valBox = document.getElementById("sc-ms-validation");
+    var autoBtn = document.getElementById("btn-auto-balance");
+    if (res.milestonesValid) {
+      valBox.className = "valid-pill ok";
+      valBox.textContent = lang === "en" ? "Total: 100% ✓ Valid" : "Tổng: 100% ✓ Hợp lệ";
+      autoBtn.hidden = true;
+    } else {
+      valBox.className = "valid-pill bad";
+      valBox.textContent = (lang === "en" ? "Total: " : "Tổng hiện tại: ") + res.milestoneSumPct + "% (≠ 100%)";
+      autoBtn.hidden = false;
+    }
+
+    var depositAmt = res.milestoneSchedule.length ? res.milestoneSchedule[0].amount : 0;
+    document.getElementById("sc-out-total").textContent = fmtMoney(res.totalWithRush, currency);
+    document.getElementById("sc-out-deposit").textContent = fmtMoney(depositAmt, currency);
+    document.getElementById("sc-out-change").textContent = fmtMoney(res.changeRequestCost, currency);
+    document.getElementById("sc-out-kill").textContent = fmtMoney(res.killFeeAmount, currency);
+
+    var tbody = document.getElementById("sc-schedule-body");
+    tbody.innerHTML = "";
+    for (var i = 0; i < res.milestoneSchedule.length; i++) {
+      var m = res.milestoneSchedule[i];
+      var tr = document.createElement("tr");
+      var td1 = document.createElement("td"); td1.textContent = m.label;
+      var td2 = document.createElement("td"); td2.className = "tnum"; td2.textContent = m.pct + "%";
+      var td3 = document.createElement("td"); td3.className = "tnum"; td3.textContent = fmtMoney(m.amount, currency);
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+      tbody.appendChild(tr);
+    }
+
+    var viLines = [
+      "TÓM TẮT PHẠM VI & TIẾN ĐỘ THANH TOÁN (SCOPE SUMMARY)",
+      "Dự án: " + project + " | Khách hàng: " + client + " | Thực hiện: " + freelancer,
+      "- Ngân sách gốc: " + fmtMoney(res.baseBudget, currency),
+      "- Phí làm gấp (Rush Fee " + res.rushFeePct + "%): " + fmtMoney(res.rushFeeAmount, currency),
+      "- Tổng giá trị hợp đồng: " + fmtMoney(res.totalWithRush, currency),
+      "- Lịch thanh toán (" + res.milestoneSumPct + "%):"
+    ];
+    for (var a = 0; a < res.milestoneSchedule.length; a++) {
+      viLines.push("  + " + res.milestoneSchedule[a].label + " (" + res.milestoneSchedule[a].pct + "%): " + fmtMoney(res.milestoneSchedule[a].amount, currency));
+    }
+    viLines.push("- Giới hạn chỉnh sửa miễn phí: " + freeRevs + " vòng. Chỉnh sửa thêm: " + fmtMoney(res.feePerRevision, currency) + "/vòng | Giờ phát sinh ngoài scope: " + fmtMoney(res.hourlyRate, currency) + "/giờ.");
+    if (res.changeRequestCost > 0) {
+      viLines.push("- Dự toán phát sinh thêm (" + res.extraRevisions + " vòng + " + res.extraHours + " giờ): +" + fmtMoney(res.changeRequestCost, currency) + " => Tổng cộng: " + fmtMoney(res.grandTotalWithChanges, currency));
+    }
+    viLines.push("- Phí hủy dự án giữa chừng (Kill Fee " + res.killFeePct + "%): " + fmtMoney(res.killFeeAmount, currency) + ".");
+
+    var enLines = [
+      "PROJECT SCOPE & PAYMENT SCHEDULE SUMMARY",
+      "Project: " + project + " | Client: " + client + " | Provider: " + freelancer,
+      "- Base Budget: " + fmtMoney(res.baseBudget, currency),
+      "- Rush Fee (" + res.rushFeePct + "%): " + fmtMoney(res.rushFeeAmount, currency),
+      "- Total Agreement Value: " + fmtMoney(res.totalWithRush, currency),
+      "- Milestone Schedule (" + res.milestoneSumPct + "%):"
+    ];
+    for (var b = 0; b < res.milestoneSchedule.length; b++) {
+      enLines.push("  + " + res.milestoneSchedule[b].label + " (" + res.milestoneSchedule[b].pct + "%): " + fmtMoney(res.milestoneSchedule[b].amount, currency));
+    }
+    enLines.push("- Included Revisions: " + freeRevs + " rounds. Extra revision: " + fmtMoney(res.feePerRevision, currency) + "/round | Out-of-scope hourly rate: " + fmtMoney(res.hourlyRate, currency) + "/hr.");
+    if (res.changeRequestCost > 0) {
+      enLines.push("- Estimated Change-Request Add-on (" + res.extraRevisions + " rev + " + res.extraHours + " hrs): +" + fmtMoney(res.changeRequestCost, currency) + " => Grand Total: " + fmtMoney(res.grandTotalWithChanges, currency));
+    }
+    enLines.push("- Cancellation / Kill Fee (" + res.killFeePct + "%): " + fmtMoney(res.killFeeAmount, currency) + ".");
+
+    var text;
+    if (summaryMode === "en") text = enLines.join("\n");
+    else if (summaryMode === "both") text = viLines.join("\n") + "\n\n---\n\n" + enLines.join("\n");
+    else text = viLines.join("\n");
+
+    document.getElementById("scopeSummary").textContent = text;
+  }
+
+  function init() {
+    var controls = document.querySelectorAll("#sc-form input, #sc-form select");
+    for (var i = 0; i < controls.length; i++) {
+      controls[i].addEventListener("input", renderOutput);
+      controls[i].addEventListener("change", renderOutput);
+    }
+
+    var presetBtns = document.querySelectorAll("[data-ms-preset]");
+    for (var p = 0; p < presetBtns.length; p++) {
+      presetBtns[p].addEventListener("click", function () {
+        applyPreset(this.getAttribute("data-ms-preset"));
+      });
+    }
+
+    document.getElementById("btn-add-ms").addEventListener("click", function () {
+      if (milestones.length < 4) {
+        var prefix = U.getLang() === "en" ? "Milestone " : "Đợt ";
+        milestones.push({ label: prefix + (milestones.length + 1), pct: 0 });
+        renderMilestoneEditor();
+        renderOutput();
+      }
+    });
+    document.getElementById("btn-auto-balance").addEventListener("click", function () {
+      milestones = ENG.normalizeMilestones(milestones);
+      renderMilestoneEditor();
+      renderOutput();
+      U.showToast(U.getLang() === "en" ? "Balanced milestones to 100%!" : "Đã cân bằng mốc thanh toán về 100%!");
+    });
+
+    var rushBtns = document.querySelectorAll("[data-rush-val]");
+    for (var r = 0; r < rushBtns.length; r++) {
+      rushBtns[r].addEventListener("click", function () {
+        document.getElementById("sc-rush-pct").value = this.getAttribute("data-rush-val");
+        renderOutput();
+      });
+    }
+    var killBtns = document.querySelectorAll("[data-kill-val]");
+    for (var k = 0; k < killBtns.length; k++) {
+      killBtns[k].addEventListener("click", function () {
+        document.getElementById("sc-kill-pct").value = this.getAttribute("data-kill-val");
+        renderOutput();
+      });
+    }
+
+    var modeBtns = document.querySelectorAll("[data-sum-mode]");
+    for (var m = 0; m < modeBtns.length; m++) {
+      modeBtns[m].addEventListener("click", function () {
+        summaryMode = this.getAttribute("data-sum-mode");
+        for (var j = 0; j < modeBtns.length; j++) {
+          modeBtns[j].setAttribute("aria-pressed", modeBtns[j] === this ? "true" : "false");
+        }
+        renderOutput();
+      });
+    }
+
+    document.getElementById("btn-copy-scope").addEventListener("click", function () {
+      var text = document.getElementById("scopeSummary").textContent;
+      U.copyTextSafe(text, "Đã sao chép bản tóm tắt Scope!", "Copied scope summary!");
+      U.trackEvent("tool_copy", { tool: "scope-estimator", mode: summaryMode });
+    });
+    document.getElementById("btn-print-scope").addEventListener("click", function () {
+      U.trackEvent("tool_print", { tool: "scope-estimator" });
+      window.print();
+    });
+
+    renderMilestoneEditor();
+    renderOutput();
+    document.addEventListener("ais:langchange", function () {
+      renderMilestoneEditor();
+      renderOutput();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+  </script>
+</body>
+</html>

@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
+from datetime import date, datetime
+
 from .agents import (
     DistributionDraftAgent,
     ListingCopyAgent,
     MarketResearchAgent,
     ProductBuilderAgent,
     QualityAuditAgent,
+    evaluate_pivots as run_pivot_evaluation,
 )
 from .config import Settings
 from .llm import LLMClient, TelegramNotifier
-from .models import CycleResult
+from .models import CycleResult, PivotDecision
 from .storage import StudioStorage
 
 
@@ -26,24 +29,40 @@ class LeadOrchestratorAgent:
         self.llm = LLMClient(settings)
         self.notifier = TelegramNotifier(settings)
 
-        self.research_agent = MarketResearchAgent(self.llm)
+        self.research_agent = MarketResearchAgent(
+            self.llm, storage=self.storage, settings=self.settings
+        )
         self.builder_agent = ProductBuilderAgent(settings)
-        self.copy_agent = ListingCopyAgent(self.llm)
+        self.copy_agent = ListingCopyAgent(self.llm, settings=settings)
         self.audit_agent = QualityAuditAgent()
-        self.distribution_agent = DistributionDraftAgent(self.llm)
+        self.distribution_agent = DistributionDraftAgent(self.llm, settings=settings)
 
-    def run_cycle(self, niche_hint: str = "", force: bool = False) -> CycleResult:
+    def evaluate_pivots(self, now_utc: datetime | None = None) -> list[PivotDecision]:
+        """Evaluate all tracked market hypotheses against deterministic 48h pivot triggers."""
+        return run_pivot_evaluation(self.storage, now_utc=now_utc)
+
+    def run_cycle(
+        self,
+        niche_hint: str = "",
+        force: bool = False,
+        as_of_date: date | None = None,
+    ) -> CycleResult:
         """Execute one end-to-end orchestration cycle across all 5 sub-agents.
 
-        Respects daily budget caps and stops creating redundant runs once the verified
-        revenue goal is already reached (unless force=True).
+        Respects verified-only revenue goal gating, sprint deadline enforcement,
+        and daily budget caps (unless force=True).
         """
-        rev = self.storage.get_revenue_summary(self.settings.revenue_goal_usd)
+        rev = self.storage.get_revenue_summary(
+            self.settings.revenue_goal_usd,
+            goal_deadline=self.settings.goal_deadline,
+            as_of_date=as_of_date,
+        )
         if rev["goal_reached"] and not force:
             run_id = self.storage.create_run(self.settings.llm_provider)
             msg = (
-                f"Mục tiêu doanh thu ${self.settings.revenue_goal_usd:.2f} đã đạt "
-                f"(${rev['total_usd']:.2f}). Bỏ qua chu kỳ tự động."
+                f"Mục tiêu doanh thu đã xác thực ${self.settings.revenue_goal_usd:.2f} đã đạt "
+                f"(verified=${rev['verified_usd']:.2f}, total=${rev['total_usd']:.2f}). "
+                "Bỏ qua chu kỳ tự động."
             )
             self.storage.log_agent_event(run_id, self.name, "goal_check", "skipped", msg)
             self.storage.finish_run(run_id, status="goal_already_reached", summary=rev)
@@ -51,6 +70,24 @@ class LeadOrchestratorAgent:
                 run_id=run_id,
                 status="goal_already_reached",
                 provider=self.settings.llm_provider,
+            )
+
+        if rev["deadline_passed"] and not force:
+            run_id = self.storage.create_run(self.settings.llm_provider)
+            msg = (
+                f"Đã quá hạn mục tiêu {rev['goal_deadline']} "
+                f"(verified=${rev['verified_usd']:.2f} / ${self.settings.revenue_goal_usd:.2f}). "
+                "Dừng chu kỳ tự động theo cấu hình."
+            )
+            self.storage.log_agent_event(run_id, self.name, "deadline_check", "skipped", msg)
+            self.storage.finish_run(
+                run_id, status="deadline_passed", summary=rev, error_message=msg
+            )
+            return CycleResult(
+                run_id=run_id,
+                status="deadline_passed",
+                provider=self.settings.llm_provider,
+                error=msg,
             )
 
         runs_today = self.storage.count_runs_today()
@@ -76,11 +113,19 @@ class LeadOrchestratorAgent:
         try:
             # Step 1: Market Research
             self.storage.log_agent_event(
-                run_id, self.research_agent.name, "research", "started", f"hint={niche_hint or 'auto'}"
+                run_id,
+                self.research_agent.name,
+                "research",
+                "started",
+                f"hint={niche_hint or 'auto'}",
             )
             brief = self.research_agent.run(niche_hint=niche_hint, cycle_index=cycle_index)
             self.storage.log_agent_event(
-                run_id, self.research_agent.name, "research", "completed", f"Selected {brief.slug}"
+                run_id,
+                self.research_agent.name,
+                "research",
+                "completed",
+                f"Selected {brief.slug} (score={brief.score}, track={brief.track})",
             )
 
             # Step 2: Build & Package Product
@@ -94,7 +139,11 @@ class LeadOrchestratorAgent:
 
             # Step 3: Bilingual Listing Copy
             self.storage.log_agent_event(
-                run_id, self.copy_agent.name, "copywriting", "started", f"Drafting listing for {brief.slug}"
+                run_id,
+                self.copy_agent.name,
+                "copywriting",
+                "started",
+                f"Drafting listing for {brief.slug}",
             )
             listing = self.copy_agent.run(brief, artifact)
             self.storage.log_agent_event(
@@ -103,9 +152,13 @@ class LeadOrchestratorAgent:
 
             # Step 4: Quality & Policy Audit
             self.storage.log_agent_event(
-                run_id, self.audit_agent.name, "qa_audit", "started", "Running deterministic QA checks"
+                run_id,
+                self.audit_agent.name,
+                "qa_audit",
+                "started",
+                "Running deep deterministic QA checks",
             )
-            audit = self.audit_agent.run(artifact, listing)
+            audit = self.audit_agent.run(artifact, listing, brief=brief)
             self.storage.log_agent_event(
                 run_id,
                 self.audit_agent.name,
@@ -135,12 +188,16 @@ class LeadOrchestratorAgent:
                 title=f"Đăng bán sản phẩm: {brief.title}",
                 payload={
                     "slug": brief.slug,
+                    "offer_type": brief.offer_type,
+                    "vietqr_memo": brief.vietqr_memo,
                     "zip_path": artifact.zip_path,
                     "bundle_dir": artifact.bundle_dir,
                     "listing_file": listing.listing_file,
                     "price_usd": brief.suggested_price_usd,
                     "price_vnd": brief.suggested_price_vnd,
                     "qa_score": audit.score,
+                    "qa_passed": audit.passed,
+                    "qa_warnings": audit.warnings,
                 },
             )
             for draft in drafts:
@@ -173,9 +230,10 @@ class LeadOrchestratorAgent:
                 self.notifier.send(
                     f"[Agent Income Studio] Run #{run_id} hoàn tất!\n"
                     f"Sản phẩm: {brief.title}\n"
-                    f"Điểm QA: {audit.score}/100\n"
+                    f"Điểm QA: {audit.score}/100 (passed={audit.passed})\n"
                     f"File ZIP: {artifact.zip_path}\n"
-                    f"Doanh thu hiện tại: ${rev['total_usd']:.2f} / ${self.settings.revenue_goal_usd:.2f}\n"
+                    f"Doanh thu xác thực: ${rev['verified_usd']:.2f} / ${self.settings.revenue_goal_usd:.2f} "
+                    f"(Hạn: {self.settings.goal_deadline})\n"
                     f"Mở Dashboard để duyệt đăng bán & copy bài đăng."
                 )
 

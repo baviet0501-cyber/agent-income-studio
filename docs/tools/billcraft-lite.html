@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BillCraft Lite — Tạo Hóa Đơn, Báo Giá A4 &amp; VietQR Trực Tiếp Miễn Phí</title>
+  <meta name="description" content="Công cụ trình duyệt miễn phí tạo hóa đơn, báo giá, biên nhận song ngữ VI/EN khổ A4 kèm mã VietQR đúng tỉ lệ 540×640, tự tính chiết khấu/VAT và in xuất PDF sắc nét." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#4338ca" />
+  <link rel="canonical" href="https://baviet0501-cyber.github.io/agent-income-studio/tools/billcraft-lite.html" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Agent Income Studio" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:title" content="BillCraft Lite — Tạo Hóa Đơn, Báo Giá A4 &amp; VietQR Trực Tiếp Miễn Phí" />
+  <meta property="og:description" content="Công cụ trình duyệt miễn phí tạo hóa đơn, báo giá, biên nhận song ngữ VI/EN khổ A4 kèm mã VietQR đúng tỉ lệ 540×640, tự tính chiết khấu/VAT và in xuất PDF sắc nét." />
+  <meta property="og:url" content="https://baviet0501-cyber.github.io/agent-income-studio/tools/billcraft-lite.html" />
+  <meta property="og:image" content="https://baviet0501-cyber.github.io/agent-income-studio/og-preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Agent Income Studio — Vietnam 2026 E-Commerce Margin, HKD Tax &amp; Offline VietQR Toolkit" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="BillCraft Lite — Tạo Hóa Đơn, Báo Giá A4 &amp; VietQR Trực Tiếp Miễn Phí" />
+  <meta name="twitter:description" content="Công cụ trình duyệt miễn phí tạo hóa đơn, báo giá, biên nhận song ngữ VI/EN khổ A4 kèm mã VietQR đúng tỉ lệ 540×640, tự tính chiết khấu/VAT và in xuất PDF sắc nét." />
+  <meta name="twitter:image" content="https://baviet0501-cyber.github.io/agent-income-studio/og-preview.png" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "BillCraft Lite — Free Bilingual A4 Invoice \u0026 VietQR Builder",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "isAccessibleForFree": true,
+  "url": "https://baviet0501-cyber.github.io/agent-income-studio/tools/billcraft-lite.html",
+  "image": "https://baviet0501-cyber.github.io/agent-income-studio/og-preview.png",
+  "inLanguage": [
+    "vi",
+    "en"
+  ],
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "VND",
+    "availability": "https://schema.org/InStock"
+  }
+}
+  </script>
+  <script>
+(function () {
+  "use strict";
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var q = params.get("lang");
+    var lang = "vi";
+    if (q === "en" || q === "vi") {
+      lang = q;
+      try { localStorage.setItem("ais_lang", lang); } catch (_) {}
+    } else {
+      try {
+        var saved = localStorage.getItem("ais_lang");
+        if (saved === "en" || saved === "vi") lang = saved;
+      } catch (_) {}
+    }
+    document.documentElement.dataset.lang = lang;
+    document.documentElement.lang = lang;
+  } catch (_) {
+    document.documentElement.dataset.lang = "vi";
+    document.documentElement.lang = "vi";
+  }
+})();
+  </script>
+  <style>
+
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #4338ca;
+      --primary-hover: #3730a3;
+      --primary-soft: #eef2ff;
+      --hero-bg: #0f172a;
+      --hero-surface: #1e293b;
+      --hero-ink: #f8fafc;
+      --hero-muted: #cbd5e1;
+      --emerald: #047857;
+      --emerald-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --radius-sm: 8px;
+      --radius: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html[data-lang="vi"] .lang-en { display: none !important; }
+    html[data-lang="en"] .lang-vi { display: none !important; }
+    [hidden] { display: none !important; }
+    section[id], article[id] { scroll-margin-top: 76px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .panel, .card, .hero-card, .checkout-card, .quick-calc-card, .checkout-shell, .checkout-details, .tool-card, .guide-card, .offer-card, .trust-card, .paper { min-width: 0; }
+    a { color: var(--primary); }
+    :focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    @media (max-width: 720px) { .site-nav { position: static; } }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 62px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13.5px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .lang-toggle button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 38px;
+      min-width: 44px;
+    }
+    .lang-toggle button[aria-pressed="true"] {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-emerald { background: var(--emerald); color: #ffffff; }
+    .btn-emerald:hover { background: #065f46; }
+    .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.18); }
+    .btn-sm { min-height: 44px; padding: 8px 13px; font-size: 13px; }
+    .disclaimer-box {
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      border-left: 4px solid var(--amber);
+      color: #78350f;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    input, select, textarea { font-family: inherit; font-size: 16px; }
+
+    .page-head { padding: 24px 0 14px; display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; }
+    .page-head h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 30px); }
+    .page-head p { margin: 0; color: var(--muted); }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(360px, 520px);
+      gap: 22px;
+      align-items: start;
+      margin-bottom: 32px;
+    }
+    .workspace > * { min-width: 0; }
+    @media (max-width: 1020px) { .workspace { grid-template-columns: minmax(0, 1fr); } }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 16px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); gap: 10px; margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: #ffffff;
+      color: var(--ink);
+    }
+    .item-edit-row {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) 74px 124px 44px;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 560px) { .item-edit-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+    .item-edit-row input { padding: 8px; border: 1px solid var(--border-strong); border-radius: 8px; width: 100%; }
+    .paper {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 76px;
+    }
+    .paper-head {
+      background: linear-gradient(135deg, #312e81, #4338ca);
+      color: #ffffff;
+      padding: 20px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .paper-head h2 { margin: 0; font-size: 20px; letter-spacing: 0.02em; }
+    .status-chip {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+    .st-unpaid { background: #fef3c7; color: #92400e; }
+    .st-paid { background: #d1fae5; color: #065f46; }
+    .st-draft { background: #e2e8f0; color: #334155; }
+    .paper-body { padding: 20px 22px; font-size: 13.5px; }
+    .party-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+    .pv-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+    .pv-table th, .pv-table td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    .pv-table thead th { background: var(--surface-alt); font-size: 12px; text-transform: uppercase; color: var(--muted); }
+    .num-col { text-align: right !important; }
+    .totals-box { margin-left: auto; max-width: 280px; display: grid; gap: 6px; margin-bottom: 16px; }
+    .tot-row { display: flex; justify-content: space-between; gap: 10px; }
+    .tot-grand { font-size: 16px; font-weight: 900; color: var(--primary); border-top: 2px solid var(--border-strong); padding-top: 8px; }
+    .qr-section {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .qr-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .qr-img {
+      display: block;
+      width: 220px;
+      max-width: 100%;
+      height: auto;
+      aspect-ratio: 540 / 640;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+    .qr-slot {
+      width: 220px;
+      max-width: 100%;
+      aspect-ratio: 540 / 640;
+      border: 2px dashed var(--border-strong);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      color: var(--muted);
+      font-size: 12.5px;
+      background: #ffffff;
+    }
+    .paper-footer {
+      border-top: 1px solid var(--border);
+      padding: 10px 22px;
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .upgrade-card {
+      margin: 10px 0 40px;
+      background: linear-gradient(135deg, #eef2ff 0%, #ecfdf5 100%);
+      border: 1px solid #c7d2fe;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    @page { size: A4 portrait; margin: 12mm; }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .workspace { display: block; }
+      .paper { position: static; border: none; box-shadow: none; }
+      .table-scroll { overflow: visible; }
+      .qr-img { width: 46mm; height: auto; aspect-ratio: 540 / 640; object-fit: contain; }
+    }
+  </style>
+</head>
+<body>
+<header class="site-nav no-print">
+  <div class="container nav-inner">
+    <a class="brand" href="../index.html">
+      <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="navbg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#312e81"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#navbg)"/><rect x="14" y="34" width="8" height="16" rx="2.5" fill="#a5b4fc"/><rect x="27" y="24" width="8" height="26" rx="2.5" fill="#e0e7ff"/><rect x="40" y="14" width="10" height="36" rx="2.5" fill="#34d399"/></svg>
+      <span>Agent Income Studio</span>
+    </a>
+    <nav class="nav-links" aria-label="Tool Navigation">
+      <a href="../index.html"><span class="lang-vi">Trang chủ</span><span class="lang-en">Storefront</span></a>
+      <a href="shopee-hkd-2026.html"><span class="lang-vi">Shopee &amp; HKD 2026</span><span class="lang-en">Shopee &amp; HKD 2026</span></a>
+      <a href="billcraft-lite.html" class="active">BillCraft Lite</a>
+      <a href="scope-estimator.html"><span class="lang-vi">Dự toán Scope</span><span class="lang-en">Scope Estimator</span></a>
+    </nav>
+    <div class="nav-actions">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" id="btn-lang-vi" aria-pressed="true">VI</button>
+        <button type="button" id="btn-lang-en" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn btn-primary btn-sm" href="../index.html#offer-billcraft-pro" data-track="upgrade_cta_click" data-track-meta="nav_billcraft-lite">
+        <span class="lang-vi">Combo 249k</span><span class="lang-en">249k Bundle</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+  <main class="container">
+    <div class="page-head no-print">
+      <div>
+        <h1><span class="lang-vi">BillCraft Lite — Tạo Hóa Đơn A4 &amp; VietQR Miễn Phí</span><span class="lang-en">BillCraft Lite — Free Bilingual A4 Invoice &amp; VietQR Builder</span></h1>
+        <p><span class="lang-vi">Điền thông tin bên trái, xem bản in A4 bên phải theo thời gian thực và bấm In → Lưu thành PDF.</span><span class="lang-en">Edit on the left, preview live A4 paper on the right, and click Print → Save as PDF.</span></p>
+      </div>
+      <button type="button" id="btn-print-invoice" class="btn btn-primary">🖨️ <span class="lang-vi">In / Lưu PDF A4</span><span class="lang-en">Print / Save A4 PDF</span></button>
+    </div>
+
+    <div class="workspace">
+      <section id="bc-editor" class="panel no-print">
+        <h2><span class="lang-vi">1. Thông tin chứng từ</span><span class="lang-en">1. Document Details</span></h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="bc-type"><span class="lang-vi">Loại chứng từ</span><span class="lang-en">Document Type</span></label>
+            <select id="bc-type">
+              <option value="INVOICE">Hóa đơn / Invoice</option>
+              <option value="QUOTATION">Báo giá / Quotation</option>
+              <option value="RECEIPT">Biên nhận / Receipt</option>
+            </select>
+          </div>
+          <div class="field"><label for="bc-docno"><span class="lang-vi">Số chứng từ</span><span class="lang-en">Document No</span></label><input id="bc-docno" type="text" value="INV-2026-001" /></div>
+          <div class="field">
+            <label for="bc-currency"><span class="lang-vi">Tiền tệ</span><span class="lang-en">Currency</span></label>
+            <select id="bc-currency">
+              <option value="VND" selected>VND (VNĐ)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="JPY">JPY (¥)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bc-status"><span class="lang-vi">Trạng thái</span><span class="lang-en">Status</span></label>
+            <select id="bc-status">
+              <option value="unpaid" selected>Chưa thanh toán / Unpaid</option>
+              <option value="paid">Đã thanh toán / Paid</option>
+              <option value="draft">Bản nháp / Draft</option>
+            </select>
+          </div>
+          <div class="field"><label for="bc-issue"><span class="lang-vi">Ngày phát hành</span><span class="lang-en">Issue Date</span></label><input id="bc-issue" type="date" /></div>
+          <div class="field"><label for="bc-due"><span class="lang-vi">Hạn thanh toán</span><span class="lang-en">Due Date</span></label><input id="bc-due" type="date" /></div>
+        </div>
+
+        <h2><span class="lang-vi">2. Người bán &amp; Khách hàng</span><span class="lang-en">2. Sender &amp; Client</span></h2>
+        <div class="form-grid">
+          <div class="field"><label for="bc-sender"><span class="lang-vi">Tên shop / Freelancer</span><span class="lang-en">Your Name / Studio</span></label><input id="bc-sender" type="text" value="Minh Studio Design" /></div>
+          <div class="field"><label for="bc-client"><span class="lang-vi">Tên khách hàng</span><span class="lang-en">Client Name</span></label><input id="bc-client" type="text" value="Công ty TNHH ABC" /></div>
+          <div class="field"><label for="bc-sender-info"><span class="lang-vi">Liên hệ người bán</span><span class="lang-en">Sender Contact</span></label><input id="bc-sender-info" type="text" value="hello@example.com · TP.HCM" /></div>
+          <div class="field"><label for="bc-client-info"><span class="lang-vi">Liên hệ khách hàng</span><span class="lang-en">Client Contact</span></label><input id="bc-client-info" type="text" value="client@example.com · Hà Nội" /></div>
+        </div>
+
+        <h2><span class="lang-vi">3. Hạng mục, Chiết khấu &amp; VAT</span><span class="lang-en">3. Line Items, Discount &amp; VAT</span></h2>
+        <div id="bc-items-list"></div>
+        <button type="button" id="btn-add-item" class="btn btn-outline btn-sm" style="margin-bottom:14px;">+ <span class="lang-vi">Thêm dòng sản phẩm</span><span class="lang-en">Add Line Item</span></button>
+        <div class="form-grid">
+          <div class="field"><label for="bc-discount"><span class="lang-vi">Chiết khấu (%)</span><span class="lang-en">Discount (%)</span></label><input id="bc-discount" type="number" min="0" max="100" step="1" value="0" /></div>
+          <div class="field"><label for="bc-tax"><span class="lang-vi">Thuế VAT (%)</span><span class="lang-en">Tax / VAT (%)</span></label><input id="bc-tax" type="number" min="0" max="100" step="1" value="8" /></div>
+        </div>
+
+        <h2><span class="lang-vi">4. Thông tin VietQR của riêng bạn (Tùy chọn)</span><span class="lang-en">4. Your Own VietQR Bank Details (Optional)</span></h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="bc-bank"><span class="lang-vi">Ngân hàng</span><span class="lang-en">Bank</span></label>
+            <select id="bc-bank">
+              <option value="MB">MB Bank</option>
+              <option value="VCB">Vietcombank</option>
+              <option value="TCB">Techcombank</option>
+              <option value="ACB">ACB</option>
+              <option value="BIDV">BIDV</option>
+              <option value="ICB">VietinBank</option>
+              <option value="VPB">VPBank</option>
+              <option value="TPB">TPBank</option>
+              <option value="VIB">VIB</option>
+              <option value="MSB">MSB</option>
+              <option value="SHB">SHB</option>
+              <option value="">-- Không hiện VietQR --</option>
+            </select>
+          </div>
+          <div class="field"><label for="bc-bank-acc"><span class="lang-vi">Số tài khoản của bạn</span><span class="lang-en">Your Bank Account No</span></label><input id="bc-bank-acc" type="text" value="" placeholder="Nhập STK của bạn để hiện VietQR" /></div>
+          <div class="field"><label for="bc-bank-owner"><span class="lang-vi">Tên chủ tài khoản (tùy chọn)</span><span class="lang-en">Account Holder (optional)</span></label><input id="bc-bank-owner" type="text" value="" placeholder="Để trống nếu không cần gắn vào QR" /></div>
+          <div class="field"><label for="bc-qr-memo"><span class="lang-vi">Nội dung CK (mặc định: Số HĐ)</span><span class="lang-en">Transfer Memo (default: Doc No)</span></label><input id="bc-qr-memo" type="text" value="" placeholder="VD: TT INV-2026-001" /></div>
+          <div class="field" style="grid-column:1 / -1;"><label for="bc-pay-extra"><span class="lang-vi">Ghi chú thanh toán khác (PayPal/Wise)</span><span class="lang-en">Additional Payment Instructions</span></label><input id="bc-pay-extra" type="text" value="" placeholder="Tùy chọn / Optional" /></div>
+          <div class="field" style="grid-column:1 / -1;"><label for="bc-note"><span class="lang-vi">Ghi chú chân trang hóa đơn</span><span class="lang-en">Invoice Footer Note</span></label><textarea id="bc-note" rows="2">Cảm ơn Quý khách đã tin tưởng hợp tác! / Thank you for your business!</textarea></div>
+        </div>
+      </section>
+
+      <article class="paper" aria-label="Live A4 Invoice Preview">
+        <div class="paper-head">
+          <div>
+            <h2 id="pv-title">HÓA ĐƠN THANH TOÁN</h2>
+            <div id="pv-docno" class="mono" style="opacity:0.9;font-size:13px;margin-top:4px;">#INV-2026-001</div>
+            <span id="pv-status" class="status-chip st-unpaid">CHƯA THANH TOÁN</span>
+          </div>
+          <div style="text-align:right;font-size:12.5px;">
+            <div><span class="lang-vi">Ngày lập:</span><span class="lang-en">Issued:</span> <strong id="pv-issue">-</strong></div>
+            <div><span class="lang-vi">Hạn TT:</span><span class="lang-en">Due:</span> <strong id="pv-due">-</strong></div>
+          </div>
+        </div>
+
+        <div class="paper-body">
+          <div class="party-grid">
+            <div>
+              <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;"><span class="lang-vi">Từ / Người bán</span><span class="lang-en">From</span></div>
+              <div id="pv-sender" style="font-weight:800;margin-top:3px;">--</div>
+              <div id="pv-sender-info" style="color:var(--muted);font-size:12.5px;">--</div>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;"><span class="lang-vi">Khách hàng</span><span class="lang-en">Bill To</span></div>
+              <div id="pv-client" style="font-weight:800;margin-top:3px;">--</div>
+              <div id="pv-client-info" style="color:var(--muted);font-size:12.5px;">--</div>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="pv-table">
+              <thead>
+                <tr>
+                  <th><span class="lang-vi">Hạng mục</span><span class="lang-en">Description</span></th>
+                  <th class="num-col"><span class="lang-vi">SL</span><span class="lang-en">Qty</span></th>
+                  <th class="num-col"><span class="lang-vi">Đơn giá</span><span class="lang-en">Unit Price</span></th>
+                  <th class="num-col"><span class="lang-vi">Thành tiền</span><span class="lang-en">Amount</span></th>
+                </tr>
+              </thead>
+              <tbody id="pv-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="totals-box tnum">
+            <div class="tot-row"><span><span class="lang-vi">Tạm tính</span><span class="lang-en">Subtotal</span></span><span id="pv-subtotal">--</span></div>
+            <div class="tot-row"><span><span class="lang-vi">Chiết khấu</span><span class="lang-en">Discount</span></span><span id="pv-discount">--</span></div>
+            <div class="tot-row"><span><span class="lang-vi">Thuế VAT</span><span class="lang-en">Tax / VAT</span></span><span id="pv-tax">--</span></div>
+            <div class="tot-row tot-grand"><span><span class="lang-vi">Tổng cộng</span><span class="lang-en">Grand Total</span></span><span id="pv-total">--</span></div>
+          </div>
+
+          <div class="qr-section">
+            <div id="pv-qr-active" class="qr-row" hidden>
+              <img id="pvQrImg" class="qr-img" alt="VietQR Payment Code" width="220" height="261" />
+              <div id="pv-qr-offline" hidden style="padding:12px;border:1px solid #fcd34d;background:#fffbeb;border-radius:8px;font-size:12px;color:#78350f;">
+                <span class="lang-vi">Không tải được ảnh VietQR khi mất mạng. Vui lòng chuyển khoản thủ công theo thông tin bên cạnh hoặc dùng BillCraft Pro (có VietQR offline nội bộ).</span>
+                <span class="lang-en">VietQR image unavailable offline. Transfer manually using the bank details or upgrade to BillCraft Pro for 100% offline EMVCo QR.</span>
+              </div>
+              <div style="flex:1;min-width:180px;font-size:12.5px;">
+                <div id="pv-bank-line" style="font-weight:800;font-size:13.5px;">--</div>
+                <div id="pv-bank-owner-row" hidden style="font-weight:700;margin-top:3px;"></div>
+                <div style="margin-top:4px;"><span class="lang-vi">Số tiền:</span><span class="lang-en">Amount:</span> <strong id="pv-qr-amt" class="tnum">--</strong></div>
+                <div style="margin-top:3px;"><span class="lang-vi">Nội dung CK:</span><span class="lang-en">Memo:</span> <code id="pv-qr-memo" class="mono">--</code></div>
+                <p style="margin:8px 0 0;font-size:11.5px;color:#065f46;background:#ecfdf5;padding:6px 8px;border-radius:6px;">
+                  <span class="lang-vi">Vui lòng kiểm tra kỹ tên chủ tài khoản hiển thị trực tiếp trên ứng dụng ngân hàng của bạn khi quét mã VietQR trước khi xác nhận chuyển khoản.</span>
+                  <span class="lang-en">Please verify the recipient account holder name shown directly in your banking app when scanning VietQR before confirming payment.</span>
+                </p>
+              </div>
+            </div>
+
+            <div id="pv-qr-placeholder" class="qr-row no-print">
+              <div class="qr-slot">
+                <span class="lang-vi">Nhập Số Tài Khoản ngân hàng của bạn ở mục 4 để hiển thị mã VietQR đúng tỉ lệ 540×640</span>
+                <span class="lang-en">Enter your own bank account number in Section 4 (with VND currency) to generate a live 540x640 VietQR</span>
+              </div>
+              <div style="flex:1;min-width:180px;font-size:12.5px;color:var(--muted);">
+                <span class="lang-vi">BillCraft Lite không điền sẵn STK của bên thứ ba nhằm bảo vệ an toàn chuyển khoản cho bạn và khách hàng.</span>
+                <span class="lang-en">BillCraft Lite leaves bank account &amp; holder fields empty by default to protect you and your clients from misdirected transfers.</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="pv-pay-extra" style="margin-top:10px;font-size:12.5px;color:var(--muted);"></div>
+          <p id="pv-note" style="margin:12px 0 0;font-size:12.5px;color:var(--muted);"></p>
+        </div>
+
+        <div class="paper-footer">
+          <span class="lang-vi">Tạo miễn phí bằng BillCraft Lite · Agent Income Studio</span>
+          <span class="lang-en">Created with BillCraft Lite · Agent Income Studio</span>
+        </div>
+      </article>
+    </div>
+
+    <aside class="upgrade-card no-print">
+      <div>
+        <h3 style="margin:0 0 6px;">
+          <span class="lang-vi">Muốn bỏ dòng chân trang Lite, tải Logo shop &amp; chạy VietQR 100% không cần Internet?</span>
+          <span class="lang-en">Want White-Label Branding, Custom Logo, Client Book &amp; 100% Offline EMVCo VietQR?</span>
+        </h3>
+        <p style="margin:0;color:var(--muted);font-size:14px;">
+          <span class="lang-vi">Nâng cấp <strong>BillCraft Pro v2.0 (99.000đ)</strong> hoặc lấy trọn <strong>Combo Tổng Kết 2026 (249.000đ)</strong> kèm Apps Script tự xuất PDF gửi Gmail.</span>
+          <span class="lang-en">Upgrade to <strong>BillCraft Pro v2.0 (99,000 VND)</strong> or get the <strong>249,000 VND Hero Bundle</strong> with Google Apps Script PDF→Drive→Gmail automation.</span>
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn btn-primary" href="../index.html#offer-billcraft-pro" data-track="upgrade_cta_click" data-track-meta="tool_billcraft_pro">
+          <span class="lang-vi">BillCraft Pro (99k) →</span><span class="lang-en">BillCraft Pro (99k) →</span>
+        </a>
+        <a class="btn btn-outline" href="../index.html#offer-combo-tong-ket-2026" data-track="upgrade_cta_click" data-track-meta="tool_billcraft_combo">
+          <span class="lang-vi">Combo 249k</span><span class="lang-en">249k Combo</span>
+        </a>
+      </div>
+    </aside>
+  </main>
+
+  <div id="ais-toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script id="ais-billcraft-engine">
+(function (root) {
+  "use strict";
+
+  var toNum = function (v, fallback) {
+    if (fallback === undefined) fallback = 0;
+    if (v === "" || v === null || v === undefined) return fallback;
+    var n = Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  };
+  var nonNeg = function (v) { return Math.max(0, toNum(v, 0)); };
+  var clampPct = function (v) { return Math.min(100, Math.max(0, toNum(v, 0))); };
+
+  function calcInvoiceTotals(input) {
+    var inp = input || {};
+    var items = Array.isArray(inp.items) ? inp.items : [];
+    var subtotal = 0;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i] || {};
+      subtotal += nonNeg(it.qty) * nonNeg(it.price);
+    }
+    var discountPct = clampPct(inp.discountPct);
+    var taxPct = clampPct(inp.taxPct);
+    var discountAmount = (subtotal * discountPct) / 100;
+    var taxableAmount = Math.max(0, subtotal - discountAmount);
+    var taxAmount = (taxableAmount * taxPct) / 100;
+    var grandTotal = taxableAmount + taxAmount;
+    return {
+      subtotal: subtotal,
+      discountPct: discountPct,
+      discountAmount: discountAmount,
+      taxableAmount: taxableAmount,
+      taxPct: taxPct,
+      taxAmount: taxAmount,
+      grandTotal: grandTotal
+    };
+  }
+
+  function buildVietQrUrl(input) {
+    var inp = input || {};
+    var bank = String(inp.bankCode || "").trim();
+    var acc = String(inp.accountNo || "").trim().replace(/\s+/g, "");
+    if (!bank || !acc) return "";
+    var amount = Math.max(0, Math.round(toNum(inp.amount, 0)));
+    var addInfo = String(inp.addInfo || "").trim();
+    var accountName = String(inp.accountName || "").trim();
+    var parts = ["amount=" + amount];
+    if (addInfo) parts.push("addInfo=" + encodeURIComponent(addInfo));
+    if (accountName) parts.push("accountName=" + encodeURIComponent(accountName));
+    return (
+      "https://img.vietqr.io/image/" +
+      encodeURIComponent(bank) +
+      "-" +
+      encodeURIComponent(acc) +
+      "-compact2.png?" +
+      parts.join("&")
+    );
+  }
+
+  var AISBillCraftLite = {
+    calcInvoiceTotals: calcInvoiceTotals,
+    buildVietQrUrl: buildVietQrUrl
+  };
+  root.AISBillCraftLite = AISBillCraftLite;
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = AISBillCraftLite;
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);
+  </script>
+  <script id="ais-shared-utils">
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+
+  var LANG_KEY = "ais_lang";
+  var FUNNEL_KEY = "ais_funnel_v1";
+
+  function getLang() {
+    var l = document.documentElement.dataset.lang;
+    return l === "en" ? "en" : "vi";
+  }
+
+  function syncLangButtons(lang) {
+    var btnVi = document.getElementById("btn-lang-vi");
+    var btnEn = document.getElementById("btn-lang-en");
+    if (btnVi) btnVi.setAttribute("aria-pressed", lang === "vi" ? "true" : "false");
+    if (btnEn) btnEn.setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+  }
+
+  function setLang(lang) {
+    var next = lang === "en" ? "en" : "vi";
+    document.documentElement.dataset.lang = next;
+    document.documentElement.lang = next;
+    try { localStorage.setItem(LANG_KEY, next); } catch (_) {}
+    syncLangButtons(next);
+    document.dispatchEvent(new CustomEvent("ais:langchange", { detail: { lang: next } }));
+  }
+
+  function readFunnelStore() {
+    try {
+      var raw = localStorage.getItem(FUNNEL_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && Array.isArray(parsed.events)) {
+          return parsed;
+        }
+      }
+    } catch (_) {}
+    return { utm: {}, counts: {}, events: [] };
+  }
+
+  function saveFunnelStore(store) {
+    try { localStorage.setItem(FUNNEL_KEY, JSON.stringify(store)); } catch (_) {}
+  }
+
+  function captureUtm() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content"];
+      var found = {};
+      var hasAny = false;
+      for (var i = 0; i < keys.length; i++) {
+        var v = params.get(keys[i]);
+        if (v) {
+          found[keys[i]] = v.slice(0, 80);
+          hasAny = true;
+        }
+      }
+      if (hasAny) {
+        var st = readFunnelStore();
+        st.utm = Object.assign({}, st.utm, found);
+        saveFunnelStore(st);
+      }
+    } catch (_) {}
+  }
+
+  function trackEvent(eventName, meta) {
+    try {
+      var st = readFunnelStore();
+      st.counts = st.counts || {};
+      st.counts[eventName] = (st.counts[eventName] || 0) + 1;
+      st.events = st.events || [];
+      st.events.push({
+        ts: new Date().toISOString(),
+        page: window.location.pathname || "/",
+        event: eventName,
+        meta: meta || {}
+      });
+      if (st.events.length > 200) {
+        st.events = st.events.slice(st.events.length - 200);
+      }
+      saveFunnelStore(st);
+    } catch (_) {}
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById("ais-toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove("show");
+    }, 2200);
+  }
+
+  function fallbackCopy(text, onDone) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    if (onDone) onDone();
+  }
+
+  function copyTextSafe(text, toastVi, toastEn) {
+    var done = function () {
+      var msg = getLang() === "en" ? (toastEn || "Copied!") : (toastVi || "Đã sao chép!");
+      showToast(msg);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        fallbackCopy(text, done);
+      });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fmtVnd(amount) {
+    var raw = Number(amount);
+    var n = Number.isFinite(raw) ? Math.round(raw) : 0;
+    if (n === 0) n = 0;
+    var sign = n < 0 ? "-" : "";
+    var absStr = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return sign + absStr + " đ";
+  }
+
+  function fmtNumber(amount) {
+    var raw = Number(amount);
+    var n = Number.isFinite(raw) ? Math.round(raw) : 0;
+    if (n === 0) n = 0;
+    var sign = n < 0 ? "-" : "";
+    return sign + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+
+  function bindGlobalUi() {
+    syncLangButtons(getLang());
+    captureUtm();
+    trackEvent("page_view", { lang: getLang() });
+
+    var btnVi = document.getElementById("btn-lang-vi");
+    var btnEn = document.getElementById("btn-lang-en");
+    if (btnVi) btnVi.addEventListener("click", function () { setLang("vi"); });
+    if (btnEn) btnEn.addEventListener("click", function () { setLang("en"); });
+
+    document.addEventListener("click", function (ev) {
+      var target = ev.target && ev.target.closest ? ev.target.closest("[data-track]") : null;
+      if (target) {
+        var evName = target.getAttribute("data-track");
+        var evMeta = target.getAttribute("data-track-meta") || "";
+        trackEvent(evName, { detail: evMeta });
+      }
+    });
+  }
+
+  window.AISUtils = {
+    getLang: getLang,
+    setLang: setLang,
+    trackEvent: trackEvent,
+    readFunnelStore: readFunnelStore,
+    saveFunnelStore: saveFunnelStore,
+    showToast: showToast,
+    copyTextSafe: copyTextSafe,
+    fmtVnd: fmtVnd,
+    fmtNumber: fmtNumber
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindGlobalUi);
+  } else {
+    bindGlobalUi();
+  }
+})();
+  </script>
+  <script id="ais-billcraft-app">
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+
+  var ENG = window.AISBillCraftLite;
+  var U = window.AISUtils;
+
+  var BANK_NAMES = {
+    MB: "MB Bank", VCB: "Vietcombank", TCB: "Techcombank", ACB: "ACB",
+    BIDV: "BIDV", ICB: "VietinBank", VPB: "VPBank", TPB: "TPBank",
+    VIB: "VIB", MSB: "MSB", SHB: "SHB"
+  };
+
+  var items = [
+    { desc: "Thiết kế giao diện Landing Page / UI Design", qty: 1, price: 3000000 },
+    { desc: "Tối ưu tốc độ & cấu hình biểu mẫu liên hệ", qty: 1, price: 500000 }
+  ];
+  var userCustomizedDocNo = false;
+
+  function todayIso(offsetDays) {
+    var d = new Date();
+    d.setDate(d.getDate() + (offsetDays || 0));
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  function nonNeg(v) {
+    var n = Number(v);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
+  function formatMoney(amount, currency) {
+    var raw = Number(amount);
+    var n = Number.isFinite(raw) ? raw : 0;
+    var sign = n < 0 ? "-" : "";
+    var absVal = Math.abs(n);
+    if (currency === "VND") {
+      var rVnd = Math.round(absVal);
+      return (rVnd === 0 ? "" : sign) + U.fmtNumber(rVnd) + " VNĐ";
+    }
+    if (currency === "JPY") {
+      var rJpy = Math.round(absVal);
+      return (rJpy === 0 ? "" : sign) + "¥" + U.fmtNumber(rJpy);
+    }
+    var syms = { USD: "$", EUR: "€", GBP: "£" };
+    var sym = Object.prototype.hasOwnProperty.call(syms, currency) ? syms[currency] : "";
+    var rDec = Math.round(absVal * 100) / 100;
+    return (rDec === 0 ? "" : sign) + sym + rDec.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function syncBillCraftLabels() {
+    var lang = U.getLang();
+    var bankSel = document.getElementById("bc-bank");
+    if (bankSel) {
+      for (var i = 0; i < bankSel.options.length; i++) {
+        if (bankSel.options[i].value === "") {
+          bankSel.options[i].textContent = lang === "en" ? "-- Hide VietQR --" : "-- Không hiện VietQR --";
+        }
+      }
+    }
+    var accEl = document.getElementById("bc-bank-acc");
+    if (accEl) accEl.placeholder = lang === "en" ? "Enter your bank account no for VietQR" : "Nhập STK của bạn để hiện VietQR";
+    var ownerEl = document.getElementById("bc-bank-owner");
+    if (ownerEl) ownerEl.placeholder = lang === "en" ? "Leave blank if optional on QR" : "Để trống nếu không cần gắn vào QR";
+    var memoEl = document.getElementById("bc-qr-memo");
+    if (memoEl) memoEl.placeholder = lang === "en" ? "e.g. PAY INV-2026-001" : "VD: TT INV-2026-001";
+    var extraEl = document.getElementById("bc-pay-extra");
+    if (extraEl) extraEl.placeholder = lang === "en" ? "Optional (PayPal / Wise / IBAN)" : "Tùy chọn / Optional";
+  }
+
+  function renderEditorRows() {
+    var wrap = document.getElementById("bc-items-list");
+    wrap.innerHTML = "";
+    var lang = U.getLang();
+    for (var i = 0; i < items.length; i++) {
+      (function (idx) {
+        var row = document.createElement("div");
+        row.className = "item-edit-row";
+
+        var desc = document.createElement("input");
+        desc.type = "text";
+        desc.value = items[idx].desc;
+        desc.placeholder = lang === "en" ? "Item description" : "Mô tả hạng mục";
+        desc.setAttribute("aria-label", (lang === "en" ? "Item description " : "Mô tả hạng mục ") + (idx + 1));
+        desc.addEventListener("input", function () { items[idx].desc = this.value; renderPreview(); });
+
+        var qty = document.createElement("input");
+        qty.type = "number";
+        qty.min = "0";
+        qty.step = "1";
+        qty.value = items[idx].qty;
+        qty.placeholder = lang === "en" ? "Qty" : "SL";
+        qty.setAttribute("aria-label", (lang === "en" ? "Quantity " : "Số lượng ") + (idx + 1));
+        qty.addEventListener("input", function () { items[idx].qty = Number(this.value) || 0; renderPreview(); });
+
+        var price = document.createElement("input");
+        price.type = "number";
+        price.min = "0";
+        price.step = "1000";
+        price.value = items[idx].price;
+        price.placeholder = lang === "en" ? "Unit price" : "Đơn giá";
+        price.setAttribute("aria-label", (lang === "en" ? "Unit price " : "Đơn giá ") + (idx + 1));
+        price.addEventListener("input", function () { items[idx].price = Number(this.value) || 0; renderPreview(); });
+
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn btn-outline btn-sm";
+        del.textContent = "×";
+        del.setAttribute("aria-label", (lang === "en" ? "Remove item " : "Xóa hạng mục ") + (idx + 1));
+        del.disabled = items.length <= 1;
+        del.addEventListener("click", function () {
+          if (items.length > 1) {
+            items.splice(idx, 1);
+            renderEditorRows();
+            renderPreview();
+          }
+        });
+
+        row.appendChild(desc);
+        row.appendChild(qty);
+        row.appendChild(price);
+        row.appendChild(del);
+        wrap.appendChild(row);
+      })(i);
+    }
+  }
+
+  function renderPreview() {
+    var lang = U.getLang();
+    var docType = document.getElementById("bc-type").value;
+    var docNo = document.getElementById("bc-docno").value.trim() || "INV-" + new Date().getFullYear() + "-001";
+    var currency = document.getElementById("bc-currency").value;
+    var issueDate = document.getElementById("bc-issue").value;
+    var dueDate = document.getElementById("bc-due").value;
+    var status = document.getElementById("bc-status").value;
+    var sender = document.getElementById("bc-sender").value;
+    var senderInfo = document.getElementById("bc-sender-info").value;
+    var client = document.getElementById("bc-client").value;
+    var clientInfo = document.getElementById("bc-client-info").value;
+    var discPct = Number(document.getElementById("bc-discount").value) || 0;
+    var taxPct = Number(document.getElementById("bc-tax").value) || 0;
+    var note = document.getElementById("bc-note").value;
+
+    var titles = {
+      INVOICE: lang === "en" ? "INVOICE" : "HÓA ĐƠN THANH TOÁN",
+      QUOTATION: lang === "en" ? "QUOTATION" : "BẢNG BÁO GIÁ",
+      RECEIPT: lang === "en" ? "PAYMENT RECEIPT" : "BIÊN NHẬN THANH TOÁN"
+    };
+    var statusMap = {
+      unpaid: lang === "en" ? "UNPAID" : "CHƯA THANH TOÁN",
+      paid: lang === "en" ? "PAID" : "ĐÃ THANH TOÁN",
+      draft: lang === "en" ? "DRAFT" : "BẢN NHÁP"
+    };
+
+    document.getElementById("pv-title").textContent =
+      Object.prototype.hasOwnProperty.call(titles, docType) ? titles[docType] : titles.INVOICE;
+    document.getElementById("pv-docno").textContent = "#" + docNo;
+    var stBadge = document.getElementById("pv-status");
+    stBadge.textContent =
+      Object.prototype.hasOwnProperty.call(statusMap, status) ? statusMap[status] : statusMap.unpaid;
+    stBadge.className = "status-chip st-" + (Object.prototype.hasOwnProperty.call(statusMap, status) ? status : "unpaid");
+    document.getElementById("pv-issue").textContent = issueDate || "-";
+    document.getElementById("pv-due").textContent = dueDate || "-";
+    document.getElementById("pv-sender").textContent = sender || (lang === "en" ? "Your Studio / Shop" : "Tên Shop / Freelancer");
+    document.getElementById("pv-sender-info").textContent = senderInfo;
+    document.getElementById("pv-client").textContent = client || (lang === "en" ? "Client Name" : "Tên Khách Hàng");
+    document.getElementById("pv-client-info").textContent = clientInfo;
+
+    var tbody = document.getElementById("pv-tbody");
+    tbody.innerHTML = "";
+    for (var i = 0; i < items.length; i++) {
+      var q = nonNeg(items[i].qty);
+      var p = nonNeg(items[i].price);
+      var tr = document.createElement("tr");
+      var td1 = document.createElement("td");
+      td1.textContent = items[i].desc || "-";
+      var td2 = document.createElement("td");
+      td2.className = "tnum num-col";
+      td2.textContent = String(q);
+      var td3 = document.createElement("td");
+      td3.className = "tnum num-col";
+      td3.textContent = formatMoney(p, currency);
+      var td4 = document.createElement("td");
+      td4.className = "tnum num-col";
+      td4.textContent = formatMoney(q * p, currency);
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      tr.appendChild(td3);
+      tr.appendChild(td4);
+      tbody.appendChild(tr);
+    }
+
+    var totals = ENG.calcInvoiceTotals({ items: items, discountPct: discPct, taxPct: taxPct });
+    document.getElementById("pv-subtotal").textContent = formatMoney(totals.subtotal, currency);
+    document.getElementById("pv-discount").textContent =
+      formatMoney(-totals.discountAmount, currency) + " (" + totals.discountPct + "%)";
+    document.getElementById("pv-tax").textContent = formatMoney(totals.taxAmount, currency) + " (" + totals.taxPct + "%)";
+    document.getElementById("pv-total").textContent = formatMoney(totals.grandTotal, currency);
+    document.getElementById("pv-note").textContent = note;
+
+    // VietQR Preview (Guardrail #1: defaults bankAccount="" & bankOwner=""; omits accountName if empty)
+    var bankCode = document.getElementById("bc-bank").value;
+    var bankAcc = document.getElementById("bc-bank-acc").value.trim();
+    var bankOwner = document.getElementById("bc-bank-owner").value.trim();
+    var qrMemo = document.getElementById("bc-qr-memo").value.trim() || docNo;
+    var payExtra = document.getElementById("bc-pay-extra").value.trim();
+
+    var qrBox = document.getElementById("pv-qr-active");
+    var qrPlaceholder = document.getElementById("pv-qr-placeholder");
+    var qrImg = document.getElementById("pvQrImg");
+    var qrOffline = document.getElementById("pv-qr-offline");
+    document.getElementById("pv-pay-extra").textContent = payExtra;
+
+    if (bankCode && bankAcc && currency === "VND") {
+      var qrUrl = ENG.buildVietQrUrl({
+        bankCode: bankCode,
+        accountNo: bankAcc,
+        amount: totals.grandTotal,
+        addInfo: qrMemo,
+        accountName: bankOwner
+      });
+      qrBox.hidden = false;
+      qrPlaceholder.hidden = true;
+      qrOffline.hidden = true;
+      qrImg.hidden = false;
+      qrImg.src = qrUrl;
+      var bankLabel = Object.prototype.hasOwnProperty.call(BANK_NAMES, bankCode) ? BANK_NAMES[bankCode] : bankCode;
+      document.getElementById("pv-bank-line").textContent = bankLabel + " · STK: " + bankAcc;
+      var ownerRow = document.getElementById("pv-bank-owner-row");
+      if (bankOwner) {
+        ownerRow.hidden = false;
+        ownerRow.textContent = (lang === "en" ? "Account Holder: " : "Chủ TK: ") + bankOwner;
+      } else {
+        ownerRow.hidden = true;
+        ownerRow.textContent = "";
+      }
+      document.getElementById("pv-qr-memo").textContent = qrMemo;
+      document.getElementById("pv-qr-amt").textContent = formatMoney(totals.grandTotal, "VND");
+    } else {
+      qrBox.hidden = true;
+      qrPlaceholder.hidden = false;
+      qrOffline.hidden = true;
+      qrImg.hidden = true;
+      qrImg.removeAttribute("src");
+    }
+  }
+
+  function init() {
+    var year = new Date().getFullYear();
+    document.getElementById("bc-docno").value = "INV-" + year + "-001";
+    document.getElementById("bc-issue").value = todayIso(0);
+    document.getElementById("bc-due").value = todayIso(7);
+
+    document.getElementById("bc-docno").addEventListener("input", function () {
+      userCustomizedDocNo = true;
+      renderPreview();
+    });
+    document.getElementById("bc-type").addEventListener("change", function () {
+      if (!userCustomizedDocNo) {
+        var prefixes = { INVOICE: "INV", QUOTATION: "QUO", RECEIPT: "REC" };
+        var prefix = Object.prototype.hasOwnProperty.call(prefixes, this.value) ? prefixes[this.value] : "INV";
+        document.getElementById("bc-docno").value = prefix + "-" + new Date().getFullYear() + "-001";
+      }
+      renderPreview();
+    });
+
+    var controls = document.querySelectorAll("#bc-editor input, #bc-editor select, #bc-editor textarea");
+    for (var i = 0; i < controls.length; i++) {
+      controls[i].addEventListener("input", renderPreview);
+      controls[i].addEventListener("change", renderPreview);
+    }
+
+    document.getElementById("btn-add-item").addEventListener("click", function () {
+      items.push({ desc: "", qty: 1, price: 0 });
+      renderEditorRows();
+      renderPreview();
+    });
+
+    var qrImg = document.getElementById("pvQrImg");
+    qrImg.addEventListener("error", function () {
+      if (!qrImg.getAttribute("src")) return;
+      qrImg.hidden = true;
+      document.getElementById("pv-qr-offline").hidden = false;
+    });
+    qrImg.addEventListener("load", function () {
+      if (!qrImg.getAttribute("src")) return;
+      qrImg.hidden = false;
+      document.getElementById("pv-qr-offline").hidden = true;
+    });
+
+    document.getElementById("btn-print-invoice").addEventListener("click", function () {
+      U.trackEvent("tool_print", { tool: "billcraft-lite" });
+      window.print();
+    });
+
+    syncBillCraftLabels();
+    renderEditorRows();
+    renderPreview();
+    document.addEventListener("ais:langchange", function () {
+      syncBillCraftLabels();
+      renderEditorRows();
+      renderPreview();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+  </script>
+</body>
+</html>

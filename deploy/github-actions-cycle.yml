@@ -5,23 +5,97 @@ on:
     # Run twice daily (02:00 and 14:00 UTC) on GitHub Actions Free Tier
     - cron: "0 2,14 * * *"
   workflow_dispatch:
+    inputs:
+      niche:
+        description: "Optional product/offer slug hint (leave blank for automatic research rotation)"
+        required: false
+        default: ""
+      force:
+        description: "Bypass daily run cap for manual dispatch"
+        required: false
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-  run-orchestrator:
+  verify-and-cycle:
     runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      AIS_REVENUE_GOAL_USD: "100.0"
+      AIS_GOAL_DEADLINE: "2026-12-05"
+      AIS_VND_PER_USD: "25850.0"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run one orchestration cycle
+
+      - name: Run unit test suite
+        run: python3 -m unittest discover -s tests -p "test_[!t]*.py" -v
+
+      - name: Validate storefront and release builds (non-mutating)
+        run: |
+          python3 scripts/build_storefront.py --output-dir /tmp/ci-storefront-check --json
+          python3 scripts/build_releases.py --dist-dir /tmp/ci-releases-check --json
+          rm -rf /tmp/ci-storefront-check /tmp/ci-releases-check
+
+      - name: Restore studio SQLite state (main / scheduled / dispatch)
+        if: github.event_name != 'pull_request'
+        uses: actions/cache@v4
+        with:
+          path: data/studio.db
+          key: studio-db-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            studio-db-${{ github.ref_name }}-
+
+      - name: Run one orchestration cycle (offline-safe with 0 secrets)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python3 main.py --once
-      - name: Upload packaged digital product artifact
+          VIETQR_BANK_ID: ${{ vars.VIETQR_BANK_ID }}
+          VIETQR_ACCOUNT_NO: ${{ vars.VIETQR_ACCOUNT_NO }}
+          VIETQR_ACCOUNT_NAME: ${{ vars.VIETQR_ACCOUNT_NAME }}
+          OWNER_CONTACT: ${{ vars.OWNER_CONTACT }}
+          OWNER_ZALO: ${{ vars.OWNER_ZALO }}
+          OWNER_EMAIL: ${{ vars.OWNER_EMAIL }}
+          PAYHIP_STORE_URL: ${{ vars.PAYHIP_STORE_URL }}
+          KOFI_PAGE_URL: ${{ vars.KOFI_PAGE_URL }}
+          INPUT_NICHE: ${{ inputs.niche }}
+          INPUT_FORCE: ${{ inputs.force }}
+        run: |
+          args=(--once)
+          if [ -n "$INPUT_NICHE" ]; then
+            args+=(--niche "$INPUT_NICHE")
+          fi
+          if [ "$INPUT_FORCE" = "true" ]; then
+            args+=(--force)
+          fi
+          python3 main.py "${args[@]}"
+
+      - name: Evaluate 48h market hypotheses & pivot rules
+        run: python3 main.py --evaluate-pivots --json
+
+      - name: Report studio status (JSON)
+        run: python3 main.py --status --json
+
+      - name: Upload cycle manifest metadata (paid ZIPs excluded)
         uses: actions/upload-artifact@v4
         with:
-          name: generated-product-bundle
-          path: dist/
+          name: studio-cycle-manifests-${{ github.run_number }}
+          path: |
+            dist/*/manifest.json
+            !dist/**/*.zip
+          if-no-files-found: ignore
+          retention-days: 14

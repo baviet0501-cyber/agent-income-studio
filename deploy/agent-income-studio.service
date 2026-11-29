@@ -1,0 +1,15 @@
+[Unit]
+Description=Multi-Agent Income Studio 24/7 Orchestrator
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/agent-income-studio
+ExecStart=/usr/bin/python3 /opt/agent-income-studio/main.py --daemon --interval 21600
+Restart=on-failure
+RestartSec=30
+EnvironmentFile=/opt/agent-income-studio/.env
+
+[Install]
+WantedBy=multi-user.target

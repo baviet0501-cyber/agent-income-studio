@@ -1,0 +1,27 @@
+name: Scheduled Multi-Agent Income Cycle
+
+on:
+  schedule:
+    # Run twice daily (02:00 and 14:00 UTC) on GitHub Actions Free Tier
+    - cron: "0 2,14 * * *"
+  workflow_dispatch:
+
+jobs:
+  run-orchestrator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run one orchestration cycle
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 main.py --once
+      - name: Upload packaged digital product artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-product-bundle
+          path: dist/

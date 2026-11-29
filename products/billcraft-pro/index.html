@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BillCraft Pro — Tạo Hóa Đơn, Báo Giá & VietQR (Offline)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-dark: #3730a3;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --radius: 12px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="mono"] {
+      --accent: #18181b;
+      --accent-soft: #f4f4f5;
+      --accent-dark: #09090b;
+    }
+    [data-theme="warm"] {
+      --accent: #b45309;
+      --accent-soft: #fffbeb;
+      --accent-dark: #78350f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+    .brand small {
+      display: block;
+      font-weight: 400;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    .btn-danger { color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover { background: #fef2f2; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .container {
+      max-width: 1280px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1060px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="number"], input[type="date"], input[type="email"], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 19px; font-weight: 700; margin-top: 2px; }
+    .stat-paid { color: var(--success); }
+    .stat-pending { color: var(--warning); }
+
+    table.items-editor {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    table.items-editor th {
+      text-align: left;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.items-editor td { padding: 6px 4px; vertical-align: top; }
+
+    /* Live Invoice Paper Preview */
+    .paper-wrap { position: sticky; top: 76px; }
+    .paper {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      color: #0f172a;
+    }
+    .paper-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+    .doc-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+    .doc-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .parties {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+    .party-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    table.paper-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    table.paper-table th {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      text-align: left;
+      padding: 8px;
+      font-size: 12px;
+    }
+    table.paper-table td {
+      padding: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .num { text-align: right !important; white-space: nowrap; }
+    .totals {
+      margin-left: auto;
+      width: 240px;
+      font-size: 13px;
+    }
+    .totals-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+    .totals-grand {
+      border-top: 2px solid var(--accent);
+      margin-top: 6px;
+      padding-top: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .payment-box {
+      margin-top: 18px;
+      padding: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      font-size: 12px;
+    }
+    .qr-img {
+      width: 108px;
+      height: 108px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-paid { background: #dcfce7; color: #166534; }
+    .pill-unpaid { background: #fef3c7; color: #92400e; }
+    .pill-draft { background: #e2e8f0; color: #334155; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+
+    @media print {
+      body { background: #fff; }
+      .topbar, .editor-col, .no-print { display: none !important; }
+      .container { display: block; margin: 0; padding: 0; max-width: 100%; }
+      .paper-wrap { position: static; }
+      .paper { border: none; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body data-theme="indigo">
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="brand-badge">BC</div>
+      <div>
+        BillCraft Pro
+        <small id="subtitle">Hóa đơn, Báo giá &amp; VietQR Offline — Không phí hàng tháng</small>
+      </div>
+    </div>
+    <div class="toolbar">
+      <select id="langSelect" aria-label="Language">
+        <option value="vi">Tiếng Việt</option>
+        <option value="en">English</option>
+      </select>
+      <select id="themeSelect" aria-label="Theme">
+        <option value="indigo">Indigo Modern</option>
+        <option value="mono">Minimal Mono</option>
+        <option value="warm">Warm Executive</option>
+      </select>
+      <button class="btn" id="btnNew">+ Tạo mới</button>
+      <button class="btn" id="btnSave">Lưu vào lịch sử</button>
+      <button class="btn" id="btnExportCsv">Xuất CSV</button>
+      <button class="btn" id="btnBackup">Sao lưu JSON</button>
+      <button class="btn btn-primary" id="btnPrint">In / Lưu PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="editor-col no-print">
+      <div class="stats-bar">
+        <div class="stat-box">
+          <div class="stat-label" data-i18n="statPaid">Đã thu</div>
+          <div class="stat-value stat-paid" id="statPaid">0 ₫</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" data-i18n="statPending">Chờ thanh toán</div>
+          <div class="stat-value stat-pending" id="statPending">0 ₫</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" data-i18n="statCount">Tổng chứng từ</div>
+          <div class="stat-value" id="statCount">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="secDoc">1. Thông tin chứng từ</h2>
+        <div class="grid-3">
+          <div>
+            <label data-i18n="lblDocType">Loại chứng từ</label>
+            <select id="docType">
+              <option value="INVOICE">Hóa đơn / Invoice</option>
+              <option value="QUOTATION">Báo giá / Quotation</option>
+              <option value="RECEIPT">Biên nhận / Receipt</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="lblDocNo">Mã số</label>
+            <input type="text" id="docNo" value="INV-2026-001" />
+          </div>
+          <div>
+            <label data-i18n="lblCurrency">Tiền tệ</label>
+            <select id="currency">
+              <option value="VND">VND (₫)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="JPY">JPY (¥)</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="lblIssueDate">Ngày lập</label>
+            <input type="date" id="issueDate" />
+          </div>
+          <div>
+            <label data-i18n="lblDueDate">Hạn thanh toán</label>
+            <input type="date" id="dueDate" />
+          </div>
+          <div>
+            <label data-i18n="lblStatus">Trạng thái</label>
+            <select id="docStatus">
+              <option value="unpaid">Chờ thanh toán / Unpaid</option>
+              <option value="paid">Đã thanh toán / Paid</option>
+              <option value="draft">Nháp / Draft</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="secParties">2. Người gửi &amp; Khách hàng</h2>
+        <div class="grid-2">
+          <div>
+            <label data-i18n="lblSellerName">Tên bạn / Cửa hàng / Freelancer</label>
+            <input type="text" id="sellerName" placeholder="VD: Nguyen Van A Studio" />
+            <label style="margin-top:8px" data-i18n="lblSellerInfo">Thông tin liên hệ (Email / SĐT / Địa chỉ)</label>
+            <textarea id="sellerInfo" rows="2" placeholder="email@domain.com | 09xx xxx xxx"></textarea>
+          </div>
+          <div>
+            <label data-i18n="lblClientName">Tên khách hàng / Công ty</label>
+            <input type="text" id="clientName" placeholder="VD: Công ty TNHH ABC" />
+            <label style="margin-top:8px" data-i18n="lblClientInfo">Thông tin khách hàng</label>
+            <textarea id="clientInfo" rows="2" placeholder="client@company.com | Địa chỉ / MST"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span data-i18n="secItems">3. Hạng mục công việc / Sản phẩm</span>
+          <button class="btn btn-sm btn-primary" id="btnAddItem">+ Thêm dòng</button>
+        </h2>
+        <table class="items-editor">
+          <thead>
+            <tr>
+              <th style="width:48%" data-i18n="thDesc">Mô tả</th>
+              <th style="width:14%" data-i18n="thQty">SL</th>
+              <th style="width:28%" data-i18n="thPrice">Đơn giá</th>
+              <th style="width:10%"></th>
+            </tr>
+          </thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+        <div class="grid-3" style="margin-top:12px">
+          <div>
+            <label data-i18n="lblDiscount">Giảm giá (%)</label>
+            <input type="number" id="discountPct" min="0" max="100" step="0.5" value="0" />
+          </div>
+          <div>
+            <label data-i18n="lblTax">Thuế VAT / Tax (%)</label>
+            <input type="number" id="taxPct" min="0" max="100" step="0.5" value="0" />
+          </div>
+          <div>
+            <label data-i18n="lblNote">Ghi chú ngắn</label>
+            <input type="text" id="docNote" placeholder="Cảm ơn bạn đã hợp tác!" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="secPayment">4. Thanh toán &amp; VietQR (tùy chọn)</h2>
+        <div class="grid-3">
+          <div>
+            <label data-i18n="lblBank">Ngân hàng (VietQR)</label>
+            <select id="bankCode">
+              <option value="">-- Không dùng VietQR --</option>
+              <option value="MB">MB Bank</option>
+              <option value="VCB">Vietcombank</option>
+              <option value="TCB">Techcombank</option>
+              <option value="ACB">ACB</option>
+              <option value="BIDV">BIDV</option>
+              <option value="ICB">VietinBank</option>
+              <option value="VPB">VPBank</option>
+              <option value="TPB">TPBank</option>
+              <option value="VIB">VIB</option>
+              <option value="MSB">MSB</option>
+              <option value="SHB">SHB</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="lblAccNo">Số tài khoản</label>
+            <input type="text" id="bankAccount" placeholder="Nhập STK của bạn" />
+          </div>
+          <div>
+            <label data-i18n="lblAccName">Chủ tài khoản</label>
+            <input type="text" id="bankOwner" placeholder="NGUYEN VAN A" />
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label data-i18n="lblPayExtra">Hướng dẫn thanh toán khác (PayPal / Wise / Nội dung CK)</label>
+          <input type="text" id="paymentNote" placeholder="PayPal: you@email.com | Nội dung CK: mã hóa đơn" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span data-i18n="secHistory">5. Lịch sử chứng từ (Lưu cục bộ trên máy)</span>
+          <label class="btn btn-sm" style="margin:0; cursor:pointer;">
+            Khôi phục JSON
+            <input type="file" id="importJsonInput" accept="application/json" style="display:none" />
+          </label>
+        </h2>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </section>
+
+    <aside class="paper-wrap">
+      <div class="paper" id="invoicePaper">
+        <div class="paper-header">
+          <div>
+            <div class="doc-title" id="pvDocTitle">HÓA ĐƠN</div>
+            <div class="doc-meta">
+              <strong id="pvDocNo">INV-2026-001</strong><br />
+              <span id="pvDates"></span>
+            </div>
+          </div>
+          <div style="text-align:right; font-size:13px;">
+            <strong id="pvSellerName">Tên cửa hàng / Freelancer</strong>
+            <div id="pvSellerInfo" style="color:var(--muted); white-space:pre-line; font-size:12px;"></div>
+          </div>
+        </div>
+
+        <div class="parties">
+          <div>
+            <div class="party-title" data-i18n="pvBillTo">Khách hàng</div>
+            <strong id="pvClientName">—</strong>
+            <div id="pvClientInfo" style="color:var(--muted); white-space:pre-line; font-size:12px;"></div>
+          </div>
+          <div style="text-align:right;">
+            <div class="party-title" data-i18n="pvStatus">Trạng thái</div>
+            <span class="pill pill-unpaid" id="pvStatusBadge">Chờ thanh toán</span>
+          </div>
+        </div>
+
+        <table class="paper-table">
+          <thead>
+            <tr>
+              <th data-i18n="thDesc">Mô tả</th>
+              <th class="num" data-i18n="thQty">SL</th>
+              <th class="num" data-i18n="thPrice">Đơn giá</th>
+              <th class="num" data-i18n="thTotal">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody id="pvItems"></tbody>
+        </table>
+
+        <div class="totals">
+          <div class="totals-row">
+            <span data-i18n="lblSubtotal">Tạm tính</span>
+            <span id="pvSubtotal">0</span>
+          </div>
+          <div class="totals-row" id="pvDiscountRow" style="display:none">
+            <span id="pvDiscountLabel">Giảm giá</span>
+            <span id="pvDiscount">-0</span>
+          </div>
+          <div class="totals-row" id="pvTaxRow" style="display:none">
+            <span id="pvTaxLabel">Thuế</span>
+            <span id="pvTax">+0</span>
+          </div>
+          <div class="totals-row totals-grand">
+            <span data-i18n="lblGrandTotal">Tổng cộng</span>
+            <span id="pvGrandTotal">0</span>
+          </div>
+        </div>
+
+        <div class="payment-box" id="pvPaymentBox" style="display:none">
+          <img id="pvQrImg" class="qr-img" alt="VietQR" style="display:none" />
+          <div>
+            <strong data-i18n="pvPayTitle">Thông tin thanh toán</strong>
+            <div id="pvPayDetails" style="margin-top:4px; white-space:pre-line;"></div>
+          </div>
+        </div>
+
+        <p id="pvNote" style="margin-top:16px; font-size:12px; color:var(--muted);"></p>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "billcraft_pro_v1_records";
+    const DRAFT_KEY = "billcraft_pro_v1_current";
+
+    const I18N = {
+      vi: {
+        subtitle: "Hóa đơn, Báo giá & VietQR Offline — Không phí hàng tháng",
+        statPaid: "Đã thu",
+        statPending: "Chờ thanh toán",
+        statCount: "Tổng chứng từ",
+        secDoc: "1. Thông tin chứng từ",
+        secParties: "2. Người gửi & Khách hàng",
+        secItems: "3. Hạng mục công việc / Sản phẩm",
+        secPayment: "4. Thanh toán & VietQR (tùy chọn)",
+        secHistory: "5. Lịch sử chứng từ (Lưu cục bộ trên máy)",
+        lblDocType: "Loại chứng từ",
+        lblDocNo: "Mã số",
+        lblCurrency: "Tiền tệ",
+        lblIssueDate: "Ngày lập",
+        lblDueDate: "Hạn thanh toán",
+        lblStatus: "Trạng thái",
+        lblSellerName: "Tên bạn / Cửa hàng / Freelancer",
+        lblSellerInfo: "Thông tin liên hệ",
+        lblClientName: "Tên khách hàng / Công ty",
+        lblClientInfo: "Thông tin khách hàng",
+        thDesc: "Mô tả",
+        thQty: "SL",
+        thPrice: "Đơn giá",
+        thTotal: "Thành tiền",
+        lblDiscount: "Giảm giá (%)",
+        lblTax: "Thuế VAT / Tax (%)",
+        lblNote: "Ghi chú ngắn",
+        lblBank: "Ngân hàng (VietQR)",
+        lblAccNo: "Số tài khoản",
+        lblAccName: "Chủ tài khoản",
+        lblPayExtra: "Hướng dẫn thanh toán khác (PayPal / Wise / Nội dung CK)",
+        pvBillTo: "Khách hàng",
+        pvStatus: "Trạng thái",
+        lblSubtotal: "Tạm tính",
+        lblGrandTotal: "Tổng cộng",
+        pvPayTitle: "Thông tin thanh toán",
+        titles: { INVOICE: "HÓA ĐƠN", QUOTATION: "BÁO GIÁ", RECEIPT: "BIÊN NHẬN" },
+        statuses: { paid: "Đã thanh toán", unpaid: "Chờ thanh toán", draft: "Bản nháp" },
+        dateIssue: "Ngày lập",
+        dateDue: "Hạn TT",
+        emptyHistory: "Chưa có chứng từ nào được lưu. Nhấn 'Lưu vào lịch sử' để theo dõi dòng tiền."
+      },
+      en: {
+        subtitle: "Offline Invoice, Quotation & VietQR Studio — Zero Monthly Fees",
+        statPaid: "Collected",
+        statPending: "Pending",
+        statCount: "Documents",
+        secDoc: "1. Document Details",
+        secParties: "2. Sender & Client",
+        secItems: "3. Line Items",
+        secPayment: "4. Payment & VietQR (Optional)",
+        secHistory: "5. Local Document History",
+        lblDocType: "Document Type",
+        lblDocNo: "Number",
+        lblCurrency: "Currency",
+        lblIssueDate: "Issue Date",
+        lblDueDate: "Due Date",
+        lblStatus: "Status",
+        lblSellerName: "Your Name / Studio / Business",
+        lblSellerInfo: "Contact Info",
+        lblClientName: "Client / Company Name",
+        lblClientInfo: "Client Details",
+        thDesc: "Description",
+        thQty: "Qty",
+        thPrice: "Unit Price",
+        thTotal: "Amount",
+        lblDiscount: "Discount (%)",
+        lblTax: "Tax / VAT (%)",
+        lblNote: "Footer Note",
+        lblBank: "Bank (VietQR)",
+        lblAccNo: "Account Number",
+        lblAccName: "Account Holder",
+        lblPayExtra: "Additional Payment Instructions (PayPal / Wise / Ref)",
+        pvBillTo: "Bill To",
+        pvStatus: "Status",
+        lblSubtotal: "Subtotal",
+        lblGrandTotal: "Grand Total",
+        pvPayTitle: "Payment Instructions",
+        titles: { INVOICE: "INVOICE", QUOTATION: "QUOTATION", RECEIPT: "RECEIPT" },
+        statuses: { paid: "Paid", unpaid: "Unpaid", draft: "Draft" },
+        dateIssue: "Issued",
+        dateDue: "Due",
+        emptyHistory: "No saved documents yet. Click 'Save to History' to track cashflow."
+      }
+    };
+
+    const state = {
+      lang: "vi",
+      theme: "indigo",
+      items: [
+        { desc: "Thiết kế giao diện Landing Page / UI Design", qty: 1, price: 1500000 },
+        { desc: "Cài đặt & tối ưu tốc độ tải trang", qty: 1, price: 500000 }
+      ]
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function formatMoney(amount, currency) {
+      const n = Number(amount) || 0;
+      if (currency === "VND") return Math.round(n).toLocaleString("vi-VN") + " ₫";
+      if (currency === "JPY") return "¥" + Math.round(n).toLocaleString("en-US");
+      const symbols = { USD: "$", EUR: "€", GBP: "£" };
+      return (symbols[currency] || "") + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getFormData() {
+      return {
+        docType: $("docType").value,
+        docNo: $("docNo").value.trim() || "INV-001",
+        currency: $("currency").value,
+        issueDate: $("issueDate").value,
+        dueDate: $("dueDate").value,
+        docStatus: $("docStatus").value,
+        sellerName: $("sellerName").value.trim(),
+        sellerInfo: $("sellerInfo").value.trim(),
+        clientName: $("clientName").value.trim(),
+        clientInfo: $("clientInfo").value.trim(),
+        discountPct: parseFloat($("discountPct").value) || 0,
+        taxPct: parseFloat($("taxPct").value) || 0,
+        docNote: $("docNote").value.trim(),
+        bankCode: $("bankCode").value,
+        bankAccount: $("bankAccount").value.trim(),
+        bankOwner: $("bankOwner").value.trim(),
+        paymentNote: $("paymentNote").value.trim(),
+        items: state.items.map((it) => ({ ...it }))
+      };
+    }
+
+    function computeTotals(data) {
+      const subtotal = data.items.reduce((sum, it) => sum + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
+      const discount = subtotal * ((Number(data.discountPct) || 0) / 100);
+      const taxable = Math.max(0, subtotal - discount);
+      const tax = taxable * ((Number(data.taxPct) || 0) / 100);
+      const grandTotal = taxable + tax;
+      return { subtotal, discount, tax, grandTotal };
+    }
+
+    function renderItemsEditor() {
+      const tbody = $("itemsBody");
+      tbody.innerHTML = "";
+      state.items.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><input type="text" data-idx="${idx}" data-field="desc" value="${escapeHtml(item.desc)}" /></td>
+          <td><input type="number" min="0" step="0.5" data-idx="${idx}" data-field="qty" value="${item.qty}" /></td>
+          <td><input type="number" min="0" step="any" data-idx="${idx}" data-field="price" value="${item.price}" /></td>
+          <td><button class="btn btn-sm btn-danger" data-del="${idx}" title="Remove">×</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderPreview() {
+      const d = getFormData();
+      const dict = I18N[state.lang];
+      const totals = computeTotals(d);
+
+      $("pvDocTitle").textContent = dict.titles[d.docType] || d.docType;
+      $("pvDocNo").textContent = d.docNo;
+      $("pvDates").textContent = `${dict.dateIssue}: ${d.issueDate || "—"} | ${dict.dateDue}: ${d.dueDate || "—"}`;
+      $("pvSellerName").textContent = d.sellerName || (state.lang === "vi" ? "Tên của bạn / Studio" : "Your Business Name");
+      $("pvSellerInfo").textContent = d.sellerInfo;
+      $("pvClientName").textContent = d.clientName || "—";
+      $("pvClientInfo").textContent = d.clientInfo;
+
+      const badge = $("pvStatusBadge");
+      badge.textContent = dict.statuses[d.docStatus] || d.docStatus;
+      badge.className = "pill " + (d.docStatus === "paid" ? "pill-paid" : d.docStatus === "draft" ? "pill-draft" : "pill-unpaid");
+
+      const pvItems = $("pvItems");
+      pvItems.innerHTML = d.items.map((it) => {
+        const lineTotal = (Number(it.qty) || 0) * (Number(it.price) || 0);
+        return `<tr>
+          <td>${escapeHtml(it.desc)}</td>
+          <td class="num">${it.qty}</td>
+          <td class="num">${formatMoney(it.price, d.currency)}</td>
+          <td class="num">${formatMoney(lineTotal, d.currency)}</td>
+        </tr>`;
+      }).join("");
+
+      $("pvSubtotal").textContent = formatMoney(totals.subtotal, d.currency);
+      if (d.discountPct > 0) {
+        $("pvDiscountRow").style.display = "flex";
+        $("pvDiscountLabel").textContent = `${dict.lblDiscount.replace(" (%)", "")} (${d.discountPct}%)`;
+        $("pvDiscount").textContent = "-" + formatMoney(totals.discount, d.currency);
+      } else {
+        $("pvDiscountRow").style.display = "none";
+      }
+      if (d.taxPct > 0) {
+        $("pvTaxRow").style.display = "flex";
+        $("pvTaxLabel").textContent = `${dict.lblTax.replace(" (%)", "")} (${d.taxPct}%)`;
+        $("pvTax").textContent = "+" + formatMoney(totals.tax, d.currency);
+      } else {
+        $("pvTaxRow").style.display = "none";
+      }
+      $("pvGrandTotal").textContent = formatMoney(totals.grandTotal, d.currency);
+
+      const hasBank = d.bankCode && d.bankAccount;
+      const payBox = $("pvPaymentBox");
+      if (hasBank || d.paymentNote) {
+        payBox.style.display = "flex";
+        const lines = [];
+        if (hasBank) {
+          lines.push(`Bank: ${d.bankCode} | STK: ${d.bankAccount}`);
+          if (d.bankOwner) lines.push(`Owner: ${d.bankOwner}`);
+        }
+        if (d.paymentNote) lines.push(d.paymentNote);
+        $("pvPayDetails").textContent = lines.join("\n");
+
+        const qrImg = $("pvQrImg");
+        if (hasBank && d.currency === "VND") {
+          const amt = Math.round(totals.grandTotal);
+          const info = encodeURIComponent(d.docNo);
+          const owner = encodeURIComponent(d.bankOwner || "");
+          qrImg.src = `https://img.vietqr.io/image/${encodeURIComponent(d.bankCode)}-${encodeURIComponent(d.bankAccount)}-compact2.png?amount=${amt}&addInfo=${info}&accountName=${owner}`;
+          qrImg.style.display = "block";
+          qrImg.onerror = () => { qrImg.style.display = "none"; };
+        } else {
+          qrImg.style.display = "none";
+        }
+      } else {
+        payBox.style.display = "none";
+      }
+
+      $("pvNote").textContent = d.docNote;
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (_) {}
+    }
+
+    function loadRecords() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch (_) { return []; }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const records = loadRecords();
+      const list = $("historyList");
+      const dict = I18N[state.lang];
+      const activeCurrency = $("currency").value;
+
+      let paidSum = 0;
+      let pendingSum = 0;
+      records.forEach((r) => {
+        if (r.currency === activeCurrency) {
+          if (r.docStatus === "paid") paidSum += r.grandTotal;
+          else if (r.docStatus === "unpaid") pendingSum += r.grandTotal;
+        }
+      });
+      $("statPaid").textContent = formatMoney(paidSum, activeCurrency);
+      $("statPending").textContent = formatMoney(pendingSum, activeCurrency);
+      $("statCount").textContent = String(records.length);
+
+      if (!records.length) {
+        list.innerHTML = `<div style="color:var(--muted); font-size:13px;">${dict.emptyHistory}</div>`;
+        return;
+      }
+
+      list.innerHTML = records.map((r, i) => `
+        <div class="history-item">
+          <div>
+            <strong>${escapeHtml(r.docNo)}</strong> · ${escapeHtml(r.clientName || "—")}<br />
+            <span style="color:var(--muted); font-size:12px;">${r.issueDate || ""} · ${formatMoney(r.grandTotal, r.currency)}</span>
+            <span class="pill ${r.docStatus === "paid" ? "pill-paid" : r.docStatus === "draft" ? "pill-draft" : "pill-unpaid"}">${dict.statuses[r.docStatus] || r.docStatus}</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" data-load="${i}">Mở</button>
+            <button class="btn btn-sm btn-danger" data-remove="${i}">Xóa</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function applyFormData(d) {
+      $("docType").value = d.docType || "INVOICE";
+      $("docNo").value = d.docNo || "INV-2026-001";
+      $("currency").value = d.currency || "VND";
+      $("issueDate").value = d.issueDate || "";
+      $("dueDate").value = d.dueDate || "";
+      $("docStatus").value = d.docStatus || "unpaid";
+      $("sellerName").value = d.sellerName || "";
+      $("sellerInfo").value = d.sellerInfo || "";
+      $("clientName").value = d.clientName || "";
+      $("clientInfo").value = d.clientInfo || "";
+      $("discountPct").value = d.discountPct ?? 0;
+      $("taxPct").value = d.taxPct ?? 0;
+      $("docNote").value = d.docNote || "";
+      $("bankCode").value = d.bankCode || "";
+      $("bankAccount").value = d.bankAccount || "";
+      $("bankOwner").value = d.bankOwner || "";
+      $("paymentNote").value = d.paymentNote || "";
+      state.items = Array.isArray(d.items) && d.items.length ? d.items : [{ desc: "", qty: 1, price: 0 }];
+      renderItemsEditor();
+      renderPreview();
+      renderHistory();
+    }
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      const dict = I18N[lang];
+      $("subtitle").textContent = dict.subtitle;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      renderPreview();
+      renderHistory();
+    }
+
+    function init() {
+      const today = new Date().toISOString().slice(0, 10);
+      const due = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+      $("issueDate").value = today;
+      $("dueDate").value = due;
+
+      try {
+        const savedDraft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+        if (savedDraft) applyFormData(savedDraft);
+        else { renderItemsEditor(); renderPreview(); renderHistory(); }
+      } catch (_) {
+        renderItemsEditor(); renderPreview(); renderHistory();
+      }
+
+      document.querySelectorAll("input, select, textarea").forEach((el) => {
+        if (["langSelect", "themeSelect", "importJsonInput"].includes(el.id)) return;
+        el.addEventListener("input", () => { renderPreview(); if (el.id === "currency") renderHistory(); });
+      });
+
+      $("itemsBody").addEventListener("input", (e) => {
+        const idx = Number(e.target.getAttribute("data-idx"));
+        const field = e.target.getAttribute("data-field");
+        if (!Number.isNaN(idx) && field) {
+          state.items[idx][field] = field === "desc" ? e.target.value : parseFloat(e.target.value) || 0;
+          renderPreview();
+        }
+      });
+
+      $("itemsBody").addEventListener("click", (e) => {
+        const del = e.target.getAttribute("data-del");
+        if (del !== null) {
+          state.items.splice(Number(del), 1);
+          if (!state.items.length) state.items.push({ desc: "", qty: 1, price: 0 });
+          renderItemsEditor();
+          renderPreview();
+        }
+      });
+
+      $("btnAddItem").addEventListener("click", () => {
+        state.items.push({ desc: "", qty: 1, price: 0 });
+        renderItemsEditor();
+        renderPreview();
+      });
+
+      $("btnSave").addEventListener("click", () => {
+        const d = getFormData();
+        const totals = computeTotals(d);
+        const records = loadRecords();
+        const entry = { ...d, grandTotal: totals.grandTotal, savedAt: new Date().toISOString() };
+        const existingIdx = records.findIndex((r) => r.docNo === d.docNo);
+        if (existingIdx >= 0) records[existingIdx] = entry;
+        else records.unshift(entry);
+        saveRecords(records);
+        showToast(state.lang === "vi" ? "Đã lưu chứng từ vào lịch sử!" : "Saved to local history!");
+      });
+
+      $("btnNew").addEventListener("click", () => {
+        const count = loadRecords().length + 1;
+        $("docNo").value = `INV-2026-${String(count).padStart(3, "0")}`;
+        $("clientName").value = "";
+        $("clientInfo").value = "";
+        $("docStatus").value = "unpaid";
+        state.items = [{ desc: "", qty: 1, price: 0 }];
+        renderItemsEditor();
+        renderPreview();
+        showToast(state.lang === "vi" ? "Đã tạo chứng từ mới" : "Created fresh document");
+      });
+
+      $("historyList").addEventListener("click", (e) => {
+        const loadIdx = e.target.getAttribute("data-load");
+        const removeIdx = e.target.getAttribute("data-remove");
+        const records = loadRecords();
+        if (loadIdx !== null && records[Number(loadIdx)]) {
+          applyFormData(records[Number(loadIdx)]);
+          showToast(state.lang === "vi" ? "Đã tải chứng từ" : "Loaded document");
+        } else if (removeIdx !== null) {
+          records.splice(Number(removeIdx), 1);
+          saveRecords(records);
+        }
+      });
+
+      $("btnExportCsv").addEventListener("click", () => {
+        const records = loadRecords();
+        const header = ["DocNo", "Type", "Client", "IssueDate", "DueDate", "Status", "Currency", "GrandTotal"];
+        const rows = records.map((r) => [
+          r.docNo, r.docType, `"${String(r.clientName || "").replace(/"/g, '""')}"`,
+          r.issueDate, r.dueDate, r.docStatus, r.currency, r.grandTotal
+        ].join(","));
+        const csv = "\uFEFF" + [header.join(","), ...rows].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "billcraft-records.csv";
+        a.click();
+      });
+
+      $("btnBackup").addEventListener("click", () => {
+        const payload = { version: 1, exportedAt: new Date().toISOString(), records: loadRecords() };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "billcraft-backup.json";
+        a.click();
+      });
+
+      $("importJsonInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (Array.isArray(parsed.records)) {
+              saveRecords(parsed.records);
+              showToast(state.lang === "vi" ? "Khôi phục dữ liệu thành công!" : "Backup restored!");
+            }
+          } catch (_) {
+            showToast("File JSON không hợp lệ");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      $("btnPrint").addEventListener("click", () => window.print());
+      $("langSelect").addEventListener("change", (e) => applyLanguage(e.target.value));
+      $("themeSelect").addEventListener("change", (e) => document.body.setAttribute("data-theme", e.target.value));
+    }
+
+    init();
+  </script>
+</body>
+</html>

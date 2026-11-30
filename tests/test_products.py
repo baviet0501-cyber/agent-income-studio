@@ -6,7 +6,9 @@ to the repository `dist/` directory (all output tests use tempfile.TemporaryDire
 
 from __future__ import annotations
 
+import csv
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
@@ -750,6 +752,153 @@ class TestBillCraftProF11(unittest.TestCase):
             '''
         )
         self.assertEqual(out, "OK")
+
+    def test_t2_csv_formula_injection_neutralization_and_rfc4180(self) -> None:
+        core_js = extract_script_by_id(self.HTML, "billcraft-core")
+        raw_out = run_node_script(
+            core_js
+            + r'''
+            const assert = require("assert");
+            const C = globalThis.BillCraftCore;
+            assert.strictEqual(C.escapeCsvCell, C.escapeCsvField);
+
+            // All 6 OWASP CWE-1236 direct triggers
+            assert.strictEqual(C.escapeCsvField("=CMD|'/C calc'!A0"), "'=CMD|'/C calc'!A0");
+            assert.strictEqual(C.escapeCsvField("+1+1"), "'+1+1");
+            assert.strictEqual(C.escapeCsvField("-2+3"), "'-2+3");
+            assert.strictEqual(C.escapeCsvField("@SUM(A1:A10)"), "'@SUM(A1:A10)");
+            assert.strictEqual(C.escapeCsvField("\t1+1"), "\"'\t1+1\"");
+            assert.strictEqual(C.escapeCsvField("\r1+1"), "\"'\r1+1\"");
+
+            // Leading whitespace, control chars, NBSP, and BOM evasion
+            assert.strictEqual(C.escapeCsvField("  =CMD|'/C calc'!A0"), "'  =CMD|'/C calc'!A0");
+            assert.strictEqual(C.escapeCsvField("\t+1"), "\"'\t+1\"");
+            assert.strictEqual(C.escapeCsvField(" -2+3"), "' -2+3");
+            assert.strictEqual(C.escapeCsvField("\n=1+1"), "\"'\n=1+1\"");
+            assert.strictEqual(C.escapeCsvField(" \r\n=1+1"), "\"' \r\n=1+1\"");
+            assert.strictEqual(C.escapeCsvField("\u00A0=HYPERLINK(\"https://example.com\")"), "\"'\u00A0=HYPERLINK(\"\"https://example.com\"\")\"");
+            assert.strictEqual(C.escapeCsvField("\u0000=1+1"), "'\u0000=1+1");
+            assert.strictEqual(C.escapeCsvField("\uFEFF=1+1"), "'\uFEFF=1+1");
+            assert.strictEqual(C.escapeCsvField("  \tHello"), "\"'  \tHello\"");
+            assert.strictEqual(C.escapeCsvField("  \rHello"), "\"'  \rHello\"");
+
+            // Combined formula + comma + double-quote + newline RFC 4180 quoting
+            assert.strictEqual(
+              C.escapeCsvField('=CMD|\'/C calc\'!A0, "Quoted"'),
+              "\"'=CMD|'/C calc'!A0, \"\"Quoted\"\"\""
+            );
+            assert.strictEqual(
+              C.escapeCsvField('+SUM(A1:A2),\n"Line2"'),
+              "\"'+SUM(A1:A2),\n\"\"Line2\"\"\""
+            );
+
+            // Finite JS numbers preserved cleanly (including negative and -0)
+            assert.strictEqual(C.escapeCsvField(0), "0");
+            assert.strictEqual(C.escapeCsvField(-0), "0");
+            assert.strictEqual(C.escapeCsvField(1500000), "1500000");
+            assert.strictEqual(C.escapeCsvField(123.45), "123.45");
+            assert.strictEqual(C.escapeCsvField(-123.45), "-123.45");
+            assert.strictEqual(C.escapeCsvField(-1584), "-1584");
+
+            // Numeric-looking strings are NOT exempted
+            assert.strictEqual(C.escapeCsvField("-1584"), "'-1584");
+            assert.strictEqual(C.escapeCsvField("+84901234567"), "'+84901234567");
+
+            // Non-finite numbers and hostile objects return "" without throwing
+            const BAD_OBJ = JSON.parse('{"toString":"x","valueOf":"y"}');
+            assert.strictEqual(C.escapeCsvField(NaN), "");
+            assert.strictEqual(C.escapeCsvField(Infinity), "");
+            assert.strictEqual(C.escapeCsvField(-Infinity), "");
+            assert.strictEqual(C.escapeCsvField(BAD_OBJ), "");
+            assert.strictEqual(C.escapeCsvField(null), "");
+            assert.strictEqual(C.escapeCsvField(undefined), "");
+
+            // Safe non-trigger strings remain untouched
+            assert.strictEqual(C.escapeCsvField("ACME Corp"), "ACME Corp");
+            assert.strictEqual(C.escapeCsvField("  Leading spaces safe"), "  Leading spaces safe");
+            assert.strictEqual(C.escapeCsvField("hello\r\nworld"), '"hello\r\nworld"');
+            assert.strictEqual(C.escapeCsvField('INV,"2026",01'), '"INV,""2026"",01"');
+            assert.strictEqual(C.escapeCsvField("'90s Studio"), "'90s Studio");
+
+            // Idempotency on already-neutralized string
+            assert.strictEqual(C.escapeCsvField("'=CMD|'/C calc'!A0"), "'=CMD|'/C calc'!A0");
+
+            const csvOut = C.buildRecordsCsv([
+              {
+                docNo: "=INV-01",
+                docType: "+invoice",
+                clientName: '=CMD|\'/C calc\'!A0, "Quoted"',
+                issueDate: "-2026-11-29",
+                dueDate: "@2026-12-05",
+                docStatus: "\tunpaid",
+                currency: "\rVND",
+                grandTotal: 1500000,
+                vietqrMemo: ""
+              },
+              {
+                docNo: "  =INV-02",
+                docType: "quote",
+                clientName: "\u00A0+SUM(A1:A10)",
+                issueDate: "2026-11-29",
+                dueDate: "2026-12-05",
+                docStatus: "paid",
+                currency: "VND",
+                grandTotal: 0,
+                vietqrMemo: " -2+3"
+              },
+              {
+                docNo: "\uFEFF@INV-03",
+                docType: "receipt",
+                clientName: "\u0000=1+1,\nLine2",
+                issueDate: "2026-11-29",
+                dueDate: "2026-12-05",
+                docStatus: "paid",
+                currency: "USD",
+                grandTotal: 250000,
+                vietqrMemo: "\t+MEMO"
+              },
+              {
+                docNo: 'INV,"2026",04',
+                docType: "invoice",
+                clientName: 'ACME, "VN"\nCorp',
+                issueDate: "2026-11-29",
+                dueDate: "2026-12-05",
+                docStatus: "paid",
+                currency: "VND",
+                grandTotal: 99000,
+                vietqrMemo: "AIS BILLCRAFT"
+              }
+            ]);
+            console.log(JSON.stringify({ csvOut }));
+            '''
+        )
+        csv_out = json.loads(raw_out)["csvOut"]
+        self.assertTrue(csv_out.startswith("\uFEFFDocNo,"))
+        self.assertIn("\r\n", csv_out)
+
+        rows = list(csv.reader(io.StringIO(csv_out.lstrip("\uFEFF"))))
+        self.assertEqual(
+            rows[0],
+            ["DocNo", "Type", "Client", "IssueDate", "DueDate", "Status", "Currency", "GrandTotal", "VietQRMemo"],
+        )
+        self.assertEqual(len(rows), 5)
+        trigger_re = re.compile(r"^[\s\x00-\x1f\ufeff]*[=+\-@\t\r]")
+        for row in rows[1:]:
+            self.assertEqual(len(row), 9)
+            for cell in row:
+                self.assertIsNone(
+                    trigger_re.match(cell),
+                    msg=f"Unescaped formula trigger in BillCraft CSV cell: {cell!r}",
+                )
+
+        self.assertEqual(rows[1][0], "'=INV-01")
+        self.assertEqual(rows[1][2], '\'=CMD|\'/C calc\'!A0, "Quoted"')
+        self.assertEqual(rows[1][7], "1500000")
+        self.assertEqual(rows[1][8], "'=INV-01")  # fallback to docNo also neutralized
+        self.assertEqual([r[7] for r in rows[1:]], ["1500000", "0", "250000", "99000"])
+        self.assertEqual(rows[4][0], 'INV,"2026",04')
+        self.assertEqual(rows[4][2], 'ACME, "VN"\nCorp')
+        self.assertEqual(rows[4][8], "AIS BILLCRAFT")
 
 
 # =============================================================================
@@ -1694,6 +1843,276 @@ class TestShopMarginHkdTax2026F13(unittest.TestCase):
             '''
         )
         self.assertEqual(out, "OK")
+
+    def test_t2_csv_formula_injection_negative_numbers_and_roundtrip(self) -> None:
+        core_js = extract_script_by_id(self.HTML, "shopmargin-core")
+        raw_out = run_node_script(
+            core_js
+            + r'''
+            const assert = require("assert");
+            const C = globalThis.ShopMarginCore;
+
+            // Direct csvEscape checks: all 6 OWASP triggers + leading whitespace/control/NBSP/BOM evasion
+            assert.strictEqual(C.csvEscape("=SUM(A1:A5)"), "'=SUM(A1:A5)");
+            assert.strictEqual(C.csvEscape("+PROMO-01"), "'+PROMO-01");
+            assert.strictEqual(C.csvEscape("-50% Xả Kho"), "'-50% Xả Kho");
+            assert.strictEqual(C.csvEscape("@TikTok"), "'@TikTok");
+            assert.strictEqual(C.csvEscape("\t+1"), "\"'\t+1\"");
+            assert.strictEqual(C.csvEscape("\r-2+3"), "\"'\r-2+3\"");
+            assert.strictEqual(C.csvEscape("  =CMD|'/C calc'!A0"), "'  =CMD|'/C calc'!A0");
+            assert.strictEqual(C.csvEscape(" -2+3"), "' -2+3");
+            assert.strictEqual(C.csvEscape("\n=1+1"), "\"'\n=1+1\"");
+            assert.strictEqual(C.csvEscape("\u00A0@SUM(1,2)"), "\"'\u00A0@SUM(1,2)\"");
+            assert.strictEqual(C.csvEscape("\u0000=1"), "'\u0000=1");
+            assert.strictEqual(C.csvEscape("\uFEFF+1"), "'\uFEFF+1");
+
+            // Finite JS numbers remain unprefixed (including negative profits & -0)
+            assert.strictEqual(C.csvEscape(0), "0");
+            assert.strictEqual(C.csvEscape(-0), "0");
+            assert.strictEqual(C.csvEscape(-1584), "-1584");
+            assert.strictEqual(C.csvEscape(-34662), "-34662");
+            assert.strictEqual(C.csvEscape(-23.26), "-23.26");
+            assert.strictEqual(C.csvEscape(-45635), "-45635");
+            assert.strictEqual(C.csvEscape(250000), "250000");
+
+            // Numeric-looking strings are neutralized
+            assert.strictEqual(C.csvEscape("-1584"), "'-1584");
+            assert.strictEqual(C.csvEscape("+100"), "'+100");
+
+            // Non-finite numbers and hostile objects return "" without throwing
+            const BAD_OBJ = JSON.parse('{"toString":"x","valueOf":"y"}');
+            assert.strictEqual(C.csvEscape(NaN), "");
+            assert.strictEqual(C.csvEscape(Infinity), "");
+            assert.strictEqual(C.csvEscape(-Infinity), "");
+            assert.strictEqual(C.csvEscape(BAD_OBJ), "");
+            assert.strictEqual(C.csvEscape(null), "");
+            assert.strictEqual(C.csvEscape(undefined), "");
+
+            // Safe strings & idempotency
+            assert.strictEqual(C.csvEscape("Shopee"), "Shopee");
+            assert.strictEqual(C.csvEscape("N/A"), "N/A");
+            assert.strictEqual(C.csvEscape("  Normal"), "  Normal");
+            assert.strictEqual(C.csvEscape("'90s Vintage Tee"), "'90s Vintage Tee");
+            assert.strictEqual(C.csvEscape("'=SUM(A1:A5)"), "'=SUM(A1:A5)");
+
+            // parseCsv RFC 4180 mid-field unquoted quote fix
+            assert.deepStrictEqual(
+              C.parseCsv('SKU-1,15" Screen,200000'),
+              [["SKU-1", '15" Screen', "200000"]]
+            );
+            assert.deepStrictEqual(
+              C.parseCsv('SKU-1,"15"" Screen, HD",200000'),
+              [["SKU-1", '15" Screen, HD', "200000"]]
+            );
+
+            const skus = [
+              {
+                // Exact expectedProfit = -1584, marginOnNetRevPct = -1.58, expectedMonthlyProfit = -15840
+                skuCode: "+PROMO-01",
+                skuName: '=SUM(A1:A5), "Promo"\nLine2',
+                platform: "@TikTok",
+                price: 100000,
+                voucherShop: 0,
+                cogs: 70000,
+                commissionPct: 12,
+                paymentFeePct: 4,
+                serviceFeePct: 4,
+                platformFeePct: 20,
+                affiliatePct: 0,
+                taxWithholdPct: 1.5,
+                fixedOrderFee: 3000,
+                packCost: 5000,
+                adsPerOrder: 2084,
+                returnRatePct: 0,
+                reverseShipCost: 0,
+                damagedReturnPct: 0,
+                monthlyOrders: 10
+              },
+              {
+                // TV2 deep-loss SKU: expectedProfit = -45635, marginOnNetRevPct = -32.6, breakEvenRoas = "N/A"
+                skuCode: "-SKU-2",
+                skuName: "-50% Xả Kho",
+                platform: "+Shopee",
+                price: 150000,
+                voucherShop: 10000,
+                cogs: 95000,
+                commissionPct: 14,
+                paymentFeePct: 4,
+                serviceFeePct: 4,
+                platformFeePct: 22,
+                affiliatePct: 8,
+                taxWithholdPct: 1.5,
+                fixedOrderFee: 3000,
+                packCost: 8000,
+                adsPerOrder: 30000,
+                returnRatePct: 15,
+                reverseShipCost: 20000,
+                damagedReturnPct: 20,
+                monthlyOrders: 10
+              },
+              {
+                skuCode: "=SKU-3",
+                skuName: "+1 Tặng 1 Combo Tết",
+                platform: "@Lazada",
+                price: 200000,
+                voucherShop: 0,
+                cogs: 80000,
+                commissionPct: 10,
+                paymentFeePct: 4,
+                serviceFeePct: 4,
+                platformFeePct: 18,
+                affiliatePct: 0,
+                taxWithholdPct: 1.5,
+                fixedOrderFee: 3000,
+                packCost: 5000,
+                adsPerOrder: 10000,
+                returnRatePct: 0,
+                reverseShipCost: 0,
+                damagedReturnPct: 0,
+                monthlyOrders: 5
+              },
+              {
+                skuCode: "SKU-VINT-90",
+                skuName: "'90s Vintage Tee",
+                platform: "Shopee",
+                price: 220000,
+                voucherShop: 0,
+                cogs: 90000,
+                commissionPct: 12,
+                paymentFeePct: 4,
+                serviceFeePct: 4,
+                platformFeePct: 20,
+                affiliatePct: 0,
+                taxWithholdPct: 1.5,
+                fixedOrderFee: 3000,
+                packCost: 5000,
+                adsPerOrder: 15000,
+                returnRatePct: 5,
+                reverseShipCost: 15000,
+                damagedReturnPct: 10,
+                monthlyOrders: 20
+              },
+              {
+                skuCode: 'SKU-OK,"5"',
+                skuName: 'Áo thun "Cotton, 100%"\nSize M',
+                platform: "Shopee",
+                price: 250000,
+                voucherShop: 10000,
+                cogs: 80000,
+                commissionPct: 10,
+                paymentFeePct: 4,
+                serviceFeePct: 4,
+                platformFeePct: 18,
+                affiliatePct: 5,
+                taxWithholdPct: 1.5,
+                fixedOrderFee: 3000,
+                packCost: 6000,
+                adsPerOrder: 40000,
+                returnRatePct: 10,
+                reverseShipCost: 18000,
+                damagedReturnPct: 25,
+                monthlyOrders: 55
+              }
+            ];
+
+            const csv1 = C.exportSkusToCsv(skus);
+
+            // parseCsv remains pure RFC 4180 (does NOT strip neutralizing apostrophe)
+            const parsedPure = C.parseCsv(csv1);
+            assert.strictEqual(parsedPure.length, 6);
+            assert.strictEqual(parsedPure[1][0], "'+PROMO-01");
+            assert.strictEqual(parsedPure[1][1], '\'=SUM(A1:A5), "Promo"\nLine2');
+            assert.strictEqual(parsedPure[1][2], "'@TikTok");
+            assert.strictEqual(parsedPure[2][0], "'-SKU-2");
+            assert.strictEqual(parsedPure[2][1], "'-50% Xả Kho");
+            assert.strictEqual(parsedPure[3][1], "'+1 Tặng 1 Combo Tết");
+            assert.strictEqual(parsedPure[4][1], "'90s Vintage Tee");
+
+            // importSkusFromCsv restores original text losslessly & preserves "'90s Vintage Tee"
+            const imported = C.importSkusFromCsv(csv1);
+            assert.strictEqual(imported.length, 5);
+            assert.strictEqual(imported[0].skuCode, "+PROMO-01");
+            assert.strictEqual(imported[0].skuName, '=SUM(A1:A5), "Promo"\nLine2');
+            assert.strictEqual(imported[0].platform, "@TikTok");
+            assert.strictEqual(imported[1].skuCode, "-SKU-2");
+            assert.strictEqual(imported[1].skuName, "-50% Xả Kho");
+            assert.strictEqual(imported[1].platform, "+Shopee");
+            assert.strictEqual(imported[2].skuCode, "=SKU-3");
+            assert.strictEqual(imported[2].skuName, "+1 Tặng 1 Combo Tết");
+            assert.strictEqual(imported[2].platform, "@Lazada");
+            assert.strictEqual(imported[3].skuName, "'90s Vintage Tee");
+            assert.strictEqual(imported[4].skuCode, 'SKU-OK,"5"');
+            assert.strictEqual(imported[4].skuName, 'Áo thun "Cotton, 100%"\nSize M');
+
+            // Exact negative and positive profits recompute identically after round-trip
+            assert.strictEqual(Math.round(C.calculateSku(imported[0]).expectedProfit), -1584);
+            assert.strictEqual(Math.round(C.calculateSku(imported[1]).expectedProfit), -45635);
+            assert.strictEqual(Math.round(C.calculateSku(imported[4]).expectedProfit), 38580);
+
+            // mergeSkus produces zero duplicate SKUs for formula-prefixed skuCodes
+            const existingNormalized = skus.map((s) => C.normalizeSkuInput(s));
+            const merged = C.mergeSkus(existingNormalized, imported, "merge");
+            assert.strictEqual(merged.skus.length, 5);
+            assert.strictEqual(merged.added, 0);
+            assert.strictEqual(merged.updated, 5);
+
+            // Byte-for-byte identical neutralized CSV on re-export
+            const csv2 = C.exportSkusToCsv(imported);
+            assert.strictEqual(csv2, csv1);
+
+            // Raw untrusted external CSV import -> neutralized re-export
+            const rawImp = C.importSkusFromCsv("\uFEFFskuCode,skuName,platform,price,cogs\r\n=EVIL,+CMD,@Plat,100000,70000");
+            assert.strictEqual(rawImp.length, 1);
+            assert.strictEqual(rawImp[0].skuCode, "=EVIL");
+            assert.strictEqual(rawImp[0].skuName, "+CMD");
+            assert.strictEqual(rawImp[0].platform, "@Plat");
+            const rawReExp = C.exportSkusToCsv(rawImp);
+
+            console.log(JSON.stringify({ csv1, rawReExp }));
+            '''
+        )
+        payload = json.loads(raw_out)
+        csv1 = payload["csv1"]
+        raw_re_exp = payload["rawReExp"]
+
+        self.assertTrue(csv1.startswith("\uFEFFskuCode,"))
+        self.assertIn("\r\n", csv1)
+
+        rows = list(csv.reader(io.StringIO(csv1.lstrip("\uFEFF"))))
+        self.assertEqual(len(rows), 6)
+        self.assertEqual(len(rows[0]), 23)
+        trigger_re = re.compile(r"^[\s\x00-\x1f\ufeff]*[=+\-@\t\r]")
+
+        # String columns (0..2) for formula-trigger SKUs are neutralized
+        for r_idx in (1, 2, 3):
+            self.assertEqual(len(rows[r_idx]), 23)
+            for c_idx in (0, 1, 2):
+                cell = rows[r_idx][c_idx]
+                self.assertTrue(cell.startswith("'"), msg=f"Expected leading quote on row {r_idx} col {c_idx}: {cell!r}")
+                self.assertIsNone(trigger_re.match(cell), msg=f"Unescaped formula cell: {cell!r}")
+
+        # Negative numeric columns remain accurate unprefixed signed numbers
+        self.assertEqual(rows[1][19], "-1584")
+        self.assertEqual(rows[1][20], "-1.58")
+        self.assertEqual(rows[1][22], "-15840")
+        self.assertEqual(rows[2][19], "-45635")
+        self.assertEqual(rows[2][20], "-32.6")
+        self.assertEqual(rows[2][21], "N/A")
+        self.assertEqual(rows[2][22], "-456350")
+
+        # Apostrophe-leading non-trigger and control SKU preserved cleanly
+        self.assertEqual(rows[4][1], "'90s Vintage Tee")
+        self.assertEqual(rows[5][0], 'SKU-OK,"5"')
+        self.assertEqual(rows[5][1], 'Áo thun "Cotton, 100%"\nSize M')
+        self.assertEqual(rows[5][2], "Shopee")
+        self.assertEqual(rows[5][19], "38580")
+
+        # Raw untrusted CSV import -> neutralized on re-export
+        raw_rows = list(csv.reader(io.StringIO(raw_re_exp.lstrip("\uFEFF"))))
+        self.assertEqual(len(raw_rows), 2)
+        self.assertEqual(raw_rows[1][0], "'=EVIL")
+        self.assertEqual(raw_rows[1][1], "'+CMD")
+        self.assertEqual(raw_rows[1][2], "'@Plat")
 
 
 # =============================================================================

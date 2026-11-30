@@ -35,7 +35,7 @@ class OrchestratorTestCase(unittest.TestCase):
             output_dir=tmp_path / "dist",
             llm_provider="offline",
             gemini_api_key="",
-            gemini_model="gemini-3.8-flash",
+            gemini_model="gemini-3-flash-preview",
             openai_api_key="",
             openai_base_url="https://api.openai.com/v1",
             openai_model="gpt-4o-mini",
@@ -81,7 +81,7 @@ class OrchestratorTestCase(unittest.TestCase):
                 self.assertEqual(loaded.revenue_goal_usd, 100.0)
                 self.assertEqual(loaded.goal_deadline, "2026-12-05")
                 self.assertEqual(loaded.vnd_per_usd, 25850.0)
-                self.assertEqual(loaded.gemini_model, "gemini-3.8-flash")
+                self.assertEqual(loaded.gemini_model, "gemini-3-flash-preview")
                 self.assertEqual(loaded.vietqr_account_name, "")
                 self.assertEqual(loaded.llm_provider, "offline")
 
@@ -363,7 +363,7 @@ class OrchestratorTestCase(unittest.TestCase):
             output_dir=self.settings.output_dir,
             llm_provider="offline",
             gemini_api_key="",
-            gemini_model="gemini-3.8-flash",
+            gemini_model="gemini-3-flash-preview",
             openai_api_key="",
             openai_base_url="https://api.openai.com/v1",
             openai_model="gpt-4o-mini",

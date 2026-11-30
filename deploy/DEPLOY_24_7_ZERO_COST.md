@@ -16,7 +16,7 @@ Workflow `.github/workflows/scheduled-cycle.yml` (đồng bộ từng byte với
 
 ### Cấu hình nâng cao tùy chọn (Settings → Secrets and variables → Actions)
 - **Secrets (tùy chọn)**:
-  - `GEMINI_API_KEY`: Lấy miễn phí tại [aistudio.google.com](https://aistudio.google.com) (mặc định `gemini-3.8-flash` — Stable & Free Tier).
+  - `GEMINI_API_KEY`: Lấy miễn phí tại [aistudio.google.com](https://aistudio.google.com) (mặc định `gemini-3-flash-preview` — Active Free Tier).
   - `OPENAI_API_KEY` (tùy chọn nếu dùng OpenAI/compatible API).
   - `TELEGRAM_BOT_TOKEN` & `TELEGRAM_CHAT_ID` (tùy chọn báo kết quả về điện thoại).
 - **Variables (tùy chọn)**:

@@ -82,6 +82,10 @@
       gap: 8px;
       align-items: center;
     }
+    .toolbar select {
+      width: auto;
+      max-width: 100%;
+    }
     button, select, input, textarea {
       font-family: inherit;
       font-size: 14px;
@@ -116,12 +120,23 @@
       margin: 20px auto;
       padding: 0 16px 40px;
       display: grid;
-      grid-template-columns: 1fr 500px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
       gap: 20px;
       align-items: start;
     }
+    .container > *,
+    .editor-col,
+    .paper-wrap,
+    .grid-2 > *,
+    .grid-3 > *,
+    .stats-bar > *,
+    .parties > *,
+    .signature-block > * {
+      min-width: 0;
+    }
     @media (max-width: 1080px) {
-      .container { grid-template-columns: 1fr; }
+      .container { grid-template-columns: minmax(0, 1fr); }
+      .paper-wrap { position: static; }
     }
 
     .card {
@@ -131,6 +146,8 @@
       padding: 18px;
       box-shadow: var(--shadow);
       margin-bottom: 16px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
     .card h2 {
       margin: 0 0 12px;
@@ -230,6 +247,8 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 14px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
     .stat-label { font-size: 12px; color: var(--muted); }
     .stat-value { font-size: 19px; font-weight: 700; margin-top: 2px; word-break: break-word; }
@@ -237,7 +256,7 @@
     .stat-paid { color: var(--success); }
     .stat-pending { color: var(--warning); }
 
-    .table-wrap { width: 100%; overflow-x: auto; }
+    .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table.items-editor {
       width: 100%;
       border-collapse: collapse;
@@ -273,15 +292,22 @@
       padding: 28px;
       box-shadow: var(--shadow);
       color: #0f172a;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
     .paper-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-start;
       border-bottom: 3px solid var(--accent);
       padding-bottom: 16px;
       margin-bottom: 18px;
       gap: 12px;
+    }
+    .paper-header > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .paper-logo {
       max-height: 48px;
@@ -327,6 +353,11 @@
     table.paper-table td {
       padding: 8px;
       border-bottom: 1px solid #e2e8f0;
+    }
+    table.paper-table td:first-child,
+    table.paper-table th:first-child {
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .num { text-align: right !important; white-space: nowrap; }
     .totals {
@@ -472,6 +503,15 @@
       gap: 8px;
       font-size: 13px;
     }
+    .history-item > div:first-child {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .history-item > div:last-child {
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
     .pill {
       display: inline-block;
       padding: 2px 8px;
@@ -496,7 +536,8 @@
       pointer-events: none;
       transition: opacity 0.2s ease;
       z-index: 60;
-      max-width: 360px;
+      max-width: min(360px, calc(100vw - 24px));
+      overflow-wrap: anywhere;
       box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
     }
     .toast.show { opacity: 1; }
@@ -519,6 +560,9 @@
       padding: 20px;
       width: 100%;
       max-width: 440px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      overflow-wrap: anywhere;
       box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
     }
     .modal-card h3 {
@@ -530,6 +574,7 @@
       font-size: 13px;
       color: var(--muted);
       white-space: pre-line;
+      overflow-wrap: anywhere;
     }
     .modal-actions {
       display: flex;
@@ -542,10 +587,20 @@
       .grid-2, .grid-3, .stats-bar, .parties, .signature-block {
         grid-template-columns: 1fr;
       }
+      .container { padding: 0 12px 32px; margin: 14px auto; gap: 14px; }
+      .card { padding: 14px; }
       .payment-box { flex-direction: column; align-items: flex-start; }
       .history-item { flex-direction: column; align-items: flex-start; }
-      .paper { padding: 18px; }
-      .topbar { padding: 10px 12px; }
+      .history-item > div:first-child { width: 100%; }
+      .history-item > div:last-child { max-width: 100%; }
+      .paper { padding: 16px; }
+      .paper-header > div:last-child,
+      .parties > div:last-child { text-align: left !important; }
+      .paper-logo { margin: 0 0 6px 0; }
+      .topbar { padding: 10px 12px; position: static; }
+      .toolbar { width: 100%; }
+      .toolbar .btn, .toolbar select { font-size: 13px; padding: 7px 10px; }
+      .toast { right: 12px; bottom: 12px; }
     }
 
     @page {
@@ -580,6 +635,7 @@
         padding: 0;
         width: 100%;
       }
+      .table-wrap { overflow: visible !important; }
       table.paper-table thead { display: table-header-group; }
       table.paper-table tr,
       .paper-header,
@@ -876,17 +932,19 @@
           </div>
         </div>
 
-        <table class="paper-table">
-          <thead>
-            <tr>
-              <th data-i18n="thDesc">Mô tả</th>
-              <th class="num" data-i18n="thQty">SL</th>
-              <th class="num" data-i18n="thPrice">Đơn giá</th>
-              <th class="num" data-i18n="thTotal">Thành tiền</th>
-            </tr>
-          </thead>
-          <tbody id="pvItems"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table class="paper-table">
+            <thead>
+              <tr>
+                <th data-i18n="thDesc">Mô tả</th>
+                <th class="num" data-i18n="thQty">SL</th>
+                <th class="num" data-i18n="thPrice">Đơn giá</th>
+                <th class="num" data-i18n="thTotal">Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody id="pvItems"></tbody>
+          </table>
+        </div>
 
         <div class="totals">
           <div class="totals-row">
@@ -1480,9 +1538,18 @@
       };
     }
 
+    const CSV_FORMULA_TRIGGER_RE = /^[\s\u0000-\u001f\uFEFF]*[=+\-@\t\r]/;
+
     function escapeCsvField(value) {
-      const str = safeStr(value, "");
-      if (/[",\r\n]/.test(str)) {
+      if (typeof value === "number") {
+        if (!Number.isFinite(value)) return "";
+        return value === 0 ? "0" : String(value);
+      }
+      let str = safeStr(value, "");
+      if (CSV_FORMULA_TRIGGER_RE.test(str)) {
+        str = "'" + str;
+      }
+      if (/[",\r\n\t]/.test(str)) {
         return `"${str.replace(/"/g, '""')}"`;
       }
       return str;

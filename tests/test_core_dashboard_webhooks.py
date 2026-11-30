@@ -7,6 +7,7 @@ import hmac
 import json
 import tempfile
 import threading
+import unicodedata
 import unittest
 import urllib.error
 import urllib.parse
@@ -41,7 +42,7 @@ class DashboardWebhooksAndHygieneTestCase(unittest.TestCase):
             output_dir=self.tmp_path / "dist",
             llm_provider="offline",
             gemini_api_key="",
-            gemini_model="gemini-3.8-flash",
+            gemini_model="gemini-3-flash-preview",
             openai_api_key="",
             openai_base_url="https://api.openai.com/v1",
             openai_model="gpt-4o-mini",
@@ -519,7 +520,7 @@ class DashboardWebhooksAndHygieneTestCase(unittest.TestCase):
         # 3. .env.example completeness & empty VIETQR_ACCOUNT_NAME guardrail
         env_ex = (PROJECT_ROOT / ".env.example").read_text(encoding="utf-8")
         for expected_line in (
-            "GEMINI_MODEL=gemini-3.8-flash",
+            "GEMINI_MODEL=gemini-3-flash-preview",
             "AIS_REVENUE_GOAL_USD=100.0",
             "AIS_GOAL_DEADLINE=2026-12-05",
             "AIS_VND_PER_USD=25850.0",
@@ -1141,7 +1142,212 @@ class DashboardWebhooksAndHygieneTestCase(unittest.TestCase):
         )
         self.assertGreater(pid, 0)
 
+    def test_t3_webhooks_resolve_unicode_nfd_vietnamese_titles_and_memos(self) -> None:
+        server, port, storage = self._start_server()
+        try:
+            sepay_hdr = {"Authorization": "Apikey sepay-token-789"}
+            payhip_sig = hashlib.sha256(b"payhip-api-key-456").hexdigest()
+
+            nfd_combo_memo = unicodedata.normalize(
+                "NFD", "Chuyển khoản mua gói Combo Tổng Kết 2026 nhanh"
+            )
+            nfd_combo_title = unicodedata.normalize("NFD", "Combo Tổng Kết 2026")
+            nfd_setup_title = unicodedata.normalize("NFD", "Gói Setup May Đo 24h")
+
+            # 1. /webhooks/sepay with NFD Vietnamese memo -> recorded as combo-tong-ket-2026 (NOT ignored)
+            sepay_combo = json.dumps(
+                {
+                    "id": 991001,
+                    "gateway": "MBBank",
+                    "transferType": "in",
+                    "transferAmount": 249000,
+                    "content": nfd_combo_memo,
+                    "referenceCode": "MB.NFD.001",
+                }
+            ).encode("utf-8")
+            c1, d1 = self._request(port, "POST", "/webhooks/sepay", sepay_combo, headers=sepay_hdr)
+            self.assertEqual(c1, 200)
+            self.assertFalse(d1.get("ignored", False), msg=f"SePay NFD memo unexpectedly ignored: {d1}")
+            self.assertEqual(d1["product_slug"], "combo-tong-ket-2026")
+            self.assertEqual(d1["amount_vnd"], 249000)
+
+            # 2. /webhooks/sepay with NFD Vietnamese 24h setup title -> setup-may-do-24h
+            sepay_setup = json.dumps(
+                {
+                    "id": 991002,
+                    "gateway": "MBBank",
+                    "transferType": "in",
+                    "transferAmount": 295000,
+                    "content": unicodedata.normalize("NFD", "Đặt cọc Gói Setup May Đo 24h"),
+                    "referenceCode": "MB.NFD.002",
+                }
+            ).encode("utf-8")
+            c2, d2 = self._request(port, "POST", "/webhooks/sepay", sepay_setup, headers=sepay_hdr)
+            self.assertEqual(c2, 200)
+            self.assertFalse(d2.get("ignored", False))
+            self.assertEqual(d2["product_slug"], "setup-may-do-24h")
+
+            # 3. /webhooks/kofi with NFD variation_name -> combo-tong-ket-2026 (NOT combo-to-ng-ke-t-2026)
+            kofi_nfd = urllib.parse.urlencode(
+                {
+                    "data": json.dumps(
+                        {
+                            "verification_token": "kofi-secret-123",
+                            "kofi_transaction_id": "k-nfd-1",
+                            "type": "Shop Order",
+                            "amount": "19.00",
+                            "currency": "USD",
+                            "from_name": "Mai",
+                            "shop_items": [
+                                {
+                                    "direct_link_code": "combo26",
+                                    "variation_name": nfd_combo_title,
+                                    "quantity": 1,
+                                }
+                            ],
+                        }
+                    )
+                }
+            ).encode("utf-8")
+            c3, d3 = self._request(port, "POST", "/webhooks/kofi", kofi_nfd)
+            self.assertEqual(c3, 200)
+            self.assertEqual(d3["product_slug"], "combo-tong-ket-2026")
+            self.assertAlmostEqual(d3["amount_usd"], 19.0, places=2)
+
+            # 4. /webhooks/payhip with NFD item product_name & top-level product_name
+            payhip_nfd_item = json.dumps(
+                {
+                    "id": "ph-nfd-1",
+                    "type": "paid",
+                    "currency": "USD",
+                    "price": 1900,
+                    "email": "buyer@example.com",
+                    "items": [{"product_name": nfd_combo_title, "product_key": "k1", "quantity": 1}],
+                    "signature": payhip_sig,
+                }
+            ).encode("utf-8")
+            c4, d4 = self._request(port, "POST", "/webhooks/payhip", payhip_nfd_item)
+            self.assertEqual(c4, 200)
+            self.assertEqual(d4["product_slug"], "combo-tong-ket-2026")
+
+            payhip_nfd_top = json.dumps(
+                {
+                    "id": "ph-nfd-2",
+                    "type": "paid",
+                    "currency": "USD",
+                    "price": 4900,
+                    "product_name": nfd_setup_title,
+                    "signature": payhip_sig,
+                }
+            ).encode("utf-8")
+            c5, d5 = self._request(port, "POST", "/webhooks/payhip", payhip_nfd_top)
+            self.assertEqual(c5, 200)
+            self.assertEqual(d5["product_slug"], "setup-may-do-24h")
+
+            # Verify all 5 NFD orders recorded cleanly as verified revenue
+            summary = storage.get_revenue_summary(100.0)
+            self.assertEqual(summary["tx_count"], 5)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_t3_r3_webhooks_resolve_zero_width_unicode_without_drop_corruption_or_hijack(self) -> None:
+        server, port, storage = self._start_server()
+        try:
+            sepay_hdr = {"Authorization": "Apikey sepay-token-789"}
+            payhip_sig = hashlib.sha256(b"payhip-api-key-456").hexdigest()
+
+            # 1. /webhooks/sepay zero-width Vietnamese titles, crisp memos & Pass-1 precedence hijack probe
+            sepay_cases = [
+                (992001, 249000, "Combo\u200b Tổng\u200b Kết\u200b 2026", "combo-tong-ket-2026"),
+                (992002, 295000, "Gói\u200c Setup\u200c May\u200c Đo\u200c 24h", "setup-may-do-24h"),
+                (992003, 249000, "AIS COMBO\u200b2026", "combo-tong-ket-2026"),
+                (992004, 590000, "AIS SETUP\u200b590", "setup-may-do-24h"),
+                (992005, 890000, "AIS SETUP\u200b890", "setup-automation-24h"),
+                (992006, 99000, "AIS BILL\u200bCRAFT", "billcraft-pro"),
+                (992007, 99000, "Scope header AIS\u200bSHOPMARGIN", "smallshop-profit-margin-calc"),
+            ]
+            for tx_id, amount_vnd, memo, expected_slug in sepay_cases:
+                body = json.dumps(
+                    {
+                        "id": tx_id,
+                        "gateway": "MBBank",
+                        "transferType": "in",
+                        "transferAmount": amount_vnd,
+                        "content": memo,
+                        "referenceCode": f"MB.ZW.{tx_id}",
+                    }
+                ).encode("utf-8")
+                code, data = self._request(port, "POST", "/webhooks/sepay", body, headers=sepay_hdr)
+                self.assertEqual(code, 200, msg=f"SePay failed for {memo!r}: {data}")
+                self.assertFalse(data.get("ignored", False), msg=f"SePay ignored {memo!r}: {data}")
+                self.assertEqual(data["product_slug"], expected_slug, msg=f"Wrong slug for {memo!r}: {data}")
+                self.assertEqual(data["amount_vnd"], amount_vnd)
+
+            # 2. /webhooks/kofi zero-width Vietnamese product names -> exact canonical slugs
+            kofi_cases = [
+                ("k-zw-1", "19.00", "Combo\u200b Tổng\u200b Kết\u200b 2026", "combo-tong-ket-2026"),
+                ("k-zw-2", "79.00", "Gói\u200c Setup\u200c Full\u200c Automation\u200c 24h (Pro)", "setup-automation-24h"),
+            ]
+            for tx_id, amt, title, expected_slug in kofi_cases:
+                form_body = urllib.parse.urlencode(
+                    {
+                        "data": json.dumps(
+                            {
+                                "verification_token": "kofi-secret-123",
+                                "kofi_transaction_id": tx_id,
+                                "type": "Shop Order",
+                                "amount": amt,
+                                "currency": "USD",
+                                "from_name": "Buyer",
+                                "shop_items": [{"variation_name": title, "quantity": 1}],
+                            }
+                        )
+                    }
+                ).encode("utf-8")
+                code, data = self._request(port, "POST", "/webhooks/kofi", form_body)
+                self.assertEqual(code, 200, msg=f"Ko-fi failed for {title!r}: {data}")
+                self.assertEqual(data["product_slug"], expected_slug, msg=f"Corrupted Ko-fi slug for {title!r}: {data}")
+
+            # 3. /webhooks/payhip zero-width Vietnamese product names (items + top-level)
+            payhip_item = json.dumps(
+                {
+                    "id": "ph-zw-1",
+                    "type": "paid",
+                    "currency": "USD",
+                    "price": 4900,
+                    "email": "buyer@example.com",
+                    "items": [{"product_name": "Gói\u200c Setup\u200c May\u200c Đo\u200c 24h", "quantity": 1}],
+                    "signature": payhip_sig,
+                }
+            ).encode("utf-8")
+            c_ph1, d_ph1 = self._request(port, "POST", "/webhooks/payhip", payhip_item)
+            self.assertEqual(c_ph1, 200)
+            self.assertEqual(d_ph1["product_slug"], "setup-may-do-24h")
+
+            payhip_top = json.dumps(
+                {
+                    "id": "ph-zw-2",
+                    "type": "paid",
+                    "currency": "USD",
+                    "price": 1900,
+                    "email": "buyer@example.com",
+                    "product_name": "Combo\u200b Tổng\u200b Kết\u200b 2026",
+                    "signature": payhip_sig,
+                }
+            ).encode("utf-8")
+            c_ph2, d_ph2 = self._request(port, "POST", "/webhooks/payhip", payhip_top)
+            self.assertEqual(c_ph2, 200)
+            self.assertEqual(d_ph2["product_slug"], "combo-tong-ket-2026")
+
+            summary = storage.get_revenue_summary(100.0)
+            self.assertEqual(summary["verified_tx_count"], 11)
+        finally:
+            server.shutdown()
+            server.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()
+
 

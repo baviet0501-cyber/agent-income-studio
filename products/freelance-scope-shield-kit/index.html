@@ -82,6 +82,10 @@
       gap: 8px;
       align-items: center;
     }
+    .toolbar select {
+      width: auto;
+      max-width: 100%;
+    }
     button, select, input, textarea {
       font-family: inherit;
       font-size: 14px;
@@ -116,12 +120,24 @@
       margin: 20px auto;
       padding: 0 16px 40px;
       display: grid;
-      grid-template-columns: 1fr 530px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 530px);
       gap: 20px;
       align-items: start;
     }
+    .container > *,
+    .editor-col,
+    .paper-wrap,
+    .grid-2 > *,
+    .grid-3 > *,
+    .stats-bar > *,
+    .cr-summary > *,
+    .parties-grid > *,
+    .paper-signatures > * {
+      min-width: 0;
+    }
     @media (max-width: 1100px) {
-      .container { grid-template-columns: 1fr; }
+      .container { grid-template-columns: minmax(0, 1fr); }
+      .paper-wrap { position: static; }
     }
 
     .stats-bar {
@@ -136,6 +152,8 @@
       border-radius: var(--radius);
       padding: 14px;
       box-shadow: var(--shadow);
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
     .stat-label { font-size: 12px; color: var(--muted); }
     .stat-value { font-size: 18px; font-weight: 700; margin-top: 2px; word-break: break-word; }
@@ -151,6 +169,8 @@
       padding: 18px;
       box-shadow: var(--shadow);
       margin-bottom: 16px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
     .card h2 {
       margin: 0 0 12px;
@@ -162,6 +182,8 @@
       gap: 8px;
       flex-wrap: wrap;
     }
+    .card h2 > div { flex-wrap: wrap; max-width: 100%; }
+    .card h2 select { max-width: 100%; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
     label {
@@ -206,7 +228,7 @@
       margin-bottom: 12px;
       align-items: center;
     }
-    .table-wrap { width: 100%; overflow-x: auto; }
+    .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table.edit-table {
       width: 100%;
       border-collapse: collapse;
@@ -261,7 +283,10 @@
       font-size: 11.5px;
       white-space: pre-wrap;
       max-height: 220px;
+      max-width: 100%;
+      overflow-x: auto;
       overflow-y: auto;
+      overflow-wrap: anywhere;
     }
 
     .history-list {
@@ -280,6 +305,15 @@
       align-items: center;
       gap: 8px;
       font-size: 13px;
+    }
+    .history-item > div:first-child {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .history-item > div:last-child {
+      flex-shrink: 0;
+      flex-wrap: wrap;
     }
     .pill {
       display: inline-block;
@@ -303,15 +337,22 @@
       box-shadow: var(--shadow);
       color: #0f172a;
       font-size: 13px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
     .paper-header {
       border-bottom: 3px solid var(--accent);
       padding-bottom: 14px;
       margin-bottom: 16px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
+    }
+    .paper-header > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .paper-title {
       font-size: 20px;
@@ -358,6 +399,14 @@
       border-bottom: 1px solid #e2e8f0;
       vertical-align: top;
     }
+    table.paper-table td,
+    table.paper-table th {
+      overflow-wrap: anywhere;
+    }
+    table.paper-table td.num,
+    table.paper-table th.num {
+      overflow-wrap: normal;
+    }
     .num { text-align: right !important; white-space: nowrap; }
     .clause-list {
       margin: 4px 0 0;
@@ -399,7 +448,8 @@
       pointer-events: none;
       transition: opacity 0.2s ease;
       z-index: 60;
-      max-width: 360px;
+      max-width: min(360px, calc(100vw - 24px));
+      overflow-wrap: anywhere;
       box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
     }
     .toast.show { opacity: 1; }
@@ -422,19 +472,31 @@
       padding: 20px;
       width: 100%;
       max-width: 440px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      overflow-wrap: anywhere;
       box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
     }
     .modal-card h3 { margin: 0 0 8px; font-size: 16px; }
-    .modal-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); white-space: pre-line; }
+    .modal-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
     .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 
     @media (max-width: 640px) {
       .grid-2, .grid-3, .stats-bar, .cr-summary, .parties-grid, .paper-signatures {
         grid-template-columns: 1fr;
       }
+      .grid-3 > * { grid-column: auto !important; }
+      .container { padding: 0 12px 32px; margin: 14px auto; gap: 14px; }
+      .card { padding: 14px; }
       .history-item { flex-direction: column; align-items: flex-start; }
-      .paper { padding: 18px; }
-      .topbar { padding: 10px 12px; }
+      .history-item > div:first-child { width: 100%; }
+      .history-item > div:last-child { max-width: 100%; }
+      .paper { padding: 16px; }
+      .paper-header > div:last-child { text-align: left !important; }
+      .topbar { padding: 10px 12px; position: static; }
+      .toolbar { width: 100%; }
+      .toolbar .btn, .toolbar select { font-size: 13px; padding: 7px 10px; }
+      .toast { right: 12px; bottom: 12px; }
     }
 
     @page {
@@ -469,6 +531,7 @@
         padding: 0;
         width: 100%;
       }
+      .table-wrap { overflow: visible !important; }
       table.paper-table thead { display: table-header-group; }
       .paper-header, .parties-grid, .paper-signatures, .disclaimer-box, table.paper-table tr {
         break-inside: avoid;
@@ -2237,26 +2300,28 @@
         const crSection = (p.includeChangeOrder && cr.items.length) ? `
           <div class="paper-section">
             <h3>${isEn ? "Appendix A — Change Order Addendum" : "Phụ lục A — Phụ lục Phát sinh Phạm vi (Change Order)"}</h3>
-            <table class="paper-table">
-              <thead>
-                <tr>
-                  <th>${isEn ? "Item" : "Hạng mục phát sinh"}</th>
-                  <th>${isEn ? "Billing" : "Cách tính"}</th>
-                  <th class="num">${isEn ? "+Days" : "+Ngày"}</th>
-                  <th class="num">${isEn ? "Cost" : "Chi phí"}</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${cr.items.map((it) => `
+            <div class="table-wrap">
+              <table class="paper-table">
+                <thead>
                   <tr>
-                    <td>${escapeHtml(it.title)}</td>
-                    <td>${it.type === "fixed" ? (isEn ? "Fixed" : "Trọn gói") : `${it.hours}h × ${C.formatMoney(it.rate, cur)}`}</td>
-                    <td class="num">+${it.extraDays}</td>
-                    <td class="num">${C.formatMoney(it.cost, cur)}</td>
+                    <th>${isEn ? "Item" : "Hạng mục phát sinh"}</th>
+                    <th>${isEn ? "Billing" : "Cách tính"}</th>
+                    <th class="num">${isEn ? "+Days" : "+Ngày"}</th>
+                    <th class="num">${isEn ? "Cost" : "Chi phí"}</th>
                   </tr>
-                `).join("")}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  ${cr.items.map((it) => `
+                    <tr>
+                      <td>${escapeHtml(it.title)}</td>
+                      <td>${it.type === "fixed" ? (isEn ? "Fixed" : "Trọn gói") : `${it.hours}h × ${C.formatMoney(it.rate, cur)}`}</td>
+                      <td class="num">+${it.extraDays}</td>
+                      <td class="num">${C.formatMoney(it.cost, cur)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
             <p style="margin:6px 0 0; font-size:12px;">
               <strong>${isEn ? "Revised Total:" : "Tổng sau điều chỉnh:"}</strong> ${C.formatMoney(cr.revisedTotal, cur)} (+${cr.costIncreasePct}%) ·
               <strong>${isEn ? "Revised Deadline:" : "Hạn mới:"}</strong> ${escapeHtml(cr.revisedDeadlineIso || p.endDate || "—")}
@@ -2296,17 +2361,19 @@
 
           <div class="paper-section">
             <h3>${isEn ? "1. Scope of Work & Deliverables" : "1. Phạm vi Công việc & Hạng mục Bàn giao"}</h3>
-            <table class="paper-table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>${isEn ? "Deliverable" : "Hạng mục"}</th>
-                  <th>${isEn ? "Details" : "Mô tả"}</th>
-                  <th>${isEn ? "Acceptance Criteria" : "Tiêu chí nghiệm thu"}</th>
-                </tr>
-              </thead>
-              <tbody>${delRows}</tbody>
-            </table>
+            <div class="table-wrap">
+              <table class="paper-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>${isEn ? "Deliverable" : "Hạng mục"}</th>
+                    <th>${isEn ? "Details" : "Mô tả"}</th>
+                    <th>${isEn ? "Acceptance Criteria" : "Tiêu chí nghiệm thu"}</th>
+                  </tr>
+                </thead>
+                <tbody>${delRows}</tbody>
+              </table>
+            </div>
             <p style="margin:8px 0 0; font-size:12px;">
               <strong>${isEn ? "Out-of-Scope Exclusions:" : "Ngoài phạm vi (Exclusions):"}</strong>
               ${escapeHtml(p.exclusions || (isEn ? "Any work not explicitly listed above." : "Mọi công việc không liệt kê trong bảng trên."))}
@@ -2315,18 +2382,20 @@
 
           <div class="paper-section">
             <h3>${isEn ? "2. Payment Schedule" : "2. Tiến độ Thanh toán"} (${ms.totalPct}%)</h3>
-            <table class="paper-table">
-              <thead>
-                <tr>
-                  <th>${isEn ? "Milestone" : "Đợt"}</th>
-                  <th>${isEn ? "Trigger" : "Điều kiện"}</th>
-                  <th class="num">%</th>
-                  <th class="num">${isEn ? "Due" : "Hạn"}</th>
-                  <th class="num">${isEn ? "Amount" : "Số tiền"}</th>
-                </tr>
-              </thead>
-              <tbody>${msRows}</tbody>
-            </table>
+            <div class="table-wrap">
+              <table class="paper-table">
+                <thead>
+                  <tr>
+                    <th>${isEn ? "Milestone" : "Đợt"}</th>
+                    <th>${isEn ? "Trigger" : "Điều kiện"}</th>
+                    <th class="num">%</th>
+                    <th class="num">${isEn ? "Due" : "Hạn"}</th>
+                    <th class="num">${isEn ? "Amount" : "Số tiền"}</th>
+                  </tr>
+                </thead>
+                <tbody>${msRows}</tbody>
+              </table>
+            </div>
             ${p.paymentInstructions ? `<p style="margin:6px 0 0; font-size:12px;"><strong>${isEn ? "Payment Info:" : "Thanh toán:"}</strong> ${escapeHtml(p.paymentInstructions)}</p>` : ""}
           </div>
 

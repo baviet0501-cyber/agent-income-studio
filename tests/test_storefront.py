@@ -35,6 +35,7 @@ from scripts.build_storefront import (  # noqa: E402
     DEFAULT_VND_PER_USD,
     TAX_DISCLAIMER_EN,
     TAX_DISCLAIMER_VI,
+    _parse_dotenv_value,
     _parse_fx_rate,
     _safe_json_for_script,
     _sanitize_base_url,
@@ -1719,6 +1720,34 @@ console.log(JSON.stringify({ m20, m0, m80, m80Check, m0Check }));
         self.assertNotIn("guides", idx_ins.ids)
         self.assertFalse(any(a.get("href") == "#guides" for a in idx_ins.anchors))
         assert_relative_links_valid(self, out_missing)
+
+    # 35. T3-R4: Blank-key unquoted inline `# comment` returns empty while quoted `#` values remain intact
+    def test_t3_r4_blank_key_inline_comment_returns_empty_preserving_quoted_hash(self) -> None:
+        self.assertEqual(_parse_dotenv_value("   # leave empty unless verified"), "")
+        self.assertEqual(_parse_dotenv_value("# comment without leading space"), "")
+        self.assertEqual(_parse_dotenv_value("\t# tabbed comment"), "")
+        self.assertEqual(_parse_dotenv_value('"#quoted"'), "#quoted")
+        self.assertEqual(_parse_dotenv_value("'#single-quoted'"), "#single-quoted")
+        self.assertEqual(_parse_dotenv_value("https://payhip.com/demo#section # live"), "https://payhip.com/demo#section")
+
+        dotenv_file = Path(self.tmp.name) / ".env.blank_comment"
+        dotenv_file.write_text(
+            "VIETQR_ACCOUNT_NAME=   # leave empty unless verified\n"
+            "BLANK_NO_SPACE=#immediate comment\n"
+            'FOO="#quoted"\n'
+            "BAR='#single'\n"
+            "PAYHIP_URL=https://payhip.com/demo#section\n",
+            encoding="utf-8",
+        )
+        parsed = parse_dotenv(dotenv_file)
+        self.assertEqual(parsed["VIETQR_ACCOUNT_NAME"], "")
+        self.assertEqual(parsed["BLANK_NO_SPACE"], "")
+        self.assertEqual(parsed["FOO"], "#quoted")
+        self.assertEqual(parsed["BAR"], "#single")
+        self.assertEqual(parsed["PAYHIP_URL"], "https://payhip.com/demo#section")
+
+        cfg = load_config(env=None, dotenv_path=dotenv_file, environ={})
+        self.assertEqual(cfg.account_name, "")
 
 
 if __name__ == "__main__":

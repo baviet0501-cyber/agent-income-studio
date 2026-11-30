@@ -17,12 +17,11 @@ import math
 import re
 import shutil
 import subprocess
-import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .agents import CANONICAL_OFFERS, resolve_product_slug_from_text
+from .agents import CANONICAL_OFFERS, normalize_match_text, resolve_product_slug_from_text
 from .config import DEFAULT_VND_PER_USD
 from .storage import StudioStorage
 
@@ -268,7 +267,9 @@ def parse_mb_bank_credit_text(
     """Extract a strict incoming-only MB Bank VND credit matching canonical or legacy product memos."""
     if not text or not isinstance(text, str):
         return None
-    normalized_text = unicodedata.normalize("NFC", text)
+    normalized_text = normalize_match_text(text)
+    if not normalized_text:
+        return None
 
     split_parts = MEMO_SPLIT_RE.split(normalized_text, maxsplit=1)
     header_part = split_parts[0]

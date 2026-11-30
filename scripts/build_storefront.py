@@ -570,6 +570,8 @@ def _parse_dotenv_value(raw: str) -> str:
         if end_idx == -1:
             return val[1:]
         return val[1:end_idx]
+    if val.startswith("#"):
+        return ""
     # Unquoted: strip inline `# comment` only when preceded by whitespace.
     parts = re.split(r"\s+#", val, maxsplit=1)
     return parts[0].strip()

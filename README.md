@@ -135,7 +135,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests/e2e -p "test_
 
 - [`.github/workflows/scheduled-cycle.yml`](.github/workflows/scheduled-cycle.yml) (byte-for-byte synced with `deploy/github-actions-cycle.yml`) runs twice daily (`02:00` & `14:00 UTC`), on `push`/`pull_request` to `main`, and on manual `workflow_dispatch`.
 - **Works with `0` GitHub Actions Secrets:** Restores `data/studio.db` via `actions/cache@v4`, executes the unit test suite, validates storefront & release builds in a temp directory without mutating the repo, runs `main.py --once` in deterministic offline fallback mode, evaluates `H1–H4` pivots, prints JSON status, and automatically stops once `verified_usd >= $100.0` or after `2026-12-05`.
-- **Optional LLM Enhancement:** To enable live LLM drafting instead of the `$0` offline deterministic engine, optionally add `GEMINI_API_KEY` (Google AI Studio Free Tier) and configure `GEMINI_MODEL` (for example `gemini-2.5-flash`) or `OPENAI_API_KEY`. Full deployment & VPS systemd instructions live in [deploy/DEPLOY_24_7_ZERO_COST.md](deploy/DEPLOY_24_7_ZERO_COST.md) and [`.env.example`](.env.example).
+- **Optional LLM Enhancement:** To enable live LLM drafting instead of the `$0` offline deterministic engine, optionally add `GEMINI_API_KEY` (Google AI Studio Free Tier) and configure `GEMINI_MODEL` (default `gemini-3-flash-preview`, or `gemini-2.5-flash-lite`) or `OPENAI_API_KEY`. Full deployment & VPS systemd instructions live in [deploy/DEPLOY_24_7_ZERO_COST.md](deploy/DEPLOY_24_7_ZERO_COST.md) and [`.env.example`](.env.example).
 
 ---
 

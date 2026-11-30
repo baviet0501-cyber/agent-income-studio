@@ -49,8 +49,8 @@ def extract_gemini_text(data: dict[str, Any]) -> str:
     """Extract only visible output text from a Gemini generateContent response.
 
     Filters out reasoning/thinking parts (`part.get("thought") is True`) emitted by
-    Gemini 3.8 Flash and other thinking-capable models so internal reasoning never
-    leaks into user-facing copy.
+    thinking-capable Gemini models (e.g., Gemini 3 Flash / 2.5 Flash) so internal
+    reasoning never leaks into user-facing copy.
     """
     if not isinstance(data, dict):
         raise ValueError(f"Expected JSON object, got {type(data).__name__}")

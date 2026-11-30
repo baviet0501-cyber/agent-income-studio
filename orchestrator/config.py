@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 import os
+import re
+import urllib.parse
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -12,24 +14,177 @@ from typing import Any
 DEFAULT_REVENUE_GOAL_USD = 100.0
 DEFAULT_GOAL_DEADLINE = "2026-12-05"
 DEFAULT_VND_PER_USD = 25850.0
-DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3-flash-preview"
 DEFAULT_SITE_BASE_URL = "https://baviet0501-cyber.github.io/agent-income-studio/"
 DEFAULT_GITHUB_REPO = "baviet0501-cyber/agent-income-studio"
 
+_EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
+_BAD_URL_CHARS_RE = re.compile(r'[\s<>"\'`\\\x00-\x1f\x7f]')
+_ENV_LINE_RE = re.compile(r"^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$")
+_PLACEHOLDER_URL_VALUES = frozenset(
+    {"TODO", "TBD", "COMING SOON", "NONE", "NULL", "N/A", "PLACEHOLDER"}
+)
+
+
+def sanitize_http_url(raw: str) -> str:
+    """Validate and return a safe http(s) URL, or empty string if invalid/placeholder/hostile.
+
+    Maintains 100% behavioral parity with `scripts/build_storefront.py:_sanitize_http_url`.
+    """
+    if not isinstance(raw, str):
+        return ""
+    candidate = raw.strip()
+    if not candidate or candidate.startswith("#"):
+        return ""
+    if candidate.upper() in _PLACEHOLDER_URL_VALUES:
+        return ""
+    if _BAD_URL_CHARS_RE.search(candidate):
+        return ""
+    try:
+        parsed = urllib.parse.urlsplit(candidate)
+    except ValueError:
+        return ""
+    if parsed.scheme.lower() not in ("http", "https"):
+        return ""
+    if not parsed.netloc or "@" in parsed.netloc:
+        return ""
+    try:
+        port = parsed.port
+    except ValueError:
+        return ""
+    if port is not None and port == 0:
+        return ""
+    host = parsed.hostname
+    if not host or host.startswith(".") or host.endswith(".") or ".." in host:
+        return ""
+    if _BAD_URL_CHARS_RE.search(host):
+        return ""
+    return candidate
+
+
+_sanitize_http_url = sanitize_http_url
+
+
+def sanitize_base_url(raw: str, default: str = DEFAULT_SITE_BASE_URL) -> str:
+    """Sanitize SITE_BASE_URL, rejecting query strings, fragments, and malformed hosts."""
+    sanitized = sanitize_http_url(raw)
+    if not sanitized:
+        return default.rstrip("/") + "/"
+    parsed = urllib.parse.urlsplit(sanitized)
+    if parsed.query or parsed.fragment or "?" in sanitized or "#" in sanitized:
+        return default.rstrip("/") + "/"
+    return sanitized.rstrip("/") + "/"
+
+
+def sanitize_email(raw: str, default: str = "") -> str:
+    """Validate and return a safe email address, or ``default`` if invalid/hostile.
+
+    Maintains 100% behavioral parity with ``scripts/build_storefront.py:_sanitize_email``.
+    """
+    if not isinstance(raw, str):
+        return default
+    candidate = raw.strip()
+    if not candidate or _BAD_URL_CHARS_RE.search(candidate):
+        return default
+    if _EMAIL_RE.fullmatch(candidate):
+        return candidate
+    return default
+
+
+_sanitize_email = sanitize_email
+
+
+def normalize_vietqr_account_name(raw: str) -> str:
+    """Normalize optional VietQR account holder name identically to scripts/build_storefront.py."""
+    if not isinstance(raw, str):
+        return ""
+    return re.sub(r"[\r\n\t]+", " ", raw).strip()
+
+
+def _parse_dotenv_value(raw: str) -> str:
+    """Parse a single .env value identically to scripts/build_storefront.py:_parse_dotenv_value."""
+    val = raw.strip()
+    if not val:
+        return ""
+    if val[0] == '"':
+        out: list[str] = []
+        i = 1
+        n = len(val)
+        while i < n:
+            ch = val[i]
+            if ch == "\\" and i + 1 < n:
+                nxt = val[i + 1]
+                escapes = {"n": "\n", "r": "\r", "t": "\t", '"': '"', "\\": "\\"}
+                out.append(escapes.get(nxt, nxt))
+                i += 2
+                continue
+            if ch == '"':
+                break
+            out.append(ch)
+            i += 1
+        return "".join(out)
+    if val[0] == "'":
+        end_idx = val.find("'", 1)
+        if end_idx == -1:
+            return val[1:]
+        return val[1:end_idx]
+    if val.startswith("#"):
+        return ""
+    # Unquoted: strip inline `# comment` only when preceded by whitespace.
+    parts = re.split(r"\s+#", val, maxsplit=1)
+    return parts[0].strip()
+
+
+def parse_dotenv(dotenv_path: Path | str) -> dict[str, str]:
+    """Parse a .env file cleanly with last-line-wins semantics without mutating ``os.environ``."""
+    path = Path(dotenv_path)
+    if not path.is_file():
+        return {}
+    result: dict[str, str] = {}
+    try:
+        text = path.read_text(encoding="utf-8-sig", errors="replace")
+    except (OSError, UnicodeDecodeError):
+        return {}
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        match = _ENV_LINE_RE.match(stripped)
+        if not match:
+            continue
+        key, raw_val = match.group(1), match.group(2)
+        result[key] = _parse_dotenv_value(raw_val)
+    return result
+
+
+_ENV_ALIAS_GROUPS: tuple[tuple[str, ...], ...] = (
+    ("PAYHIP_STORE_URL", "PAYHIP_URL"),
+    ("KOFI_PAGE_URL", "KOFI_URL", "KOFI_PRODUCT_URL"),
+)
+
 
 def _load_dotenv(dotenv_path: Path) -> None:
-    """Load simple KEY=VALUE pairs from a .env file without external packages."""
-    if not dotenv_path.exists():
+    """Load KEY=VALUE pairs from a .env file without external packages.
+
+    Maintains 100% syntax and last-line-wins parity with `scripts/build_storefront.py:parse_dotenv`.
+    Enforces cross-layer alias-group shadowing: if process `os.environ` already sets
+    any key in an alias group (even to blank `""` or an invalid override), peer alias
+    keys from `.env` are skipped so they neither resurrect disabled rails nor pollute
+    `os.environ` for downstream `build_storefront(env=dict(os.environ))` calls.
+    """
+    if not dotenv_path.is_file():
         return
-    for raw_line in dotenv_path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#") or "=" not in line:
+    existing_env_keys = set(os.environ.keys())
+    shadowed_alias_keys: set[str] = set()
+    for group in _ENV_ALIAS_GROUPS:
+        if any(k in existing_env_keys for k in group):
+            shadowed_alias_keys.update(group)
+
+    parsed = parse_dotenv(dotenv_path)
+    for key, value in parsed.items():
+        if key in existing_env_keys or key in shadowed_alias_keys:
             continue
-        key, value = line.split("=", 1)
-        key = key.strip()
-        value = value.strip().strip('"').strip("'")
-        if key and key not in os.environ:
-            os.environ[key] = value
+        os.environ[key] = value
 
 
 def _first_env(*names: str, default: str = "") -> str:
@@ -228,13 +383,19 @@ class Settings:
             ),
             vietqr_bank_id=os.getenv("VIETQR_BANK_ID", "").strip(),
             vietqr_account_no=os.getenv("VIETQR_ACCOUNT_NO", "").strip(),
-            vietqr_account_name=os.getenv("VIETQR_ACCOUNT_NAME", "").strip(),
-            owner_contact=os.getenv("OWNER_CONTACT", "").strip(),
+            vietqr_account_name=normalize_vietqr_account_name(
+                os.getenv("VIETQR_ACCOUNT_NAME", "")
+            ),
+            owner_contact=re.sub(r"[\r\n\t]+", " ", os.getenv("OWNER_CONTACT", "")).strip(),
             owner_zalo=os.getenv("OWNER_ZALO", "").strip(),
-            owner_email=os.getenv("OWNER_EMAIL", "").strip(),
-            payhip_store_url=_first_env("PAYHIP_STORE_URL", "PAYHIP_URL"),
-            kofi_page_url=_first_env("KOFI_PAGE_URL", "KOFI_URL", "KOFI_PRODUCT_URL"),
-            site_base_url=os.getenv("SITE_BASE_URL", "").strip() or DEFAULT_SITE_BASE_URL,
+            owner_email=sanitize_email(os.getenv("OWNER_EMAIL", ""), default=""),
+            payhip_store_url=sanitize_http_url(_first_env("PAYHIP_STORE_URL", "PAYHIP_URL")),
+            kofi_page_url=sanitize_http_url(
+                _first_env("KOFI_PAGE_URL", "KOFI_URL", "KOFI_PRODUCT_URL")
+            ),
+            site_base_url=sanitize_base_url(
+                os.getenv("SITE_BASE_URL", ""), DEFAULT_SITE_BASE_URL
+            ),
             sepay_webhook_token=os.getenv("SEPAY_WEBHOOK_TOKEN", "").strip(),
             dashboard_token=os.getenv("AIS_DASHBOARD_TOKEN", "").strip(),
             gdrive_folder_id=os.getenv("GDRIVE_FOLDER_ID", "").strip(),

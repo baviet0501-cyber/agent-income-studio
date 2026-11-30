@@ -14,6 +14,7 @@ import stat
 import struct
 import subprocess
 import tempfile
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -25,7 +26,15 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Callable
 
-from .config import DEFAULT_VND_PER_USD, Settings
+from .config import (
+    DEFAULT_SITE_BASE_URL,
+    DEFAULT_VND_PER_USD,
+    Settings,
+    normalize_vietqr_account_name,
+    sanitize_base_url,
+    sanitize_email,
+    sanitize_http_url,
+)
 from .llm import LLMClient
 from .models import (
     DistributionDraft,
@@ -356,7 +365,7 @@ _CANONICAL_PRODUCT_MATCH_RULES: tuple[tuple[str, tuple[re.Pattern[str], ...]], .
         "setup-automation-24h",
         (
             re.compile(r"\bAIS\s*SETUP\s*890\b", re.IGNORECASE),
-            re.compile(r"SETUP\s*AUTOMATION", re.IGNORECASE),
+            re.compile(r"SETUP\s*(?:FULL\s*)?AUTOMATION", re.IGNORECASE),
         ),
     ),
     (
@@ -446,6 +455,30 @@ def _resolve_brief_memo(brief: MarketBrief) -> str:
     )
 
 
+def _resolve_env_or_setting(keys: tuple[str, ...], setting_value: str) -> str:
+    """Resolve from process env (honoring explicit blank override across aliases) else Settings fallback."""
+    saw_key = False
+    for key in keys:
+        if key in os.environ:
+            saw_key = True
+            val = os.environ[key].strip()
+            if val:
+                return val
+    if saw_key:
+        return ""
+    return setting_value
+
+
+_ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200f\u2060\ufeff\u00ad]+")
+
+
+def normalize_match_text(text: str) -> str:
+    """Strip invisible zero-width/format characters and normalize to Unicode NFC."""
+    if not text or not isinstance(text, str):
+        return ""
+    return unicodedata.normalize("NFC", _ZERO_WIDTH_RE.sub("", text))
+
+
 def resolve_product_slug_from_text(text: str) -> str | None:
     """Resolve a canonical offer slug from a VietQR memo, webhook payload, or hint text.
 
@@ -457,7 +490,7 @@ def resolve_product_slug_from_text(text: str) -> str | None:
     """
     if not text or not isinstance(text, str):
         return None
-    raw = text.strip()
+    raw = normalize_match_text(text).strip()
     if not raw:
         return None
 
@@ -849,7 +882,7 @@ class MarketResearchAgent:
 
         signals: list[dict[str, Any]] = []
         repo = self.settings.github_repo.strip()
-        site_url = self.settings.site_base_url.strip()
+        site_url = sanitize_http_url(self.settings.site_base_url)
         query = urllib.parse.quote(str(offer.get("demand_query") or offer["slug"]))
 
         if repo:
@@ -979,7 +1012,10 @@ class MarketResearchAgent:
         catalyst_score = self._BASE_CATALYST_SCORES.get(offer["slug"], 22.0)
 
         rail_score = 15.0  # VietQR 0% fee active
-        if self.settings and (self.settings.payhip_store_url or self.settings.kofi_page_url):
+        if self.settings and (
+            sanitize_http_url(self.settings.payhip_store_url)
+            or sanitize_http_url(self.settings.kofi_page_url)
+        ):
             rail_score += 5.0
 
         hyp_id = str(offer.get("hypothesis_id") or "H1")
@@ -1012,13 +1048,13 @@ class MarketResearchAgent:
         return round(total, 2)
 
     def _match_hint(self, niche_hint: str) -> dict[str, Any] | None:
-        hint = (niche_hint or "").strip()
+        hint = normalize_match_text(niche_hint or "").strip()
         if not hint:
             return None
         resolved = resolve_product_slug_from_text(hint)
         if resolved and resolved in CANONICAL_OFFERS:
             return CANONICAL_OFFERS[resolved]
-        low = hint.lower()
+        low = re.sub(r"\s+", " ", hint.lower())
         for item in CATALOG_SEEDS:
             if (
                 low in item["slug"].lower()
@@ -1537,14 +1573,30 @@ class ProductBuilderAgent:
       downloadText("setup-24h-intake.json", JSON.stringify(s, null, 2), "application/json;charset=utf-8");
     }}
 
+    const CSV_FORMULA_TRIGGER_RE = /^[\\s\\u0000-\\u001f\\uFEFF]*[=+\\-@\\t\\r]/;
+
+    function escapeCsvCell(v) {{
+      if (typeof v === "number") {{
+        if (!Number.isFinite(v)) return "";
+        return v === 0 ? "0" : String(v);
+      }}
+      let str = typeof v === "string" ? v : (typeof v === "boolean" ? String(v) : "");
+      if (CSV_FORMULA_TRIGGER_RE.test(str)) {{
+        str = "'" + str;
+      }}
+      if (/[",\\r\\n\\t]/.test(str)) {{
+        return '"' + str.replace(/"/g, '""') + '"';
+      }}
+      return str;
+    }}
+
     function exportCsv() {{
       const s = readState();
-      const safe = function (v) {{ return '"' + String(v).replace(/"/g, '""') + '"'; }};
       const rows = [
-        ["bizName", "ownerContact", "channels", "skuCount", "totalVnd", "depositVnd", "memo"].join(","),
-        [s.bizName, s.ownerContact, s.channels, s.skuCount, s.totalVnd, s.depositVnd, s.memo].map(safe).join(",")
+        ["bizName", "ownerContact", "channels", "skuCount", "totalVnd", "depositVnd", "memo"].map(escapeCsvCell).join(","),
+        [s.bizName, s.ownerContact, s.channels, s.skuCount, s.totalVnd, s.depositVnd, s.memo].map(escapeCsvCell).join(",")
       ];
-      downloadText("setup-24h-intake.csv", rows.join("\\n"), "text/csv;charset=utf-8");
+      downloadText("setup-24h-intake.csv", "\\uFEFF" + rows.join("\\r\\n"), "text/csv;charset=utf-8;");
     }}
 
     function copyBrief() {{
@@ -1760,16 +1812,19 @@ Các yêu cầu phát sinh ngoài phạm vi sẽ được báo giá riêng trư�
         bank_id = os.getenv("VIETQR_BANK_ID", "").strip() or self.settings.vietqr_bank_id
         account_no = os.getenv("VIETQR_ACCOUNT_NO", "").strip() or self.settings.vietqr_account_no
         # Guardrail: strictly empty/optional default — honor explicit empty env override
-        account_name = (
-            os.environ["VIETQR_ACCOUNT_NAME"].strip()
-            if "VIETQR_ACCOUNT_NAME" in os.environ
-            else self.settings.vietqr_account_name
+        # and normalize internal control whitespace identically to scripts/build_storefront.py
+        account_name = normalize_vietqr_account_name(
+            _resolve_env_or_setting(("VIETQR_ACCOUNT_NAME",), self.settings.vietqr_account_name)
         )
-        owner_zalo = os.getenv("OWNER_ZALO", "").strip() or self.settings.owner_zalo
-        owner_email = os.getenv("OWNER_EMAIL", "").strip() or self.settings.owner_email
+        owner_zalo = _resolve_env_or_setting(("OWNER_ZALO",), self.settings.owner_zalo)
+        owner_email = sanitize_email(
+            _resolve_env_or_setting(("OWNER_EMAIL",), self.settings.owner_email),
+            default="",
+        )
+        raw_owner_contact = _resolve_env_or_setting(("OWNER_CONTACT",), self.settings.owner_contact)
+        owner_contact = re.sub(r"[\r\n\t]+", " ", raw_owner_contact).strip()
         contact_info = (
-            os.getenv("OWNER_CONTACT", "").strip()
-            or self.settings.owner_contact
+            owner_contact
             or " · ".join(
                 p
                 for p in (
@@ -1780,16 +1835,17 @@ Các yêu cầu phát sinh ngoài phạm vi sẽ được báo giá riêng trư�
             )
             or "Liên hệ trực tiếp với người bán"
         )
-        payhip_url = (
-            os.getenv("PAYHIP_STORE_URL", "").strip()
-            or os.getenv("PAYHIP_URL", "").strip()
-            or self.settings.payhip_store_url
+        payhip_url = sanitize_http_url(
+            _resolve_env_or_setting(
+                ("PAYHIP_STORE_URL", "PAYHIP_URL"),
+                self.settings.payhip_store_url,
+            )
         )
-        kofi_url = (
-            os.getenv("KOFI_PAGE_URL", "").strip()
-            or os.getenv("KOFI_URL", "").strip()
-            or os.getenv("KOFI_PRODUCT_URL", "").strip()
-            or self.settings.kofi_page_url
+        kofi_url = sanitize_http_url(
+            _resolve_env_or_setting(
+                ("KOFI_PAGE_URL", "KOFI_URL", "KOFI_PRODUCT_URL"),
+                self.settings.kofi_page_url,
+            )
         )
         fallback_fx = (
             self.settings.vnd_per_usd
@@ -1915,20 +1971,25 @@ Các yêu cầu phát sinh ngoài phạm vi sẽ được báo giá riêng trư�
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title_esc}</title>
   <style>
-    body {{ margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.6; }}
-    .hero {{ max-width: 840px; margin: 32px auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px; box-shadow: 0 12px 32px rgba(15,23,42,.06); }}
-    .tag {{ display: inline-block; background: #eef2ff; color: #3730a3; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }}
+    * {{ box-sizing: border-box; }}
+    body {{ margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.6; overflow-wrap: anywhere; }}
+    .hero {{ max-width: min(840px, 100%); margin: 32px auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px; box-shadow: 0 12px 32px rgba(15,23,42,.06); overflow-wrap: anywhere; }}
+    .tag {{ display: inline-block; max-width: 100%; background: #eef2ff; color: #3730a3; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }}
     h1 {{ font-size: 28px; margin: 12px 0 8px; line-height: 1.25; }}
     .price-row {{ display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; margin: 18px 0; }}
+    .price-row > * {{ min-width: 0; max-width: 100%; overflow-wrap: anywhere; }}
     .price-vnd {{ font-size: 32px; font-weight: 800; color: #4f46e5; }}
     .price-usd {{ font-size: 14px; color: #64748b; }}
     ul {{ padding-left: 20px; }}
-    .qr-card {{ margin-top: 22px; padding: 18px; border: 1px solid #cbd5e1; border-radius: 12px; background: #f8fafc; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }}
-    .qr {{ width: 220px; height: auto; aspect-ratio: 540 / 640; object-fit: contain; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; }}
-    .intl-row {{ margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }}
-    .btn-secondary {{ display: inline-block; padding: 10px 18px; border-radius: 8px; background: #0f172a; color: #fff; text-decoration: none; font-weight: 600; }}
+    code {{ overflow-wrap: anywhere; word-break: break-word; }}
+    .qr-card {{ margin-top: 22px; padding: 18px; border: 1px solid #cbd5e1; border-radius: 12px; background: #f8fafc; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; max-width: 100%; }}
+    .qr-card > div {{ min-width: 0; max-width: 100%; flex: 1 1 220px; overflow-wrap: anywhere; }}
+    img.qr {{ width: 220px; max-width: 100%; height: auto; aspect-ratio: 540 / 640; object-fit: contain; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; }}
+    .intl-row {{ margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; max-width: 100%; }}
+    .intl-row > * {{ min-width: 0; max-width: 100%; overflow-wrap: anywhere; }}
+    .btn-secondary {{ display: inline-block; max-width: 100%; padding: 10px 18px; border-radius: 8px; background: #0f172a; color: #fff; text-decoration: none; font-weight: 600; overflow-wrap: anywhere; }}
     .muted {{ color: #64748b; font-size: 13px; }}
-    @media (max-width: 640px) {{ .hero {{ margin: 12px; padding: 20px; }} .qr {{ width: 100%; max-width: 240px; }} }}
+    @media (max-width: 640px) {{ .hero {{ margin: 12px; padding: 20px; max-width: calc(100% - 24px); }} img.qr {{ width: 100%; max-width: 240px; }} }}
   </style>
 </head>
 <body>
@@ -3161,13 +3222,13 @@ class QualityAuditAgent:
                 "Điền VIETQR_BANK_ID, VIETQR_ACCOUNT_NO và OWNER_CONTACT vào .env cục bộ rồi chạy lại để nhúng ảnh VietQR."
             )
 
-        if not (
-            os.getenv("PAYHIP_STORE_URL")
-            or os.getenv("PAYHIP_URL")
-            or os.getenv("KOFI_PAGE_URL")
-            or os.getenv("KOFI_URL")
-            or os.getenv("KOFI_PRODUCT_URL")
-        ):
+        effective_payhip = sanitize_http_url(
+            _resolve_env_or_setting(("PAYHIP_STORE_URL", "PAYHIP_URL"), "")
+        )
+        effective_kofi = sanitize_http_url(
+            _resolve_env_or_setting(("KOFI_PAGE_URL", "KOFI_URL", "KOFI_PRODUCT_URL"), "")
+        )
+        if not (effective_payhip or effective_kofi):
             recommendations.append(
                 "Cấu hình PAYHIP_STORE_URL hoặc KOFI_PAGE_URL (kết nối PayPal, $0 payout floor) để bật thanh toán USD quốc tế."
             )
@@ -3210,13 +3271,19 @@ class DistributionDraftAgent:
         bullets_en = "\n".join(f"- {item}" for item in features_en)
 
         site_url = (
-            self.settings.site_base_url
+            sanitize_base_url(self.settings.site_base_url, DEFAULT_SITE_BASE_URL)
             if self.settings and self.settings.site_base_url
-            else "https://baviet0501-cyber.github.io/agent-income-studio/"
+            else DEFAULT_SITE_BASE_URL
         )
-        payhip_url = self.settings.payhip_store_url if self.settings else ""
-        kofi_url = self.settings.kofi_page_url if self.settings else ""
-        owner_email = self.settings.owner_email if self.settings else ""
+        payhip_url = sanitize_http_url(self.settings.payhip_store_url) if self.settings else ""
+        kofi_url = sanitize_http_url(self.settings.kofi_page_url) if self.settings else ""
+        owner_email = sanitize_email(
+            _resolve_env_or_setting(
+                ("OWNER_EMAIL",),
+                self.settings.owner_email if self.settings else "",
+            ),
+            default="",
+        )
 
         if brief.offer_type == "productized_service":
             dep_vnd = brief.deposit_vnd or (brief.suggested_price_vnd // 2)

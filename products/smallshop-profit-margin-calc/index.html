@@ -58,6 +58,7 @@
       gap: 10px;
       font-weight: 700;
       font-size: 18px;
+      min-width: 0;
     }
     .brand-badge {
       background: var(--accent);
@@ -69,6 +70,7 @@
       place-items: center;
       font-size: 15px;
       font-weight: 800;
+      flex-shrink: 0;
     }
     .brand small {
       display: block;
@@ -81,6 +83,10 @@
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
+    }
+    .toolbar select {
+      width: auto;
+      max-width: 100%;
     }
     button, select, input, textarea {
       font-family: inherit;
@@ -144,12 +150,15 @@
 
     .split-2 {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
       gap: 18px;
       align-items: start;
     }
     @media (max-width: 1020px) {
-      .split-2 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: minmax(0, 1fr); }
+    }
+    .split-2 > *, .grid-2 > *, .grid-3 > *, .grid-4 > *, .stats-bar > * {
+      min-width: 0;
     }
 
     .card {
@@ -159,6 +168,7 @@
       padding: 18px;
       box-shadow: var(--shadow);
       margin-bottom: 16px;
+      min-width: 0;
     }
     .card h2 {
       margin: 0 0 12px;
@@ -170,9 +180,9 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     label {
       display: block;
       font-size: 12px;
@@ -182,6 +192,8 @@
     }
     input[type="text"], input[type="number"], select {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -195,7 +207,7 @@
 
     .stats-bar {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -225,15 +237,20 @@
       font-weight: 800;
       line-height: 1.2;
       margin: 4px 0;
+      overflow-wrap: anywhere;
     }
     .breakdown-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
       padding: 6px 0;
       border-bottom: 1px dashed var(--border);
       font-size: 13px;
     }
+    .breakdown-row > span { min-width: 0; }
+    .breakdown-row > strong { text-align: right; overflow-wrap: anywhere; }
     .breakdown-row:last-child { border-bottom: none; }
 
     .solver-box {
@@ -264,7 +281,7 @@
     .pill-danger { background: #fee2e2; color: #991b1b; }
     .pill-info { background: var(--accent-soft); color: var(--accent-dark); }
 
-    .table-wrap { width: 100%; overflow-x: auto; }
+    .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table.data-table {
       width: 100%;
       border-collapse: collapse;
@@ -307,6 +324,7 @@
       color: #78350f;
       font-size: 12px;
       line-height: 1.55;
+      overflow-wrap: break-word;
     }
     .disclaimer-banner strong { color: #92400e; }
 
@@ -325,7 +343,8 @@
       pointer-events: none;
       transition: opacity 0.2s ease;
       z-index: 60;
-      max-width: 360px;
+      max-width: min(360px, calc(100vw - 32px));
+      overflow-wrap: anywhere;
       box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
     }
     .toast.show { opacity: 1; }
@@ -348,17 +367,23 @@
       padding: 20px;
       width: 100%;
       max-width: 440px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      overflow-wrap: anywhere;
       box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
     }
     .modal-card h3 { margin: 0 0 8px; font-size: 16px; }
-    .modal-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); white-space: pre-line; }
+    .modal-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
     .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 
     @media (max-width: 720px) {
       .grid-2, .grid-3, .grid-4, .stats-bar {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
-      .topbar { padding: 10px 12px; }
+      .topbar { padding: 10px 12px; position: static; }
+      .toolbar { width: 100%; }
+      .toolbar .btn, .toolbar select { font-size: 13px; padding: 7px 10px; }
+      .toast { right: 16px; }
     }
 
     @page {
@@ -386,10 +411,23 @@
       }
       .print-report {
         display: block !important;
+        max-width: 100%;
+        overflow-wrap: anywhere;
       }
-      .print-report table { width: 100%; border-collapse: collapse; font-size: 11px; margin: 8px 0 14px; }
+      .print-report table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        font-size: 11px;
+        margin: 8px 0 14px;
+      }
+      .print-report th, .print-report td {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
       .print-report th { background: var(--accent-soft); color: var(--accent-dark); text-align: left; padding: 6px; border: 1px solid #cbd5e1; }
       .print-report td { padding: 6px; border: 1px solid #e2e8f0; }
+      .table-wrap { overflow: visible !important; }
       .print-section, .disclaimer-banner, .print-report tr {
         break-inside: avoid;
         page-break-inside: avoid;
@@ -1441,9 +1479,19 @@
       "adsPerOrder", "returnRatePct", "reverseShipCost", "damagedReturnPct", "monthlyOrders"
     ];
 
+    const CSV_FORMULA_TRIGGER_RE = /^[\s\u0000-\u001f\uFEFF]*[=+\-@\t\r]/;
+    const CSV_TEXT_COLUMNS = new Set(["skuCode", "skuName", "platform"]);
+
     function csvEscape(value) {
-      const str = safeStr(value, "");
-      if (/[",\r\n]/.test(str)) return `"${str.replace(/"/g, '""')}"`;
+      if (typeof value === "number") {
+        if (!Number.isFinite(value)) return "";
+        return value === 0 ? "0" : String(value);
+      }
+      let str = safeStr(value, "");
+      if (CSV_FORMULA_TRIGGER_RE.test(str)) {
+        str = "'" + str;
+      }
+      if (/[",\r\n\t]/.test(str)) return `"${str.replace(/"/g, '""')}"`;
       return str;
     }
 
@@ -1491,7 +1539,7 @@
             field += ch;
           }
         } else {
-          if (ch === '"') {
+          if (ch === '"' && field.length === 0) {
             inQuotes = true;
           } else if (ch === ",") {
             row.push(field);
@@ -1561,6 +1609,14 @@
       return deduped;
     }
 
+    function stripCsvFormulaGuard(value) {
+      const str = safeStr(value, "");
+      if (str.length >= 2 && str[0] === "'" && CSV_FORMULA_TRIGGER_RE.test(str.slice(1))) {
+        return str.slice(1);
+      }
+      return str;
+    }
+
     function importSkusFromCsv(text) {
       const rows = parseCsv(text);
       if (rows.length < 2) return [];
@@ -1569,7 +1625,10 @@
       for (let r = 1; r < rows.length; r++) {
         const rec = Object.create(null);
         headers.forEach((h, idx) => {
-          if (CSV_COLUMN_SET.has(h)) rec[h] = rows[r][idx] ?? "";
+          if (CSV_COLUMN_SET.has(h)) {
+            const cell = rows[r][idx] ?? "";
+            rec[h] = CSV_TEXT_COLUMNS.has(h) ? stripCsvFormulaGuard(cell) : cell;
+          }
         });
         rawRows.push(rec);
       }
@@ -1660,6 +1719,7 @@
       calculatePit2026,
       calcPit2026: calculatePit2026,
       csvEscape,
+      stripCsvFormulaGuard,
       exportSkusToCsv,
       parseCsv,
       importSkusFromCsv,

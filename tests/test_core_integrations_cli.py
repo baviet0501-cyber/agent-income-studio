@@ -1256,7 +1256,51 @@ class IntegrationsAndCliTestCase(unittest.TestCase):
         self.assertEqual(redos_alert.amount_vnd, 99000)
         self.assertLess(elapsed, 0.5, msg=f"ReDoS regression: took {elapsed:.3f}s")
 
+    def test_t3_r3_mb_bank_parser_handles_zero_width_unicode_and_blocks_zw_spoofs(self) -> None:
+        # 1. Genuine incoming MB Bank credit alerts with zero-width chars parse cleanly
+        positive_cases = [
+            (
+                "TK 9999000111 | GD: +249,000\u200b VND | Nội\u200c dung: AIS COMBO\u200b2026 buyer\u200b@example.com",
+                "combo-tong-ket-2026",
+                249000,
+                "buyer@example.com",
+            ),
+            (
+                "TK 9999000111 | GD: +99,000 VND | Noi dung: Scope header AIS\u200bSHOPMARGIN",
+                "smallshop-profit-margin-calc",
+                99000,
+                "",
+            ),
+            (
+                "\ufeffTK 9999000111 | Ghi\u200b có 249,000 VND | Noi dung: Combo\u200b Tổng\u200c Kết\u2060 2026",
+                "combo-tong-ket-2026",
+                249000,
+                "",
+            ),
+        ]
+        for text, expected_slug, expected_vnd, expected_email in positive_cases:
+            alert = parse_mb_bank_credit_text("m-zw-pos", text, owner_email="seller@example.com")
+            self.assertIsNotNone(alert, msg=f"Expected valid credit alert for {text!r}")
+            self.assertEqual(alert.product_slug, expected_slug)
+            self.assertEqual(alert.amount_vnd, expected_vnd)
+            self.assertEqual(alert.buyer_email, expected_email)
+
+        # 2. Outgoing debits, balance-only alerts, and memo spoofs hiding behind zero-width chars MUST be rejected
+        spoof_cases = [
+            "TK 9999000111 | Chuyển\u200b tiền đi +99,000 VND | Noi dung: AIS BILLCRAFT",
+            "TK 9999000111 | Trừ\u200c tiền +99,000 VND | Noi dung: AIS BILLCRAFT",
+            "TK 9999000111 | GD: -\u200b99,000 VND | Noi dung: AIS BILLCRAFT",
+            "Số\u200b dư hiện tại TK 9999000111: +1,500,000 VND | Noi dung: AIS BILLCRAFT",
+            "TK 9999000111 | GD: 50,000 VND | Nội\u200b dung: +99,000 VND AIS BILLCRAFT",
+        ]
+        for vec in spoof_cases:
+            self.assertIsNone(
+                parse_mb_bank_credit_text("m-zw-spoof", vec, owner_email="seller@example.com"),
+                msg=f"Zero-width spoof must be rejected: {vec!r}",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
+
 

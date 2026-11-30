@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import io
 import json
 import lzma
 import os
+import re
 import stat
 import struct
+import subprocess
 import tempfile
+import unicodedata
 import unittest
 import urllib.error
 import urllib.parse
@@ -26,8 +30,17 @@ from orchestrator.agents import (
     ProductBuilderAgent,
     QualityAuditAgent,
     _validate_html_tags,
+    resolve_product_slug_from_text,
 )
-from orchestrator.config import Settings
+from orchestrator.config import (
+    DEFAULT_SITE_BASE_URL,
+    Settings,
+    normalize_vietqr_account_name,
+    parse_dotenv,
+    sanitize_base_url,
+    sanitize_email,
+    sanitize_http_url,
+)
 from orchestrator.llm import LLMClient, TelegramNotifier, _sanitize_error, extract_gemini_text
 from orchestrator.models import ListingPackage, MarketBrief, ProductArtifact
 
@@ -42,7 +55,7 @@ def _make_settings(tmp_path: Path, **overrides: object) -> Settings:
         output_dir=tmp_path / "dist",
         llm_provider="offline",
         gemini_api_key="",
-        gemini_model="gemini-3.8-flash",
+        gemini_model="gemini-3-flash-preview",
         openai_api_key="",
         openai_base_url="https://api.openai.com/v1",
         openai_model="gpt-4o-mini",
@@ -86,14 +99,14 @@ class LlmAndAgentsTestCase(unittest.TestCase):
     def tearDown(self) -> None:
         self.tmp.cleanup()
 
-    # --- F3: LLMClient & Gemini 3.8 Flash ---
+    # --- F3: LLMClient & Gemini Thinking Models ---
 
     def test_gemini_filters_thought_parts_uses_header_auth_and_2400_tokens(self) -> None:
         settings = _make_settings(
             self.tmp_path,
             llm_provider="gemini",
             gemini_api_key="super-secret-gemini-key",
-            gemini_model="gemini-3.8-flash",
+            gemini_model="gemini-3-flash-preview",
         )
         client = LLMClient(settings)
         captured: dict = {}
@@ -1280,7 +1293,827 @@ class LlmAndAgentsTestCase(unittest.TestCase):
             self.assertTrue(report.passed, msg=f"Offer {slug} failed QA: {report.checks}")
             self.assertEqual(report.score, 100, msg=f"Offer {slug} score != 100: {report.checks}")
 
+    def test_service_intake_kit_csv_formula_injection_safe(self) -> None:
+        """_generate_service_intake_kit exportCsv neutralizes OWASP CSV formula injection, passes node --check, and scores 100/100 QA."""
+        auditor = QualityAuditAgent()
+        for slug in ("setup-may-do-24h", "setup-automation-24h"):
+            settings = _make_settings(self.tmp_path / f"intake_csv_{slug}")
+            llm = LLMClient(settings)
+            brief = MarketResearchAgent(llm, settings=settings).run(niche_hint=slug)
+            art = ProductBuilderAgent(settings).run(brief)
+            listing = ListingCopyAgent(llm, settings=settings).run(brief, art)
+            report = auditor.run(art, listing, brief=brief)
+            self.assertTrue(report.passed, msg=f"Offer {slug} failed QA: {report.checks}")
+            self.assertEqual(report.score, 100, msg=f"Offer {slug} score != 100: {report.checks}")
+
+            html_path = Path(art.bundle_dir) / "index.html"
+            html_text = html_path.read_text(encoding="utf-8")
+            scripts = re.findall(r"<script[^>]*>(.*?)</script>", html_text, re.S | re.I)
+            self.assertGreaterEqual(len(scripts), 1)
+            js_code = "\n".join(scripts)
+
+            # Verify generated inline JS passes node --check cleanly
+            with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+                tf.write(js_code)
+                tmp_js = Path(tf.name)
+            try:
+                chk = subprocess.run(["node", "--check", str(tmp_js)], capture_output=True, text=True, check=False)
+                self.assertEqual(chk.returncode, 0, msg=f"node --check failed for {slug}: {chk.stderr}")
+            finally:
+                tmp_js.unlink(missing_ok=True)
+
+            # Execute escapeCsvCell and exportCsv inside Node with mocked DOM to verify real output
+            harness = (
+                r'''
+                const assert = require("assert");
+                const values = {
+                  tierSelect: "590000",
+                  skuCount: "30",
+                  bizName: '=CMD|\'/C calc\'!A0, "Quoted"',
+                  ownerContact: "+84901234567",
+                  bankInfo: "MB 9999000111",
+                  channels: "@TikTok",
+                  notes: "-2+3"
+                };
+                const els = {};
+                for (const id of [
+                  "tierSelect", "skuCount", "bizName", "ownerContact", "bankInfo",
+                  "channels", "notes", "totalVnd", "depositVnd", "balanceVnd",
+                  "briefOutput", "historyList", "statusMsg", "lblTotal", "lblDeposit",
+                  "lblBalance", "saveBtn", "copyBtn", "exportJsonBtn", "exportCsvBtn",
+                  "printBtn", "langBtn"
+                ]) {
+                  els[id] = {
+                    value: values[id] || "",
+                    textContent: "",
+                    innerHTML: "",
+                    listeners: {},
+                    addEventListener(ev, fn) { this.listeners[ev] = fn; },
+                    appendChild() {},
+                    click() {},
+                    remove() {}
+                  };
+                }
+                let captured = null;
+                global.document = {
+                  getElementById(id) { return els[id]; },
+                  createElement() { return { click() {}, remove() {}, appendChild() {} }; },
+                  body: { appendChild() {} }
+                };
+                global.localStorage = { getItem() { return null; }, setItem() {} };
+                global.window = { print() {} };
+                global.navigator = {};
+                global.Blob = class Blob {
+                  constructor(parts, opts) { this.parts = parts; this.opts = opts; captured = parts.join(""); }
+                };
+                global.URL = { createObjectURL() { return "blob:test"; }, revokeObjectURL() {} };
+                '''
+                + js_code
+                + r'''
+                // Direct escapeCsvCell checks across all 6 OWASP triggers + evasion + finite numbers + hostile objects
+                assert.strictEqual(escapeCsvCell("=SUM(1,2)"), "\"'=SUM(1,2)\"");
+                assert.strictEqual(escapeCsvCell("+1+1"), "'+1+1");
+                assert.strictEqual(escapeCsvCell("-2+3"), "'-2+3");
+                assert.strictEqual(escapeCsvCell("@SUM(A1:A10)"), "'@SUM(A1:A10)");
+                assert.strictEqual(escapeCsvCell("\t1+1"), "\"'\t1+1\"");
+                assert.strictEqual(escapeCsvCell("\r1+1"), "\"'\r1+1\"");
+                assert.strictEqual(escapeCsvCell("  =CMD|'/C calc'!A0"), "'  =CMD|'/C calc'!A0");
+                assert.strictEqual(escapeCsvCell("\u00A0=1+1"), "'\u00A0=1+1");
+                assert.strictEqual(escapeCsvCell("\u0000=1+1"), "'\u0000=1+1");
+                assert.strictEqual(escapeCsvCell("\uFEFF=1+1"), "'\uFEFF=1+1");
+                assert.strictEqual(escapeCsvCell(0), "0");
+                assert.strictEqual(escapeCsvCell(-0), "0");
+                assert.strictEqual(escapeCsvCell(590000), "590000");
+                assert.strictEqual(escapeCsvCell(-1584), "-1584");
+                assert.strictEqual(escapeCsvCell(NaN), "");
+                assert.strictEqual(escapeCsvCell(Infinity), "");
+                assert.strictEqual(escapeCsvCell(-Infinity), "");
+                const BAD_OBJ = JSON.parse('{"toString":"x","valueOf":"y"}');
+                assert.strictEqual(escapeCsvCell(BAD_OBJ), "");
+                assert.strictEqual(escapeCsvCell(null), "");
+                assert.strictEqual(escapeCsvCell(undefined), "");
+                assert.strictEqual(escapeCsvCell("'=SUM(1,2)"), "\"'=SUM(1,2)\"");
+
+                // Trigger actual exportCsv() via button listener
+                els.exportCsvBtn.listeners.click();
+                console.log(JSON.stringify({ csv: captured }));
+                '''
+            )
+            proc = subprocess.run(["node", "-e", harness], capture_output=True, text=True, check=False)
+            self.assertEqual(proc.returncode, 0, msg=f"Node CSV harness failed for {slug}: {proc.stderr}")
+            csv_text = json.loads(proc.stdout.strip())["csv"]
+            self.assertTrue(csv_text.startswith("\uFEFFbizName,"))
+            self.assertIn("\r\n", csv_text)
+
+            rows = list(csv.reader(io.StringIO(csv_text.lstrip("\uFEFF"))))
+            self.assertEqual(
+                rows[0],
+                ["bizName", "ownerContact", "channels", "skuCount", "totalVnd", "depositVnd", "memo"],
+            )
+            self.assertEqual(len(rows), 2)
+            trigger_re = re.compile(r"^[\s\x00-\x1f\ufeff]*[=+\-@\t\r]")
+            for cell in rows[1]:
+                self.assertIsNone(
+                    trigger_re.match(cell),
+                    msg=f"Unescaped formula cell in {slug} intake CSV: {cell!r}",
+                )
+            self.assertEqual(rows[1][0], '\'=CMD|\'/C calc\'!A0, "Quoted"')
+            self.assertEqual(rows[1][1], "'+84901234567")
+            self.assertEqual(rows[1][2], "'@TikTok")
+            self.assertEqual(rows[1][3], "30")
+            self.assertEqual(rows[1][4], "590000")
+            self.assertEqual(rows[1][5], "295000")
+
+    def test_t3_url_sanitization_blank_env_overrides_and_downstream_protection(self) -> None:
+        # 1. Direct sanitize_http_url & sanitize_base_url parity with build_storefront.py
+        hostile_urls = (
+            "",
+            "   ",
+            "#",
+            "#checkout",
+            "TODO",
+            "todo",
+            "TBD",
+            "coming soon",
+            "NONE",
+            "NULL",
+            "N/A",
+            "placeholder",
+            "javascript:alert(1)",
+            "JAVASCRIPT:alert(2)",
+            "data:text/html,<script>alert(1)</script>",
+            "vbscript:msgbox(1)",
+            "file:///etc/passwd",
+            "/relative/path",
+            "payhip.com/store",
+            "https://user@evil.com/pay",
+            "https://evil.com:0/",
+            "https://evil.com:notaport/pay",
+            "https://:80/",
+            "https://.evil.com/",
+            "https://evil.com./",
+            "https://a..b.com/",
+            "https://evil.com/a\\b",
+            "https://evil.com/has space",
+            "https://evil.com/crlf\r\nX:1",
+        )
+        for bad in hostile_urls:
+            self.assertEqual(sanitize_http_url(bad), "", msg=f"Expected rejection for {bad!r}")
+
+        self.assertEqual(
+            sanitize_http_url("  https://payhip.com/agentstudio?ref=1  "),
+            "https://payhip.com/agentstudio?ref=1",
+        )
+        self.assertEqual(sanitize_http_url("http://127.0.0.1:8765/pay"), "http://127.0.0.1:8765/pay")
+        self.assertEqual(
+            sanitize_base_url("https://tools.example.vn/studio"),
+            "https://tools.example.vn/studio/",
+        )
+        for bad_base in (
+            "javascript:alert(1)",
+            "data:text/html,<script>",
+            "TODO",
+            "https://evil.com/path?x=1",
+            "https://evil.com/path#frag",
+        ):
+            self.assertEqual(sanitize_base_url(bad_base), DEFAULT_SITE_BASE_URL)
+
+        # 2. Settings.load rejects hostile/placeholder URLs and protects score_offer & DistributionDraftAgent
+        clean_env = {
+            k: v
+            for k, v in os.environ.items()
+            if not k.startswith(("VIETQR_", "PAYHIP_", "KOFI_", "OWNER_", "SITE_BASE_URL"))
+        }
+        with tempfile.TemporaryDirectory() as empty_root:
+            with mock.patch.dict(os.environ, clean_env, clear=True):
+                baseline_settings = Settings.load(Path(empty_root))
+
+            hostile_env = {
+                **clean_env,
+                "PAYHIP_STORE_URL": "javascript:alert(1)",
+                "KOFI_PAGE_URL": "TODO",
+                "SITE_BASE_URL": "data:text/html,<script>alert(1)</script>",
+                "OWNER_EMAIL": "seller@example.com",
+            }
+            with mock.patch.dict(os.environ, hostile_env, clear=True):
+                loaded_hostile = Settings.load(Path(empty_root))
+                self.assertEqual(loaded_hostile.payhip_store_url, "")
+                self.assertEqual(loaded_hostile.kofi_page_url, "")
+                self.assertEqual(loaded_hostile.site_base_url, DEFAULT_SITE_BASE_URL)
+
+        combo_offer = CANONICAL_OFFERS["combo-tong-ket-2026"]
+        baseline_score = MarketResearchAgent(LLMClient(baseline_settings), settings=baseline_settings).score_offer(
+            combo_offer, {}
+        )
+        direct_hostile_settings = _make_settings(
+            self.tmp_path,
+            vietqr_bank_id="MB",
+            vietqr_account_no="9999000111",
+            owner_email="seller@example.com",
+            payhip_store_url="javascript:alert(1)",
+            kofi_page_url="TODO",
+            site_base_url="javascript:alert(9)",
+        )
+        hostile_score = MarketResearchAgent(
+            LLMClient(direct_hostile_settings), settings=direct_hostile_settings
+        ).score_offer(combo_offer, {})
+        self.assertEqual(hostile_score, baseline_score)
+
+        valid_usd_settings = _make_settings(
+            self.tmp_path,
+            payhip_store_url="https://payhip.com/agentstudio",
+        )
+        valid_score = MarketResearchAgent(
+            LLMClient(valid_usd_settings), settings=valid_usd_settings
+        ).score_offer(combo_offer, {})
+        self.assertAlmostEqual(valid_score - baseline_score, 5.0, places=2)
+
+        # DistributionDraftAgent never emits hostile URLs even on direct Settings construction
+        llm_h = LLMClient(direct_hostile_settings)
+        brief = MarketResearchAgent(llm_h, settings=direct_hostile_settings).run(
+            niche_hint="combo-tong-ket-2026"
+        )
+        dummy_listing = ListingPackage(
+            slug=brief.slug,
+            title_en=brief.title,
+            title_vi=brief.title,
+            tagline_en="",
+            tagline_vi="",
+            description_en="desc",
+            description_vi="desc",
+            price_usd=brief.suggested_price_usd,
+            price_vnd=brief.suggested_price_vnd,
+            faq_markdown="",
+            listing_file="",
+        )
+        drafts = DistributionDraftAgent(llm_h, settings=direct_hostile_settings).run(brief, dummy_listing)
+        joined_drafts = "\n".join(d.body + "\n" + d.call_to_action for d in drafts)
+        self.assertNotIn("javascript:", joined_drafts.lower())
+        self.assertNotIn("TODO", joined_drafts)
+        self.assertIn("seller@example.com", drafts[1].call_to_action)
+        self.assertIn(DEFAULT_SITE_BASE_URL, drafts[1].call_to_action)
+
+        # 3. ProductBuilderAgent._build_vietqr_sales_page rejects hostile URLs & honors explicit blank env overrides
+        stale_settings = _make_settings(
+            self.tmp_path,
+            vietqr_bank_id="MB",
+            vietqr_account_no="9999000111",
+            owner_email="seller@example.com",
+            payhip_store_url="https://payhip.com/stale-settings",
+            kofi_page_url="https://ko-fi.com/stale-settings",
+        )
+        builder = ProductBuilderAgent(stale_settings)
+
+        for env_case in (
+            {"PAYHIP_STORE_URL": "javascript:alert(1)", "KOFI_PAGE_URL": "JAVASCRIPT:alert(2)"},
+            {"PAYHIP_STORE_URL": "data:text/html,<script>alert(1)</script>", "KOFI_PAGE_URL": ""},
+            {"PAYHIP_STORE_URL": "#", "KOFI_PAGE_URL": "TODO"},
+            {"PAYHIP_STORE_URL": "TBD", "KOFI_PAGE_URL": "coming soon"},
+            {"PAYHIP_STORE_URL": "", "KOFI_PAGE_URL": ""},
+        ):
+            with mock.patch.dict(os.environ, {**clean_env, **env_case}, clear=True):
+                sales_html = builder._build_vietqr_sales_page(brief)
+                self.assertNotIn("javascript:", sales_html.lower(), msg=f"Case {env_case}")
+                self.assertNotIn("data:text/html", sales_html.lower(), msg=f"Case {env_case}")
+                self.assertNotIn('href="#"', sales_html, msg=f"Case {env_case}")
+                self.assertNotIn('href="TODO"', sales_html, msg=f"Case {env_case}")
+                self.assertNotIn("stale-settings", sales_html, msg=f"Case {env_case}")
+                self.assertIn("mailto:seller@example.com", sales_html, msg=f"Case {env_case}")
+
+        # Same-layer alias fallback parity: blank PAYHIP_STORE_URL + non-empty PAYHIP_URL uses alias
+        alias_env = {
+            **clean_env,
+            "PAYHIP_STORE_URL": "",
+            "PAYHIP_URL": "https://payhip.com/alias-store",
+            "KOFI_PAGE_URL": "",
+            "KOFI_URL": "https://ko-fi.com/alias-page",
+        }
+        with mock.patch.dict(os.environ, alias_env, clear=True):
+            alias_html = builder._build_vietqr_sales_page(brief)
+            self.assertIn('href="https://payhip.com/alias-store"', alias_html)
+            self.assertIn('href="https://ko-fi.com/alias-page"', alias_html)
+            self.assertNotIn("stale-settings", alias_html)
+
+    def test_t3_vietqr_account_name_control_whitespace_parity_and_unicode_nfd_slug_resolution(
+        self,
+    ) -> None:
+        # 1. VIETQR_ACCOUNT_NAME internal CR/LF/TAB normalization parity with scripts/build_storefront.py
+        from scripts.build_storefront import build_vietqr_url, load_config
+
+        raw_name = "NGUYEN\r\nVAN\tANH"
+        self.assertEqual(normalize_vietqr_account_name(raw_name), "NGUYEN VAN ANH")
+        self.assertEqual(normalize_vietqr_account_name("   \r\n\t  "), "")
+
+        clean_env = {
+            k: v
+            for k, v in os.environ.items()
+            if not k.startswith(("VIETQR_", "PAYHIP_", "KOFI_", "OWNER_"))
+        }
+        with tempfile.TemporaryDirectory() as empty_root:
+            env_with_ctrl = {
+                **clean_env,
+                "VIETQR_BANK_ID": "MB",
+                "VIETQR_ACCOUNT_NO": "9999000111",
+                "VIETQR_ACCOUNT_NAME": raw_name,
+            }
+            with mock.patch.dict(os.environ, env_with_ctrl, clear=True):
+                loaded = Settings.load(Path(empty_root))
+                self.assertEqual(loaded.vietqr_account_name, "NGUYEN VAN ANH")
+
+                brief = MarketResearchAgent(LLMClient(loaded), settings=loaded).run(
+                    niche_hint="combo-tong-ket-2026"
+                )
+                sales_html = ProductBuilderAgent(loaded)._build_vietqr_sales_page(brief)
+
+                sf_cfg = load_config(
+                    env={
+                        "VIETQR_BANK_ID": "MB",
+                        "VIETQR_ACCOUNT_NO": "9999000111",
+                        "VIETQR_ACCOUNT_NAME": raw_name,
+                    }
+                )
+                expected_qr_url = build_vietqr_url(sf_cfg, 249000, "AIS COMBO2026")
+                self.assertIn("accountName=NGUYEN%20VAN%20ANH", expected_qr_url)
+                self.assertIn(expected_qr_url.replace("&", "&amp;"), sales_html)
+                self.assertNotIn("%0D", sales_html)
+                self.assertNotIn("%0A", sales_html)
+                self.assertNotIn("%09", sales_html)
+
+            # Control-whitespace-only VIETQR_ACCOUNT_NAME omits accountName cleanly
+            with mock.patch.dict(
+                os.environ,
+                {**env_with_ctrl, "VIETQR_ACCOUNT_NAME": " \r\n\t "},
+                clear=True,
+            ):
+                blank_html = ProductBuilderAgent(loaded)._build_vietqr_sales_page(brief)
+                self.assertNotIn("accountName=", blank_html)
+
+        # 2. Unicode NFD Vietnamese slug resolution & MarketResearchAgent._match_hint
+        nfd_cases = (
+            ("Combo Tổng Kết 2026", "combo-tong-ket-2026"),
+            ("Chuyển khoản mua gói Combo Tổng Kết 2026 nhanh", "combo-tong-ket-2026"),
+            ("Gói Setup May Đo 24h", "setup-may-do-24h"),
+            ("Gói Setup Full Automation 24h (Pro)", "setup-automation-24h"),
+        )
+        for text_nfc, expected_slug in nfd_cases:
+            text_nfd = unicodedata.normalize("NFD", text_nfc)
+            self.assertEqual(resolve_product_slug_from_text(text_nfc), expected_slug)
+            self.assertEqual(
+                resolve_product_slug_from_text(text_nfd),
+                expected_slug,
+                msg=f"NFD resolution failed for {text_nfc!r}",
+            )
+
+        researcher = MarketResearchAgent(LLMClient(_make_settings(self.tmp_path)))
+        matched_combo = researcher._match_hint(unicodedata.normalize("NFD", "Combo Tổng Kết 2026"))
+        self.assertIsNotNone(matched_combo)
+        self.assertEqual(matched_combo["slug"], "combo-tong-ket-2026")
+
+        matched_kw = researcher._match_hint(unicodedata.normalize("NFD", "thuế hộ kinh doanh 2026"))
+        self.assertIsNotNone(matched_kw)
+        self.assertEqual(matched_kw["slug"], "smallshop-profit-margin-calc")
+
+    def test_t3_r3_zero_width_unicode_slug_and_hint_resolution(self) -> None:
+        zw_cases = (
+            ("Combo\u200b Tổng\u200b Kết\u200b 2026", "combo-tong-ket-2026"),
+            ("Gói\u200c Setup\u200c May\u200c Đo\u200c 24h", "setup-may-do-24h"),
+            ("Gói\u200c Setup\u200c Full\u200c Automation\u200c 24h (Pro)", "setup-automation-24h"),
+            (unicodedata.normalize("NFD", "Combo\u200b Tổng\u200d Kết\u2060 2026"), "combo-tong-ket-2026"),
+            ("AIS COMBO\u200b2026", "combo-tong-ket-2026"),
+            ("AIS SETUP\u200b590", "setup-may-do-24h"),
+            ("AIS SETUP\u200b890", "setup-automation-24h"),
+            ("AIS BILL\u200bCRAFT", "billcraft-pro"),
+            ("\ufeffAIS\u00ad SCOPE\u200cSHIELD", "freelance-scope-shield-kit"),
+            ("Scope header AIS\u200bSHOPMARGIN", "smallshop-profit-margin-calc"),
+            ("Scope header AIS\u200bBILL\u200bCRAFT", "billcraft-pro"),
+        )
+        for text, expected_slug in zw_cases:
+            self.assertEqual(
+                resolve_product_slug_from_text(text),
+                expected_slug,
+                msg=f"Zero-width resolution failed for {text!r}",
+            )
+
+        self.assertIsNone(resolve_product_slug_from_text("\u200b\u200c\u200d\u2060\ufeff"))
+
+        researcher = MarketResearchAgent(LLMClient(_make_settings(self.tmp_path)))
+        matched_combo = researcher._match_hint("Combo\u200b Tổng\u200b Kết\u200b 2026")
+        self.assertIsNotNone(matched_combo)
+        self.assertEqual(matched_combo["slug"], "combo-tong-ket-2026")
+
+        matched_kw = researcher._match_hint(
+            unicodedata.normalize("NFD", "thuế\u200b hộ\u200c kinh\u200d doanh\u2060 2026")
+        )
+        self.assertIsNotNone(matched_kw)
+        self.assertEqual(matched_kw["slug"], "smallshop-profit-margin-calc")
+
+    def test_t3_r3_dotenv_alias_group_shadowing_and_storefront_parity(self) -> None:
+        from scripts.build_storefront import load_config
+
+        clean_env = {
+            k: v
+            for k, v in os.environ.items()
+            if not k.startswith(("PAYHIP_", "KOFI_", "VIETQR_", "OWNER_", "SITE_BASE_URL"))
+        }
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            dotenv = root / ".env"
+            dotenv.write_text(
+                "PAYHIP_URL=https://payhip.com/from-dotenv-alias\n"
+                "KOFI_URL=https://ko-fi.com/from-dotenv-alias\n",
+                encoding="utf-8",
+            )
+
+            # 1. Explicit blank primary in process env blocks .env alias injection & preserves storefront parity
+            blank_primary_env = {**clean_env, "PAYHIP_STORE_URL": "", "KOFI_PAGE_URL": ""}
+            with mock.patch.dict(os.environ, blank_primary_env, clear=True):
+                sf_before = load_config(env=None, dotenv_path=dotenv)
+                loaded = Settings.load(root)
+                sf_after = load_config(env=dict(os.environ))
+                self.assertEqual(sf_before.payhip_url, "")
+                self.assertEqual(sf_before.kofi_url, "")
+                self.assertEqual(loaded.payhip_store_url, "")
+                self.assertEqual(loaded.kofi_page_url, "")
+                self.assertEqual(sf_after.payhip_url, "")
+                self.assertEqual(sf_after.kofi_url, "")
+                self.assertNotIn("PAYHIP_URL", os.environ)
+                self.assertNotIn("KOFI_URL", os.environ)
+
+            # 2. Hostile primary in process env fails closed without .env alias resurrection
+            hostile_primary_env = {
+                **clean_env,
+                "PAYHIP_STORE_URL": "javascript:alert(1)",
+                "KOFI_PAGE_URL": "TODO",
+            }
+            with mock.patch.dict(os.environ, hostile_primary_env, clear=True):
+                loaded_hostile = Settings.load(root)
+                sf_hostile = load_config(env=dict(os.environ))
+                self.assertEqual(loaded_hostile.payhip_store_url, "")
+                self.assertEqual(loaded_hostile.kofi_page_url, "")
+                self.assertEqual(sf_hostile.payhip_url, "")
+                self.assertEqual(sf_hostile.kofi_url, "")
+                self.assertNotIn("PAYHIP_URL", os.environ)
+                self.assertNotIn("KOFI_URL", os.environ)
+
+            # 3. Unrelated rail unaffected: overriding only Payhip still loads Ko-fi from .env
+            partial_override_env = {**clean_env, "PAYHIP_STORE_URL": ""}
+            with mock.patch.dict(os.environ, partial_override_env, clear=True):
+                loaded_partial = Settings.load(root)
+                sf_partial = load_config(env=dict(os.environ))
+                self.assertEqual(loaded_partial.payhip_store_url, "")
+                self.assertEqual(loaded_partial.kofi_page_url, "https://ko-fi.com/from-dotenv-alias")
+                self.assertEqual(sf_partial.payhip_url, "")
+                self.assertEqual(sf_partial.kofi_url, "https://ko-fi.com/from-dotenv-alias")
+
+            # 4. Neither rail in process env -> .env aliases load cleanly
+            with mock.patch.dict(os.environ, clean_env, clear=True):
+                loaded_from_dotenv = Settings.load(root)
+                self.assertEqual(loaded_from_dotenv.payhip_store_url, "https://payhip.com/from-dotenv-alias")
+                self.assertEqual(loaded_from_dotenv.kofi_page_url, "https://ko-fi.com/from-dotenv-alias")
+
+            # 5. Same-layer alias fallback in process env continues to work
+            same_layer_env = {
+                **clean_env,
+                "PAYHIP_STORE_URL": "",
+                "PAYHIP_URL": "https://payhip.com/same-layer",
+            }
+            with mock.patch.dict(os.environ, same_layer_env, clear=True):
+                loaded_same = Settings.load(root)
+                self.assertEqual(loaded_same.payhip_store_url, "https://payhip.com/same-layer")
+
+            # 6. Reverse direction: blank alias in process env blocks .env primary
+            dotenv.write_text(
+                "PAYHIP_STORE_URL=https://payhip.com/from-dotenv-primary\n"
+                "KOFI_PAGE_URL=https://ko-fi.com/from-dotenv-primary\n",
+                encoding="utf-8",
+            )
+            blank_alias_env = {**clean_env, "PAYHIP_URL": "", "KOFI_PRODUCT_URL": ""}
+            with mock.patch.dict(os.environ, blank_alias_env, clear=True):
+                loaded_rev = Settings.load(root)
+                sf_rev = load_config(env=dict(os.environ))
+                self.assertEqual(loaded_rev.payhip_store_url, "")
+                self.assertEqual(loaded_rev.kofi_page_url, "")
+                self.assertEqual(sf_rev.payhip_url, "")
+                self.assertEqual(sf_rev.kofi_url, "")
+                self.assertNotIn("PAYHIP_STORE_URL", os.environ)
+                self.assertNotIn("KOFI_PAGE_URL", os.environ)
+
+    def test_t3_r3_quality_audit_primary_over_alias_usd_rail_precedence(self) -> None:
+        settings = _make_settings(
+            self.tmp_path,
+            vietqr_bank_id="MB",
+            vietqr_account_no="9999000111",
+            owner_email="seller@example.com",
+        )
+        llm = LLMClient(settings)
+        brief = MarketResearchAgent(llm, settings=settings).run(niche_hint="billcraft-pro")
+        artifact = ProductBuilderAgent(settings).run(brief)
+        listing = ListingCopyAgent(llm, settings=settings).run(brief, artifact)
+        auditor = QualityAuditAgent()
+
+        clean_env = {
+            k: v
+            for k, v in os.environ.items()
+            if not k.startswith(("PAYHIP_", "KOFI_"))
+        }
+        clean_env["VIETQR_ACCOUNT_NO"] = "9999000111"
+
+        usd_rec_marker = "PAYHIP_STORE_URL hoặc KOFI_PAGE_URL"
+
+        # Hostile primary + valid alias MUST still emit the USD checkout recommendation
+        for env_override in (
+            {
+                "PAYHIP_STORE_URL": "javascript:alert(1)",
+                "PAYHIP_URL": "https://payhip.com/b/alias",
+            },
+            {
+                "KOFI_PAGE_URL": "TODO",
+                "KOFI_URL": "https://ko-fi.com/alias",
+            },
+            {
+                "KOFI_PAGE_URL": "",
+                "KOFI_URL": "javascript:alert(2)",
+                "KOFI_PRODUCT_URL": "https://ko-fi.com/s/alias",
+            },
+        ):
+            with mock.patch.dict(os.environ, {**clean_env, **env_override}, clear=True):
+                report = auditor.run(artifact, listing, brief=brief)
+                self.assertTrue(
+                    any(usd_rec_marker in rec for rec in report.recommendations),
+                    msg=f"Expected USD rail recommendation for {env_override}, got {report.recommendations}",
+                )
+
+        # Same-layer blank primary + valid alias activates USD rail -> no USD recommendation
+        with mock.patch.dict(
+            os.environ,
+            {
+                **clean_env,
+                "PAYHIP_STORE_URL": "",
+                "PAYHIP_URL": "https://payhip.com/b/alias",
+            },
+            clear=True,
+        ):
+            report_ok = auditor.run(artifact, listing, brief=brief)
+            self.assertFalse(
+                any(usd_rec_marker in rec for rec in report_ok.recommendations),
+                msg=f"Unexpected USD rail recommendation when alias is active: {report_ok.recommendations}",
+            )
+
+    def test_t3_r4_dotenv_parser_full_parity_with_storefront(self) -> None:
+        from scripts.build_storefront import load_config, parse_dotenv as sf_parse_dotenv
+
+        clean_env = {
+            k: v
+            for k, v in os.environ.items()
+            if not k.startswith(("PAYHIP_", "KOFI_", "VIETQR_", "OWNER_", "SITE_BASE_URL", "AIS_"))
+        }
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            dotenv = root / ".env"
+
+            # 1. Comprehensive syntax parity between orchestrator.config.parse_dotenv and build_storefront.parse_dotenv
+            dotenv.write_text(
+                "\ufeff# Full parity test\n"
+                "PAYHIP_STORE_URL=\n"
+                "PAYHIP_STORE_URL=https://payhip.com/b/after-blank\n"
+                "KOFI_PAGE_URL=https://ko-fi.com/old-disabled\n"
+                "KOFI_PAGE_URL=\n"
+                "AIS_VND_PER_USD=25500 # updated rate\n"
+                "VIETQR_ACCOUNT_NAME=   # leave empty unless verified\n"
+                "BLANK_NO_SPACE=#also comment\n"
+                'QUOTED_HASH="#not-a-comment"\n'
+                "SINGLE_HASH='#single-hash'\n"
+                "INNER_QUOTE=\"Shop 'A'\" # trailing comment\n"
+                "export\tTAB_EXPORT_URL=https://payhip.com/b/tab-export\n"
+                'QUOTED_URL="https://payhip.com/b/quoted-live" # live store\n'
+                "UNQUOTED_URL=https://payhip.com/b/unquoted-live # live store\n"
+                "FRAG_URL=https://payhip.com/demo#section # trailing comment\n",
+                encoding="utf-8",
+            )
+            parsed_cfg = parse_dotenv(dotenv)
+            parsed_sf = sf_parse_dotenv(dotenv)
+            self.assertEqual(parsed_cfg, parsed_sf)
+            self.assertEqual(parsed_cfg["PAYHIP_STORE_URL"], "https://payhip.com/b/after-blank")
+            self.assertEqual(parsed_cfg["KOFI_PAGE_URL"], "")
+            self.assertEqual(parsed_cfg["AIS_VND_PER_USD"], "25500")
+            self.assertEqual(parsed_cfg["VIETQR_ACCOUNT_NAME"], "")
+            self.assertEqual(parsed_cfg["BLANK_NO_SPACE"], "")
+            self.assertEqual(parsed_cfg["QUOTED_HASH"], "#not-a-comment")
+            self.assertEqual(parsed_cfg["SINGLE_HASH"], "#single-hash")
+            self.assertEqual(parsed_cfg["INNER_QUOTE"], "Shop 'A'")
+            self.assertEqual(parsed_cfg["TAB_EXPORT_URL"], "https://payhip.com/b/tab-export")
+            self.assertEqual(parsed_cfg["QUOTED_URL"], "https://payhip.com/b/quoted-live")
+            self.assertEqual(parsed_cfg["UNQUOTED_URL"], "https://payhip.com/b/unquoted-live")
+            self.assertEqual(parsed_cfg["FRAG_URL"], "https://payhip.com/demo#section")
+
+            # 2. Settings.load vs build_storefront.load_config parity across all Wave 3 edge cases
+            cases = (
+                (
+                    "dup_blank_then_value",
+                    "PAYHIP_STORE_URL=\nPAYHIP_STORE_URL=https://payhip.com/b/after-blank\n",
+                    {"payhip": "https://payhip.com/b/after-blank", "kofi": "", "fx": 25850.0, "acct": ""},
+                ),
+                (
+                    "dup_value_then_blank_disable",
+                    "PAYHIP_STORE_URL=https://payhip.com/b/old-url\nPAYHIP_STORE_URL=\n",
+                    {"payhip": "", "kofi": "", "fx": 25850.0, "acct": ""},
+                ),
+                (
+                    "inline_comments_unquoted_and_fx",
+                    "PAYHIP_STORE_URL=https://payhip.com/b/shop # live store\n"
+                    "KOFI_PAGE_URL=https://ko-fi.com/shop # live kofi\n"
+                    "AIS_VND_PER_USD=25500 # updated rate\n"
+                    "VIETQR_ACCOUNT_NAME=   # leave empty unless verified\n",
+                    {"payhip": "https://payhip.com/b/shop", "kofi": "https://ko-fi.com/shop", "fx": 25500.0, "acct": ""},
+                ),
+                (
+                    "inline_comments_quoted_and_inner_quote",
+                    'PAYHIP_STORE_URL="https://payhip.com/b/shop" # live store\n'
+                    "VIETQR_ACCOUNT_NAME=\"Shop 'A'\" # verified\n",
+                    {"payhip": "https://payhip.com/b/shop", "kofi": "", "fx": 25850.0, "acct": "Shop 'A'"},
+                ),
+                (
+                    "export_tab_prefix",
+                    "export\tPAYHIP_URL=https://payhip.com/b/tab-export\n",
+                    {"payhip": "https://payhip.com/b/tab-export", "kofi": "", "fx": 25850.0, "acct": ""},
+                ),
+                (
+                    "env_example_copy_and_append",
+                    (PROJECT_ROOT / ".env.example").read_text(encoding="utf-8")
+                    + "\nPAYHIP_STORE_URL=https://payhip.com/b/appended-live\n",
+                    {"payhip": "https://payhip.com/b/appended-live", "kofi": "", "fx": 25850.0, "acct": ""},
+                ),
+            )
+            for label, content, expected in cases:
+                dotenv.write_text(content, encoding="utf-8")
+                with mock.patch.dict(os.environ, clean_env, clear=True):
+                    sf_cfg = load_config(env=None, dotenv_path=dotenv)
+                    loaded = Settings.load(root)
+                    sf_after = load_config(env=dict(os.environ))
+                    self.assertEqual(loaded.payhip_store_url, expected["payhip"], msg=label)
+                    self.assertEqual(sf_cfg.payhip_url, expected["payhip"], msg=label)
+                    self.assertEqual(sf_after.payhip_url, expected["payhip"], msg=label)
+                    self.assertEqual(loaded.kofi_page_url, expected["kofi"], msg=label)
+                    self.assertEqual(sf_cfg.kofi_url, expected["kofi"], msg=label)
+                    self.assertEqual(sf_after.kofi_url, expected["kofi"], msg=label)
+                    self.assertEqual(loaded.vnd_per_usd, expected["fx"], msg=label)
+                    self.assertEqual(sf_cfg.vnd_per_usd, expected["fx"], msg=label)
+                    self.assertEqual(sf_after.vnd_per_usd, expected["fx"], msg=label)
+                    self.assertEqual(loaded.vietqr_account_name, expected["acct"], msg=label)
+                    self.assertEqual(sf_cfg.account_name, expected["acct"], msg=label)
+                    self.assertEqual(sf_after.account_name, expected["acct"], msg=label)
+
+            # 3. Process os.environ & alias-group shadowing remain intact alongside duplicate keys in .env
+            dotenv.write_text(
+                "export\tPAYHIP_URL=https://payhip.com/b/old\n"
+                "export\tPAYHIP_URL=https://payhip.com/b/new\n",
+                encoding="utf-8",
+            )
+            with mock.patch.dict(os.environ, {**clean_env, "PAYHIP_STORE_URL": ""}, clear=True):
+                loaded_shadowed = Settings.load(root)
+                self.assertEqual(loaded_shadowed.payhip_store_url, "")
+                self.assertNotIn("PAYHIP_URL", os.environ)
+
+    def test_t3_r4_owner_email_sanitization_and_explicit_blank_override_parity(self) -> None:
+        from scripts.build_storefront import _sanitize_email as sf_sanitize_email
+
+        # 1. Exact sanitize_email vector parity with scripts/build_storefront.py:_sanitize_email
+        email_vectors = (
+            ("seller@example.com", "seller@example.com"),
+            ("  buyer+tag@sub.example.co.uk  ", "buyer+tag@sub.example.co.uk"),
+            ("", ""),
+            ("   ", ""),
+            ("real@example.com?bcc=attacker@evil.com", ""),
+            ("real@example.com&body=evil", ""),
+            ("javascript:window.__XSS=7", ""),
+            ("mailto:seller@example.com", ""),
+            ("seller@example.com\r\nBcc: evil@example.com", ""),
+            ('seller@example.com"><svg/onload=1>', ""),
+            ("not-an-email", ""),
+            ("missing-tld@localhost", ""),
+        )
+        for raw, expected in email_vectors:
+            self.assertEqual(sanitize_email(raw, default=""), expected, msg=f"raw={raw!r}")
+            self.assertEqual(sf_sanitize_email(raw, ""), expected, msg=f"sf raw={raw!r}")
+        self.assertEqual(sanitize_email(None, default=""), "")  # type: ignore[arg-type]
+
+        clean_env = {
+            k: v
+            for k, v in os.environ.items()
+            if not k.startswith(("VIETQR_", "PAYHIP_", "KOFI_", "OWNER_", "SITE_BASE_URL"))
+        }
+
+        # 2. Settings.load rejects hostile OWNER_EMAIL and preserves valid OWNER_EMAIL
+        with tempfile.TemporaryDirectory() as td:
+            for hostile_email in (
+                "real@example.com?bcc=attacker@evil.com",
+                "javascript:window.__XSS=7",
+                "mailto:seller@example.com",
+            ):
+                with mock.patch.dict(os.environ, {**clean_env, "OWNER_EMAIL": hostile_email}, clear=True):
+                    loaded = Settings.load(Path(td))
+                    self.assertEqual(loaded.owner_email, "")
+            with mock.patch.dict(os.environ, {**clean_env, "OWNER_EMAIL": "seller@example.com"}, clear=True):
+                loaded_ok = Settings.load(Path(td))
+                self.assertEqual(loaded_ok.owner_email, "seller@example.com")
+
+        # 3. ProductBuilderAgent & DistributionDraftAgent sanitize direct hostile Settings AND honor explicit blank/hostile env
+        stale_settings = _make_settings(
+            self.tmp_path,
+            vietqr_bank_id="MB",
+            vietqr_account_no="9999000111",
+            owner_zalo="9999000111",
+            owner_email="seller@example.com",
+        )
+        llm = LLMClient(stale_settings)
+        brief = MarketResearchAgent(llm, settings=stale_settings).run(niche_hint="combo-tong-ket-2026")
+        builder = ProductBuilderAgent(stale_settings)
+        distributor = DistributionDraftAgent(llm, settings=stale_settings)
+        dummy_listing = ListingPackage(
+            slug=brief.slug,
+            title_en=brief.title,
+            title_vi=brief.title,
+            tagline_en="",
+            tagline_vi="",
+            description_en="desc",
+            description_vi="desc",
+            price_usd=brief.suggested_price_usd,
+            price_vnd=brief.suggested_price_vnd,
+            faq_markdown="",
+            listing_file="",
+        )
+
+        # Valid owner_email renders clean mailto & EN CTA
+        with mock.patch.dict(os.environ, clean_env, clear=True):
+            valid_html = builder._build_vietqr_sales_page(brief)
+            self.assertIn("mailto:seller@example.com?subject=", valid_html)
+            valid_drafts = distributor.run(brief, dummy_listing)
+            self.assertIn("seller@example.com", valid_drafts[1].call_to_action)
+
+        # Explicit blank or hostile OWNER_EMAIL in env overrides stale Settings.owner_email cleanly
+        for env_email in (
+            "",
+            "real@example.com?bcc=attacker@evil.com",
+            "javascript:window.__XSS=7",
+        ):
+            with mock.patch.dict(os.environ, {**clean_env, "OWNER_EMAIL": env_email}, clear=True):
+                html_out = builder._build_vietqr_sales_page(brief)
+                self.assertNotIn("mailto:", html_out, msg=f"env_email={env_email!r}")
+                self.assertNotIn("bcc=", html_out.lower(), msg=f"env_email={env_email!r}")
+                self.assertNotIn("javascript:", html_out.lower(), msg=f"env_email={env_email!r}")
+                self.assertNotIn('href="#"', html_out, msg=f"env_email={env_email!r}")
+                self.assertNotIn("seller@example.com", html_out, msg=f"env_email={env_email!r}")
+
+                drafts_out = distributor.run(brief, dummy_listing)
+                joined = "\n".join(d.body + "\n" + d.call_to_action for d in drafts_out)
+                self.assertNotIn("bcc=", joined.lower(), msg=f"env_email={env_email!r}")
+                self.assertNotIn("javascript:", joined.lower(), msg=f"env_email={env_email!r}")
+                self.assertNotIn("seller@example.com", joined, msg=f"env_email={env_email!r}")
+
+        # Direct hostile Settings construction without env override is also sanitized
+        direct_hostile = _make_settings(
+            self.tmp_path,
+            vietqr_bank_id="MB",
+            vietqr_account_no="9999000111",
+            owner_email="real@example.com?bcc=attacker@evil.com",
+        )
+        with mock.patch.dict(os.environ, clean_env, clear=True):
+            html_direct = ProductBuilderAgent(direct_hostile)._build_vietqr_sales_page(brief)
+            self.assertNotIn("mailto:", html_direct)
+            self.assertNotIn("bcc=", html_direct.lower())
+            drafts_direct = DistributionDraftAgent(LLMClient(direct_hostile), settings=direct_hostile).run(
+                brief, dummy_listing
+            )
+            self.assertNotIn("bcc=", drafts_direct[1].call_to_action.lower())
+
+    def test_t3_r4_sales_page_vietqr_mobile_responsive_css_guards(self) -> None:
+        clean_env = {
+            k: v
+            for k, v in os.environ.items()
+            if not k.startswith(("VIETQR_", "PAYHIP_", "KOFI_", "OWNER_"))
+        }
+        settings = _make_settings(
+            self.tmp_path,
+            vietqr_bank_id="MB",
+            vietqr_account_no="9999000111",
+            vietqr_account_name="A" * 120,
+            owner_contact="https://www.facebook.com/messages/t/agent.income.studio.vietnam.support",
+            owner_email="seller@example.com",
+        )
+        brief = MarketResearchAgent(LLMClient(settings), settings=settings).run(niche_hint="billcraft-pro")
+        with mock.patch.dict(os.environ, clean_env, clear=True):
+            sales_html = ProductBuilderAgent(settings)._build_vietqr_sales_page(brief)
+
+        self.assertIn("* { box-sizing: border-box; }", sales_html)
+        self.assertIn(".qr-card > div { min-width: 0; max-width: 100%; flex: 1 1 220px; overflow-wrap: anywhere; }", sales_html)
+        self.assertIn(".intl-row > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }", sales_html)
+        self.assertIn("img.qr { width: 220px; max-width: 100%; height: auto; aspect-ratio: 540 / 640; object-fit: contain;", sales_html)
+        self.assertIn("overflow-wrap: anywhere;", sales_html)
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
